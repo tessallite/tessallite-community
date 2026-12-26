@@ -1,0 +1,1 @@
+Screenshot of the Add Measure dialog in the Model Builder, still empty. It asks for a name, a display name, a business description, a display folder and the source column. The Add button stays disabled until the name and the column are given. Dimensions: 1280x800px.

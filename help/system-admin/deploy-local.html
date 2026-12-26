@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deploy Locally — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>System Admin</span> / <span>Deploy Locally</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">system-admin</span><span class="updated">Updated 2026-06-24</span></div>
+    <h1>Deploy Locally</h1>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/deploy-local-docker-ps.png" alt="Terminal showing healthy services."></figure>
+<h2>What this covers</h2>
+<p>Detailed operations reference for a local Docker Compose deployment. For Community Edition, start from the signed release bundle and <code>install.sh</code>; this page explains what to do after the bundle is installed, how to manage the Compose stack, and how <code>.env</code> is used. A source checkout is a developer workflow, not the normal install path.</p>
+<h2>Community licence activation</h2>
+<p>Before the first Community startup, put the signed licence file at the path specified by <code>LICENSE_FILE_HOST</code>. Tessallite checks the licence at every startup. Sign-in is blocked if no verified licence is available. If a signed licence expires, a system administrator can still sign in to renew it.</p>
+<h2>Requirements</h2>
+<ul><li>Docker Desktop 24 or later with Compose v2.</li><li>Minimum 2 CPUs and 4 GB RAM for a development deployment. 4 CPUs and 8 GB RAM recommended for sustained use.</li><li>Ports 3000, 8001, 8080, and 5433 free on the host. If you use the developer Excel add-in path, port 3443 must also be free for HTTPS.</li><li>A signed Community licence at <code>./license.json</code> when licence enforcement is enabled.</li><li>For development deployments, install Python 3, OpenSSL, and Node.js. For first-time Linux setup without the add-in, set <code>SKIP_CERTS=1</code> to skip the Node.js step. The installer still prepares both TLS pairs and validates the frontend certificate mounts using <code>tessallite/.env</code>. On Windows, install Git for Windows for Git Bash.</li></ul>
+<h2 id="starting-and-stopping">Starting and stopping</h2>
+<p>In the signed Community bundle directory, run <code>./install.sh</code> to start the stack or apply configuration changes. Run <code>./healthcheck.sh</code> to verify it. To stop the stack and keep the data, run <code>./uninstall.sh</code> and confirm with <code>YES</code>. Run <code>./install.sh</code> again to bring it back.</p>
+<p>For a source checkout, complete the first-time setup with <code>deploy/local/deploy.sh</code> or <code>deploy\local\deploy.bat</code>. For subsequent rebuilds and redeployments, save your work and close Excel, then run fast-deploy from the repository root. It reads <code>tessallite/.env</code>, runs the required migrations, and checks the stack.</p>
+<pre><code class="language-bash">bash deploy/fast-rebuild-deploy/fast-deploy.sh   # Linux / macOS
+deploy\fast-rebuild-deploy\fast-deploy.bat      # Windows
+</code></pre>
+<p>To stop the development stack and preserve the database, run <code>bash deploy/local/teardown.sh --keep-data</code> or <code>deploy\local\teardown.bat --keep-data</code>. See <a href="teardown.html">Teardown</a> for both paths.</p>
+<p>The first-time development installer verifies that the configured account can sign in as an active Tenant Admin for the selected workspace. On later runs it checks that the saved account is still active and has the Tenant Admin role. If verification fails, sign in as System Admin and check the account in System Administration. Set <code>ADMIN_EMAIL</code> in <code>deploy/local/config.env</code> to an active Tenant Admin for that workspace, then rerun the installer. Use fast-deploy to start the web UI if needed.</p>
+<h2>Accessing the web UI (HTTP and HTTPS)</h2>
+<p>A Community bundle deployment serves the web UI at:</p>
+<ul><li><strong><code>http://localhost:3000</code></strong> — the main local UI.</li></ul>
+<p>A developer source checkout may also serve HTTPS for the Excel add-in:</p>
+<ul><li><strong><code>https://localhost:3443</code></strong> — HTTPS, using a locally-generated certificate. This is the address you use for the <strong>Excel add-in</strong>: Microsoft Office only loads add-ins served over HTTPS, so the add-in's manifest points at <code>https://localhost:3443</code>, not the HTTP port.</li></ul>
+<p>Fast-deploy on Linux and Windows validates and renews the frontend and gateway certificates using the local development CA. The Windows batch launcher leaves the Windows trust store unchanged, including when run over SSH. Follow the <a href="../analyst-guides/excel-add-in-scenarios-step-by-step.html">Excel add-in setup instructions</a> to install trust on each client PC.</p>
+<h2>Persistent data</h2>
+<p>Tessallite uses one named volume: <code>postgres_data</code> (Community Compose and the local developer stack). It stores workspace metadata, model definitions, aggregate build history, and the query miss log. Some older help pages said <code>tessallite_pgdata</code>; that name is not the Compose volume.</p>
+<p>The installation uses the official PostgreSQL 15 image, and a Tessallite upgrade can bring a newer PostgreSQL 15 image with it. Updating PostgreSQL at any other time, or moving to another major version, is the operator's own task.</p>
+<p>The data-preserving stop procedures keep this volume across deployments. See <a href="teardown.html">Teardown</a> for the commands that explicitly delete it.</p>
+<h2>Environment variable configuration</h2>
+<p>For Community, <code>install.sh</code> creates <code>.env</code> from <code>.env.example</code> if needed, generates missing secrets, and preserves values already present. Review <code>.env</code> before first use if you need to change ports, public URLs, or licence paths. The minimum important values are:</p>
+<pre><code>POSTGRES_PASSWORD=your-strong-password
+CREDENTIAL_ENCRYPTION_KEY=your-fernet-key-here
+JWT_SECRET_KEY=your-jwt-secret-minimum-32-characters
+SYSTEM_ADMIN_PASSWORD=your-admin-password
+LICENSE_FILE_HOST=./license.json</code></pre>
+<p>Never commit <code>.env</code> or <code>license.json</code> to source control. In the release bundle, <code>.env</code> is runtime state; in a source checkout, <code>.env</code> is still local-only and ignored by git. See <a href="configure-environment-variables.html">Configure Environment Variables</a> for the full variable list and ownership rules.</p>
+<p>To replace a licence after the stack is running, open <strong>System Admin &rarr; License &amp; edition</strong> and click <strong>Upload license file</strong>. Tessallite verifies the signed <code>license.json</code>, stores it in the platform database, and applies it immediately without restarting the stack.</p>
+<h2>Environment variable reference</h2>
+<div class="table-wrapper"><table><thead><tr><th>Variable</th><th>Required</th><th>Default</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>POSTGRES_PASSWORD</code></td><td>Yes</td><td>—</td><td>Password for the internal PostgreSQL user. Docker Compose uses this to build the connection URL for every service.</td></tr>
+<tr><td><code>CREDENTIAL_ENCRYPTION_KEY</code></td><td>Yes</td><td>—</td><td>Fernet key for encrypting source database credentials. Generate with <code>python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"</code></td></tr>
+<tr><td><code>JWT_SECRET_KEY</code></td><td>Yes</td><td>—</td><td>Signs user session tokens. Minimum 32 characters.</td></tr>
+<tr><td><code>SYSTEM_ADMIN_EMAIL</code></td><td>No</td><td><code>admin@tessallite.local</code></td><td>System admin login email.</td></tr>
+<tr><td><code>SYSTEM_ADMIN_PASSWORD</code></td><td>Yes</td><td>—</td><td>System admin password. Minimum 12 characters, with at least one uppercase letter, one lowercase letter, and one digit.</td></tr>
+<tr><td><code>LICENSE_FILE_HOST</code></td><td>No</td><td><code>./license.json</code></td><td>Legacy/bootstrap host path to a signed local licence file. The License Manager upload stores the active licence in the platform database.</td></tr>
+<tr><td><code>LICENSE_PUBLIC_KEYS</code></td><td>No</td><td>—</td><td>No longer supported. Licences are verified only against the Tessallite built-in key; a value set here is ignored (the Community installer warns, and model-service logs an error at startup if the variable reaches it). Remove it from older <code>.env</code> files.</td></tr>
+<tr><td><code>JDBC_PORT</code></td><td>No</td><td><code>5433</code></td><td>Host port for the JDBC listener.</td></tr>
+<tr><td><code>XMLA_PORT</code></td><td>No</td><td><code>8080</code></td><td>Host port for the XMLA listener.</td></tr>
+<tr><td><code>GATEWAY_LOG_LEVEL</code></td><td>No</td><td><code>INFO</code></td><td>Gateway logging level for the development stack.</td></tr>
+</tbody></table></div>
+<h2>Enabling debug logging</h2>
+<pre><code>GATEWAY_LOG_LEVEL=DEBUG
+</code></pre>
+<p>For a source checkout, set this value in <code>tessallite/.env</code> and apply it with <a href="#starting-and-stopping">fast-deploy</a>. Return the level to <code>INFO</code> after troubleshooting.</p>
+<h2>Related</h2>
+<ul><li><a href="architecture-overview.html">Architecture Overview</a></li><li><a href="configure-environment-variables.html">Configure Environment Variables</a></li><li><a href="../getting-started/install-local.html">Install Tessallite Locally</a></li></ul>
+<nav class="page-nav"><a href="architecture-overview.html" class="page-nav-btn prev">&larr; Architecture Overview</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="deploy-gcp.html" class="page-nav-btn next">Deploy on GCP &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

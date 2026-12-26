@@ -1,0 +1,19 @@
+DEFINE
+	VAR __H0FilterTable = 
+		TREATAS({"AE"}, 'modely'[country_code])
+
+	VAR __DS0Core = 
+		SUMMARIZECOLUMNS(
+			'modely'[country_code],
+			"base_amount", 'modely'[base_amount],
+			"modelybase_amount", IGNORE(CALCULATE('modely'[base_amount], KEEPFILTERS(__H0FilterTable)))
+		)
+
+	VAR __DS0PrimaryWindowed = 
+		TOPN(1001, __DS0Core, 'modely'[country_code], 1)
+
+EVALUATE
+	__DS0PrimaryWindowed
+
+ORDER BY
+	'modely'[country_code]

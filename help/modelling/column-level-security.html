@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Column-Level Security — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Modelling</span> / <span>Column-Level Security</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">modeller</span><span class="updated">Updated 2026-10-02</span></div>
+    <h1>Column-Level Security</h1>
+<h2>What this covers</h2>
+<p>Column-level security restricts which columns a persona can see. It works through data tag restrictions: you tag sensitive columns, then configure a persona to be restricted from specific tags. At query time, the persona gate either blocks the query (if a restricted column is explicitly requested) or silently excludes the column (if it would have been auto-included via SELECT *). This article explains how the mechanism works, how to configure it, and how it composes with row-level security.</p>
+<h2>How it works</h2>
+<p>Modeller access is required to view data tags and persona tag restrictions. Viewers see the fields and persona choices available to their audience.</p>
+<p>Column-level security is a two-layer system:</p>
+<ol><li><strong>Data tags</strong> label columns by sensitivity (e.g. <code>PII</code>, <code>Financial</code>). See <a href="data-tags.html">Data Tags</a>.</li><li><strong>Persona tag restrictions</strong> define which tags a persona cannot access.</li></ol>
+<p>When a query arrives under a persona:</p>
+<ul><li>If the query explicitly requests a column tagged with a restricted tag → the query is rejected with a generic <code>OBJECT_NOT_AVAILABLE</code> 403 (the error does not name the column, tag, or persona).</li><li>If the query uses SELECT * and a restricted column would be included → the column is silently dropped from the result set. If <strong>every</strong> column the star resolves to is restricted, the query is rejected — there is nothing left to return.</li><li>If the query uses advanced SQL shapes (subqueries, CTEs, set operations, window functions, and similar) → it runs over the persona&#x27;s model like any other query. It is rejected only when one of its clauses reads a restricted column, with the same <code>OBJECT_NOT_AVAILABLE</code> 403.</li></ul>
+<p><strong>Hidden is not column security.</strong> A measure or column marked hidden (<code>is_hidden</code>) is hidden from everyone: it is left out of every field list, and a query that names it is refused for every caller until it is unhidden. To stop only a Sales persona from reading cost, put the measure on a persona allow-list or restrict its column with a data tag. Then both <code>SELECT fee_amount</code> and <code>SELECT SUM(fee_amount)</code> return <code>OBJECT_NOT_AVAILABLE</code>. See <a href="configure-personas.html">Configure Personas</a>.</p>
+<p>Restrictions follow a column wherever it is used, not just when it is named directly:</p>
+<ul><li>A <strong>calculated measure</strong> whose formula aggregates a restricted column is not part of the persona&#x27;s model, so it is blocked too.</li><li>A <strong>time-variant measure</strong> (YTD, prior year, ...) of a measure built on a restricted column is blocked too.</li></ul>
+<p>Calculated fields follow the same rule. See the next section.</p>
+<h2>Calculated fields follow the columns they read</h2>
+<p>A calculated field is a computed attribute (user-defined attribute) or calculated dimension, together with the dimensions and measures built on it. It is computed over the persona&#x27;s model, which holds only the columns that column security leaves. When a column it reads carries a tag the persona is restricted from, the calculated field cannot be computed for that persona: it is left out of the persona&#x27;s field lists and <code>SELECT *</code>, and a query that names it is refused with <code>OBJECT_NOT_AVAILABLE</code>, like a field that does not exist.</p>
+<p>For example, <code>employees.salary</code> is tagged <code>Financial</code>, and the Sales persona is restricted from <code>Financial</code>. A computed attribute <code>salary_band</code> built from <code>salary</code> is not available to the Sales persona. A computed attribute built only from untagged columns is available.</p>
+<p>Data tags apply only to physical columns, so a computed attribute cannot be tagged itself. To withhold a calculated field that reads only untagged columns, leave the dimensions and measures built on it out of that persona&#x27;s allow-list (see <a href="configure-personas.html">Configure Personas</a>). A persona that cannot see a calculated field cannot use it anywhere: not in the select list, a filter, a sort, an aggregate, or anything built from the model.</p>
+<h2>Relationship to row-level security</h2>
+<p>Row security and column security are independent axes that compose:</p>
+<div class="table-wrapper"><table><thead><tr><th>Axis</th><th>Controls</th><th>Mechanism</th></tr></thead><tbody><tr><td>Row security</td><td>Which rows a user sees</td><td>WHERE clause filters injected by the security rule compiler</td></tr><tr><td>Column security</td><td>Which columns a user sees</td><td>Column exclusion based on persona tag restrictions</td></tr></tbody></table></div>
+<p>A persona can have both row rules and column restrictions. They apply simultaneously: first the column gate narrows the visible columns, then the row security filter narrows the visible rows. Neither depends on the other.</p>
+<h2>Everything built from the model inherits this restriction</h2>
+<p>A restricted column is not just missing from a plain query. It is missing from the model itself, for that persona.</p>
+<p>Everything else builds from that same smaller model too. This includes a named set, a saved Named Query, and a KPI. It also includes a summary table, a subtotal, a preview, and an export. It even includes an answer from the assistant. So the restricted column cannot appear in any of them either.</p>
+<p>Some measures and KPIs are built from other measures. If one of them uses a measure on a restricted column, that measure or KPI is blocked too. You restrict the raw column once. You do not have to find and restrict every measure built from it. The same holds for calculated fields.</p>
+<p>A summary table built with the restricted column is not served to that persona at all. Tessallite computes the answer live instead, from the model as the persona sees it. A named set built on a restricted measure is not offered to the persona in the picker. The assistant is grounded on the same restricted catalogue. So it cannot describe, name, or chart a column the persona could not query directly. If a question names a field the persona cannot see, the assistant answers as it would for a field that does not exist: it asks what was meant or declines, never runs a query on a similar field instead, and never says the field exists but is hidden.</p>
+<p>Restrict a column once, here. It stays restricted everywhere that column feeds into, calculated fields included.</p>
+<h2>Setting restrictions</h2>
+<ol><li>Open the persona in the <strong>Personas</strong> panel (Toolbelt → Personas → click the persona name).</li><li>Scroll to the <strong>Column Restrictions</strong> section.</li><li>Toggle the data tags that this persona should NOT see. Each toggled tag restricts all columns assigned to it.</li><li>Click <strong>Save</strong>.</li></ol>
+<h2>What happens at query time</h2>
+<h3>Explicit column request</h3>
+<p>If a persona restricted from <code>PII</code> runs:</p>
+<pre><code>SELECT customer_name, email, revenue FROM sales</code></pre>
+<p>And <code>email</code> is tagged <code>PII</code>, the query is rejected with:</p>
+<pre><code>403 OBJECT_NOT_AVAILABLE</code></pre>
+<p>The error does not name the column, the tag, or the persona.</p>
+<h3>SELECT * (auto-inclusion)</h3>
+<p>If the same persona runs:</p>
+<pre><code>SELECT * FROM sales</code></pre>
+<p>The <code>email</code> column is silently excluded from the result. The persona sees <code>customer_name</code>, <code>revenue</code>, and all other non-restricted columns. No error is raised.</p>
+<h2>Worked example</h2>
+<p><strong>Scenario:</strong> An &quot;External Partner&quot; persona should not see PII data.</p>
+<ol><li><strong>Create the PII tag:</strong> In Data Tags, create a tag named <code>PII</code>.</li><li><strong>Assign columns:</strong> Tag <code>customers.email</code>, <code>customers.phone</code>, <code>orders.shipping_address</code> as <code>PII</code>.</li><li><strong>Create the persona:</strong> In Personas, create &quot;External Partner&quot;.</li><li><strong>Set restrictions:</strong> In the persona&#x27;s Column Restrictions, toggle <code>PII</code> to restricted.</li><li><strong>Test:</strong> Query as the persona. <code>SELECT *</code> returns all columns except email, phone, and shipping_address. <code>SELECT email FROM ...</code> returns <code>OBJECT_NOT_AVAILABLE</code>.</li></ol>
+<h2>Pitfalls</h2>
+<ul><li><strong>New columns are visible by default.</strong> When you add a column to a table that has tagged columns, the new column is untagged and therefore visible to all personas. Always review new columns after schema changes.</li><li><strong>Time variants follow their base measure.</strong> A time variant of a restricted physical measure is blocked.</li><li><strong>Calculated measures follow the columns they aggregate.</strong> A calculated measure is computed over the persona&#x27;s scoped model: the model with only the columns that column security leaves. If its formula aggregates a column that column security withholds, directly or through another calculated measure or a time variant, the calculated measure does not exist for that persona: a query naming it is refused as an unknown field, and field lists and <code>SELECT *</code> leave it out. Measure allow-lists do not remove it; only column security on a column does. For example, if the <code>fee</code> column is restricted for a persona, <code>net = amount - fee</code> is refused for that persona too.</li><li><strong>Calculated fields follow the columns they read.</strong> A computed attribute or calculated dimension that reads a restricted column is not available to the persona. One that reads only untagged columns is available until you leave it out of the persona&#x27;s allow-list.</li><li><strong>Tag assignment is model-scoped.</strong> Restricting <code>PII</code> in one model doesn&#x27;t affect another model, even if they share the same source tables. Each model&#x27;s tags and restrictions are independent.</li><li><strong>Restrictions travel with exports.</strong> Data tags and persona restrictions are part of the model snapshot, so project export/import and version restore keep your column security intact.</li></ul>
+<h2>Troubleshooting</h2>
+<div class="table-wrapper"><table><thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody><tr><td><code>SELECT *</code> returns fewer columns than expected</td><td>One or more columns carry a tag this persona is restricted from</td><td>Check the column&#x27;s data tags in Data Tags, and the persona&#x27;s Column Restrictions</td></tr><tr><td>Query returns <code>OBJECT_NOT_AVAILABLE</code> for a column you expect to see</td><td>The physical column is tagged with a restricted tag, or the field is excluded from the persona</td><td>Review the field&#x27;s own tag restriction or persona membership</td></tr><tr><td>A calculated field is visible to a persona that should not see it</td><td>It reads only untagged columns; data tags apply only to physical columns</td><td>Leave the field&#x27;s dimensions and measures out of the persona&#x27;s allow-list, or tag the column it reads</td></tr><tr><td>A new column shows up for a persona that should not see it</td><td>New columns are untagged by default and visible until tagged</td><td>Tag the column and confirm the persona&#x27;s Column Restrictions cover the tag</td></tr><tr><td>A named set, KPI, or summary table is missing for this persona but present for another</td><td>It reads a restricted column somewhere in its definition</td><td>Expected. It cannot be built from this persona&#x27;s smaller model, so it is not offered</td></tr><tr><td>Restriction disappeared after importing a project</td><td>The tag or the restriction was not part of the imported snapshot</td><td>Re-check Data Tags and Column Restrictions after import. Both travel with the model snapshot. But they only travel if they existed at export time</td></tr></tbody></table></div>
+<h2>Related</h2>
+<ul><li><a href="data-tags.html">Data Tags</a></li><li><a href="configure-personas.html">Configure Personas</a></li><li><a href="configure-row-security.html">Configure Row Security</a></li></ul>
+<nav class="page-nav"><a href="data-tags.html" class="page-nav-btn prev">&larr; Data Tags</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="configure-personas.html" class="page-nav-btn next">Configure Personas &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

@@ -1,0 +1,75 @@
+DEFINE
+	MEASURE 'modely'[Band] = 
+		(/* USER DAX BEGIN */
+SWITCH(TRUE(), [base_amount] > 300000, 3, [base_amount] > 100000, 2, 1)
+/* USER DAX END */)
+
+	MEASURE 'modely'[Sum over countries] = 
+		(/* USER DAX BEGIN */
+SUMX(VALUES('modely'[country_code]), [base_amount])
+/* USER DAX END */)
+
+	MEASURE 'modely'[Average over countries] = 
+		(/* USER DAX BEGIN */
+AVERAGEX(VALUES('modely'[country_code]), [base_amount])
+/* USER DAX END */)
+
+	MEASURE 'modely'[Rank] = 
+		(/* USER DAX BEGIN */
+RANKX(ALL('modely'[country_code]), [base_amount])
+/* USER DAX END */)
+
+	MEASURE 'modely'[Rank in selection] = 
+		(/* USER DAX BEGIN */
+RANKX(ALLSELECTED('modely'[country_code]), [base_amount])
+/* USER DAX END */)
+
+	MEASURE 'modely'[Share of visual] = 
+		(/* USER DAX BEGIN */
+DIVIDE([base_amount], CALCULATE([base_amount], ALLSELECTED()))
+/* USER DAX END */)
+
+	MEASURE 'modely'[Share of selected countries] = 
+		(/* USER DAX BEGIN */
+DIVIDE([base_amount], CALCULATE([base_amount], ALLSELECTED('modely'[country_code])))
+/* USER DAX END */)
+
+	MEASURE 'modely'[Country filtered] = 
+		(/* USER DAX BEGIN */
+IF(ISFILTERED('modely'[country_code]), 1, 0)
+/* USER DAX END */)
+
+	MEASURE 'modely'[Average year of rows] = 
+		(/* USER DAX BEGIN */
+AVERAGEX('modely', 'modely'[business_date_year])
+/* USER DAX END */)
+
+	VAR __DS0FilterTable = 
+		TREATAS({"AE",
+			"DE",
+			"GB"}, 'modely'[country_code])
+
+	VAR __DS0Core = 
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('modely'[country_code], "IsGrandTotalRowTotal"),
+			__DS0FilterTable,
+			"base_amount", 'modely'[base_amount],
+			"Band", 'modely'[Band],
+			"Sum over countries", 'modely'[Sum over countries],
+			"Average over countries", 'modely'[Average over countries],
+			"Rank", 'modely'[Rank],
+			"Rank in selection", 'modely'[Rank in selection],
+			"Share of visual", 'modely'[Share of visual],
+			"Share of selected countries", 'modely'[Share of selected countries],
+			"Country filtered", 'modely'[Country filtered],
+			"Average year of rows", 'modely'[Average year of rows]
+		)
+
+	VAR __DS0PrimaryWindowed = 
+		TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'modely'[country_code], 1)
+
+EVALUATE
+	__DS0PrimaryWindowed
+
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'modely'[country_code]

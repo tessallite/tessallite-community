@@ -1,0 +1,1 @@
+{"verdict": "fail", "reasoning": "The plan compared a group total with a figure that was never computed.", "metrics": {"accuracy": 0.0}, "repairable": false, "security_failure": false}

@@ -1,0 +1,40 @@
+DEFINE
+	VAR __DS0Core = 
+		SUMMARIZECOLUMNS(
+			'modely'[account_type],
+			'modely'[payment_method],
+			"base_amount", 'modely'[base_amount]
+		)
+
+	VAR __DS0PrimaryWindowed = 
+		TOPN(201, SUMMARIZE(__DS0Core, 'modely'[account_type]), 'modely'[account_type], 1)
+
+	VAR __DS0SecondaryBase = 
+		SUMMARIZE(__DS0Core, 'modely'[payment_method])
+
+	VAR __DS0Secondary = 
+		TOPN(62, __DS0SecondaryBase, 'modely'[payment_method], 1)
+
+	VAR __DS0BodyLimited = 
+		NATURALLEFTOUTERJOIN(
+			__DS0PrimaryWindowed,
+			SUBSTITUTEWITHINDEX(
+				__DS0Core,
+				"ColumnIndex",
+				__DS0Secondary,
+				'modely'[payment_method],
+				ASC
+			)
+		)
+
+EVALUATE
+	__DS0Secondary
+
+ORDER BY
+	'modely'[payment_method]
+
+EVALUATE
+	__DS0BodyLimited
+
+ORDER BY
+	'modely'[account_type], [ColumnIndex]

@@ -1,0 +1,1858 @@
+{
+  "version": 1,
+  "question_patterns": {
+    "version": 1,
+    "entries": [
+      {
+        "id": "scalar_metric",
+        "recipe_kind": "query",
+        "planner_instructions": "Select the single deployed measure and any governed time filter. Require a period only when the request, context or deployed definition needs one. Return only the owner result and its scope.",
+        "narration_instructions": "Lead with the value, its unit and the period or scope it covers.",
+        "description": "Single metric / KPI",
+        "examples": ["What was revenue last month?", "How many orders did we receive yesterday?"],
+        "required_slots": ["measure", "scope"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["typed_value", "scope", "period_if_applicable", "unit", "freshness_if_known"]
+      },
+      {
+        "id": "multi_metric_snapshot",
+        "recipe_kind": "query",
+        "planner_instructions": "Select the requested deployed measures in one governed query when the model supports them together. Require a period only when the request, context or deployed definition needs one; otherwise keep the shared scope. Do not combine the metrics into a derived result. If an overall total is asked for beside a breakdown, project it explicitly (a window sum of the measure over the full population, or a scalar sum without grouping). If an on-target check has no approved KPI or target policy, return the available facts and disclose that the target cannot be assessed; do not invent a target.",
+        "narration_instructions": "Report each metric as its own fact with its unit, all for the shared scope and any applicable period.",
+        "description": "Multi-metric snapshot",
+        "examples": ["Give me revenue, margin, and order count.", "Show sales, units, and average selling price for August."],
+        "required_slots": ["measures", "shared_scope"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["typed_values", "units_per_metric", "shared_scope", "period_if_applicable"]
+      },
+      {
+        "id": "entity_lookup_latest",
+        "recipe_kind": "query",
+        "planner_instructions": "Top 1 by the exact model time field: select the entity and time dimensions, exclude null times with WHERE is_not_null, sort time descending, set limit 1 and limit_explicit true and slots.tie_policy to top_n. Report only the returned entity and time.",
+        "narration_instructions": "Name the returned entity and its timestamp; mention ties only if the rows show them.",
+        "description": "Latest/earliest entity fact",
+        "examples": ["Which city had the last transaction?", "Who placed the most recent order?"],
+        "required_slots": ["entity", "time_field", "tie_policy"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["entity_identity", "supporting_timestamp", "tie_handling", "scope"]
+      },
+      {
+        "id": "ranking",
+        "recipe_kind": "query",
+        "planner_instructions": "Select the entity and measure, sort by the value the question ranks by (the measure, or the alias of the projection that calculates it: an average, a ratio, a growth) and apply the top-N limit. Singular highest, largest, lowest or most means top 1. For a combined top-N amount/share, keep entity rows and project running_sum(SUM(measure)) ordered by SUM(measure) in the ranking direction, the full-population SUM(SUM(measure)) OVER {}, and 100 * running_sum(SUM(measure)) / that total. Windows precede the top-N limit: the last selected row holds the combined amount/share, and the total keeps all authorised groups after explicit population filters. Do not filter to guessed member names or substitute individual shares. Use rank_position for numerical positions.",
+        "narration_instructions": "List entities in returned order with their values; do not add unreturned rank numbers. For combined top-N facts use the last selected row's executed cumulative amount/share and the separate full-population total. Never call an individual share or full-population amount the combined result, or calculate combined values yourself. If those projections are absent, disclose that the requested combined facts are unavailable.",
+        "description": "Ordered top/bottom entity list from a governed query",
+        "examples": ["Who are our top ten customers by revenue?", "Which five products sold the least?"],
+        "required_slots": ["entity", "measure", "direction", "n", "population"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["ordered_entities", "metric", "direction", "requested_n", "tie_count_only_if_authored", "population_scope"]
+      },
+      {
+        "id": "category_breakdown",
+        "recipe_kind": "query",
+        "planner_instructions": "Select the deployed measure and one visible grouping dimension. Present the returned rows without calculating shares or totals in the agent.",
+        "narration_instructions": "Summarise the largest and smallest categories and how many categories there are.",
+        "description": "Breakdown by category",
+        "examples": ["Show revenue by region.", "Break orders down by channel."],
+        "required_slots": ["category", "measure", "scope"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["category_values", "metric", "scope", "units", "completeness"]
+      },
+      {
+        "id": "time_trend",
+        "recipe_kind": "query",
+        "planner_instructions": "Select the deployed measure and the requested visible time grain or the closest model-supported time field. Sort in time order: by date, or by year then period number; a text month label is shown beside them, never sorted by. Present only the returned series and coverage. For growth, change from one period to the next, or the period that grew most, prefer an authored growth measure; otherwise project the previous value, the growth and compared_with through lag (STATISTICS AND WINDOWS). For growth against the same period one year earlier across several periods, keep the earlier year in where, project the same way and keep only the asked year with result_filter.",
+        "narration_instructions": "Describe the direction over the returned periods, the highest and lowest periods, and the coverage. When a growth is returned, name the period it is compared with as returned, and say that a period without an earlier row has no growth.",
+        "description": "Trend over time",
+        "examples": ["How has revenue changed each week?", "Show monthly active users this year.", "What is the month-over-month growth of revenue?"],
+        "required_slots": ["time_field", "grain", "measure", "window"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["ordered_periods", "metric", "grain", "coverage", "missing_periods", "freshness_if_known"]
+      },
+      {
+        "id": "period_comparison",
+        "recipe_kind": "query",
+        "planner_instructions": "Compare at the requested time grain. Prefer an authored comparison measure; otherwise return both periods and the requested changes as governed projections. For a rate from named numerator/denominator measures, return both periods' inputs and unrounded ratios rc and rb; project percentage-point change as 100*(rc-rb), not rc-rb, and relative percent as 100*(rc-rb)/NULLIF(rb,0). An amount's absolute change is current-baseline in its original units. Return each requested fact separately; do not substitute a budget share. Keep population and period filters comparable. A zero baseline makes relative percent NULL/unavailable; missing/NULL is not zero. Never calculate changes from returned rows or rounded values.",
+        "narration_instructions": "State both periods and returned values exactly. Distinguish canonical ratios, percentage points and relative percent: only an executed 100*(rc-rb) projection is a percentage-point delta for canonical ratios. Never label a bare ratio subtraction as percentage points, rescale returned cells or recompute changes. If a requested delta is absent, disclose that it is unavailable; if the baseline is zero, disclose undefined relative percent without treating a missing/NULL baseline as zero.",
+        "description": "Current versus prior period",
+        "examples": ["Are sales up or down versus last month?", "How did August revenue compare with July?"],
+        "required_slots": ["measure", "current_period", "baseline_period", "grain"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["current", "baseline", "absolute_change", "relative_change_if_valid", "comparison_basis", "comparability"]
+      },
+      {
+        "id": "target_attainment",
+        "recipe_kind": "kpi",
+        "planner_instructions": "Use a model-defined KPI for target, threshold, quota or goal questions, with its declared scope and any period the request, context or KPI definition requires; ask for a period only when it is needed. If comparison against an approved target is established but the metric is missing, ask only which metric, keep that comparison and scope, then resolve its approved target through the model owner. Do not ask again which target because its definition is not yet resolved, and do not choose a metric from the KPI list. Do not treat below-quota regions as a generic exception list.",
+        "narration_instructions": "State the actual, the target, the gap and the status returned by the KPI, with its returned scope and period when applicable.",
+        "description": "Actual versus target/threshold",
+        "examples": ["Are we on target for revenue?", "How far are we from the quarterly goal?"],
+        "required_slots": ["metric", "target", "scope"],
+        "compatible_tools": ["evaluate_kpi"],
+        "required_evidence": ["actual", "target", "gap", "attainment_if_meaningful", "directionality_policy", "status"]
+      },
+      {
+        "id": "composition_share",
+        "recipe_kind": "query",
+        "planner_instructions": "Prefer an authored share. Otherwise group by category and project ratio_to_total(sum(measure))*100, plus SUM(SUM(measure)) OVER {} as the explicit denominator amount. For a split within each group, partition both by it. The total follows population WHERE, including exclusions and periods, so keep explicit exclusions in where and never put display-only names there. To compare two named parts' shares, set one result_filter with name=category, op=in, value=[first part, baseline]: the comparison owner returns amounts, shares, the percentage-point gap from unrounded inputs, relative percent versus the baseline, and the total. Do not return all categories and leave comparisons to narration. Project requested differences too. Every number must come from the governed query.",
+        "narration_instructions": "State each returned share exactly as projected and identify its denominator and population scope. Report a total, percentage-point gap or relative percentage only when that fact is a returned column. Never subtract rounded displayed shares, infer a total, or calculate a relative change yourself. If a requested comparison or denominator was not returned, explicitly say that fact is unavailable rather than supply a number. For a two-part comparison, use the returned baseline and returned differences exactly; do not recompute them.",
+        "description": "Part-to-whole composition",
+        "examples": ["What share of revenue comes from enterprise customers?", "How is revenue split by region?"],
+        "required_slots": ["part", "population", "measure", "denominator"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["parts", "denominator", "denominator_scope", "partition_validity", "additivity", "coverage"]
+      },
+      {
+        "id": "exception_list",
+        "recipe_kind": "query",
+        "planner_instructions": "Use a model-defined boolean exception dimension: select the entity and criterion dimensions and filter the criterion to true. For overdue or past-due entities with a visible date such as due_date, select the entity and filter that date with op lt and the date supplied for this turn. Do not infer an exception from raw measures or status labels.",
+        "narration_instructions": "List the entities that meet the criterion and state the criterion and how many were returned.",
+        "description": "Exceptions requiring attention",
+        "examples": ["Which accounts are overdue?", "Which regions missed target?"],
+        "required_slots": ["entity", "criterion", "scope"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["entity_identity", "criterion", "supporting_values", "scope", "paging_or_completeness"]
+      },
+      {
+        "id": "entity_detail",
+        "recipe_kind": "query",
+        "planner_instructions": "For a named entity with an exact value and requested detail fields, select those detail dimensions, filter the key with eq and set limit 1. Put the key field in slots.entity_key, its value in slots.entity_value and the requested fields in slots.permitted_projection.",
+        "narration_instructions": "Report the requested fields for the named entity only.",
+        "description": "Governed entity-level answer",
+        "examples": ["Show me the details for an account.", "What do we know about an opportunity?"],
+        "required_slots": ["entity_key", "permitted_projection", "scope", "page"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["stable_entity_key", "authorized_fields", "detail_scope", "paging_or_completeness"]
+      },
+      {
+        "id": "change_contribution",
+        "recipe_kind": "query",
+        "planner_instructions": "Prefer an authored contribution or variance-driver measure. Otherwise query the measure by the group for the two periods and express each group's change as a governed projection. Present contributions without claiming causes.",
+        "narration_instructions": "List the groups by their returned change, largest first, without claiming causes.",
+        "description": "Contribution to change / variance explanation",
+        "examples": ["Why did revenue fall?", "Which regions drove the increase?"],
+        "required_slots": ["measure", "current_period", "baseline_period", "group"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["total_change", "signed_contributions", "reconciliation_residual", "method", "no_causal_overclaim"]
+      },
+      {
+        "id": "distribution",
+        "recipe_kind": "query",
+        "planner_instructions": "Prefer an authored bucket, band or distribution field. Otherwise group by a listed band dimension, or express the bands as a governed CASE projection over the listed field. Do not approximate statistics yourself.",
+        "narration_instructions": "Describe how the returned values spread across the bands, including the largest and smallest bands.",
+        "description": "Distribution / spread",
+        "examples": ["How are order values distributed?", "Show customers by spend band."],
+        "required_slots": ["measure_or_governed_bucket", "population", "order"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["bucket_definition", "bucket_counts_or_measure", "population", "ordering", "authored_measure_definition"]
+      },
+      {
+        "id": "matrix_crosstab",
+        "recipe_kind": "query",
+        "planner_instructions": "Select the deployed measure with both visible grouping dimensions. Keep to the returned rows; do not calculate pivots, subtotals or percentages in the agent.",
+        "narration_instructions": "Summarise the notable cells across both axes; do not add subtotals or percentages not returned.",
+        "description": "Two-dimensional matrix",
+        "examples": ["Show revenue by region and channel.", "Compare orders by product family and country."],
+        "required_slots": ["axis_one", "axis_two", "measure", "scope"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["two_axes", "metric", "scope", "matrix_size", "units"]
+      },
+      {
+        "id": "funnel",
+        "recipe_kind": "query",
+        "planner_instructions": "Prefer authored stage or conversion measures. Otherwise query counts by the listed stage or status dimension and express conversion rates as governed projections with safe division. Never calculate rates yourself.",
+        "narration_instructions": "Walk through the stages in order with their returned counts and rates.",
+        "description": "Stage/funnel progression",
+        "examples": ["Where do leads drop out?", "How many deals move from stage to stage?"],
+        "required_slots": ["cohort", "ordered_stages", "window", "denominator"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["stage_order", "cohort_definition", "stage_counts", "conversion_denominators", "time_window", "authored_measure_definition"]
+      },
+      {
+        "id": "cohort_retention",
+        "recipe_kind": "query",
+        "planner_instructions": "Use an authored retention or cohort measure. If none is listed and no governed query over listed fields expresses the question, say that the model does not define retention and suggest what could be asked instead. Do not build cohorts from raw rows yourself.",
+        "narration_instructions": "Report retention for each cohort and elapsed period as returned.",
+        "description": "Cohort / retention analysis",
+        "examples": ["Do customers return after three months?", "What is 90-day retention by signup month?"],
+        "required_slots": ["cohort", "membership", "elapsed_period", "denominator"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["cohort_definition", "cohort_size", "elapsed_periods", "denominators", "maturity", "coverage", "authored_measure_definition"]
+      },
+      {
+        "id": "forecast_scenario",
+        "recipe_kind": "query",
+        "planner_instructions": "Use an approved forecast, plan, scenario or target measure. If none is listed, say that the model has no forecast for it. Never extrapolate from historical rows.",
+        "narration_instructions": "State the forecast or plan value, its horizon and its source measure; never extrapolate.",
+        "description": "Forecast / future / scenario",
+        "examples": ["What will revenue be next month?", "Are we likely to hit target?"],
+        "required_slots": ["canonical_forecast_measure", "horizon", "scope"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["approved_forecast_or_scenario_producer", "horizon", "assumptions", "intervals", "method", "no_narrator_extrapolation"]
+      },
+      {
+        "id": "definition_metadata",
+        "recipe_kind": "definition",
+        "planner_instructions": "Use describe_model with the canonical visible field name and relay the deployed definition; do not invent one from the name. Never substitute a similar-sounding field for an unlisted business term without an owner-supplied glossary alias (active customer is not active_users): clarify that term.",
+        "narration_instructions": "Relay the definition as given.",
+        "description": "Definition / semantic metadata answer",
+        "examples": ["What does net revenue include?", "How is active customer defined?"],
+        "required_slots": ["definition_id", "model_scope"],
+        "compatible_tools": ["describe_model"],
+        "required_evidence": ["governed_definition", "source_or_model_identity", "effective_date_if_known", "freshness_if_known"]
+      },
+      {
+        "id": "threshold_list",
+        "recipe_kind": "query",
+        "planner_instructions": "For entities whose total is above, below or between a stated amount, group by the entity, select the measure and put the threshold in having (for example {\"name\": \"<measure>\", \"op\": \"gt\", \"value\": 1000}); for a computed aggregate (a ratio, a distinct count) use the structured having form. Sort by the measure. Never filter aggregated totals in where.",
+        "narration_instructions": "State the threshold, how many entities meet it and list them with their returned values, largest first.",
+        "description": "Entities above or below an aggregate threshold",
+        "examples": ["Which merchants sold more than 50,000 last month?", "Which customers spent less than 100 in total this year?"],
+        "required_slots": ["entity", "measure", "operator", "threshold", "period"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["threshold", "qualifying_entities", "supporting_values", "entity_count", "scope"]
+      },
+      {
+        "id": "ratio_metric",
+        "recipe_kind": "query",
+        "planner_instructions": "For a ratio of two listed measures, prefer an authored ratio measure; otherwise project {\"arith\": \"div\", \"left\": {\"fn\": \"sum\", \"args\": [{\"field\": \"<numerator measure>\"}]}, \"right\": {\"fn\": \"nullif\", \"args\": [{\"fn\": \"sum\", \"args\": [{\"field\": \"<count measure>\"}]}, {\"literal\": 0}]}}. Group only when asked per group. For a value per customer, merchant or other entity use average_per_entity. Put numerator and denominator in slots.",
+        "narration_instructions": "Give the ratio as returned, name what was divided by what, and the scope and period.",
+        "description": "Ratio of two measures (average order value)",
+        "examples": ["What is our average order value?", "What is the average transaction value in each channel?"],
+        "required_slots": ["numerator", "denominator", "scope", "period"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["ratio_value", "numerator_definition", "denominator_definition", "scope", "period"]
+      },
+      {
+        "id": "distinct_count",
+        "recipe_kind": "query",
+        "planner_instructions": "For how many different entities exist or were active, use an authored distinct-count measure. Otherwise project {\"fn\": \"count_distinct\", \"args\": [{\"field\": \"<entity key dimension>\"}]} with the requested filters, grouped only when asked per group. Never count returned rows yourself.",
+        "narration_instructions": "State the number of distinct entities as returned and the scope and period it covers.",
+        "description": "Number of distinct entities",
+        "examples": ["How many customers bought something last month?", "How many different merchants do we have per channel?"],
+        "required_slots": ["entity", "scope", "period"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["distinct_count", "entity_definition", "scope", "period"]
+      },
+      {
+        "id": "member_comparison",
+        "recipe_kind": "query",
+        "planner_instructions": "For named members (A versus B) side by side, group by their dimension, filter it with op in and the names, and select the requested measures. Keep a period filter when the request, context or deployed definition requires one. For a difference or ratio between two members, omit dimensions and project each member's conditional sum, the difference and the relative percentage over the full population; never combine grouping with those conditional sums. Do not add other members.",
+        "narration_instructions": "State each named member's returned amount and any returned absolute difference or relative percentage exactly as projected; say which is higher; mention any named member with no returned row. If a requested difference or percentage has no returned column, say it is unavailable instead of calculating it from the amounts. Do not describe the change as growth over time.",
+        "description": "Compare named members",
+        "examples": ["Compare sales for online and in-store.", "How do the North and South regions compare on revenue and orders?"],
+        "required_slots": ["dimension", "members", "measures"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["member_values", "missing_members", "measures", "period_if_applicable", "absolute_difference_if_requested", "relative_percentage_if_requested"]
+      },
+      {
+        "id": "grouped_period_change",
+        "recipe_kind": "query",
+        "planner_instructions": "Group by the group and filter where the date covers both periods. Project the current period as {\"fn\": \"sum\", \"args\": [{\"case\": [{\"when\": <date in current period>, \"then\": {\"field\": \"<measure>\"}}], \"else\": {\"literal\": 0}}]}, the baseline the same way, their difference with arith sub and the relative change with arith div over nullif(baseline, 0). Do not also select the bare measure: it would add both periods. Sort by the difference for biggest movers.",
+        "narration_instructions": "For each group state the baseline, current value and the change as returned, largest movers first, naming both periods.",
+        "description": "Period-over-period change per group",
+        "examples": ["Which channels grew most from last month to this month?", "How did each merchant category change versus last year?"],
+        "required_slots": ["group", "measure", "current_period", "baseline_period"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["per_group_current", "per_group_baseline", "per_group_change", "periods", "comparability"]
+      },
+      {
+        "id": "share_change",
+        "recipe_kind": "query",
+        "planner_instructions": "Group by the group, filter where the date covers both periods, project each period's share as ratio_to_total over a conditional sum of the measure for that period, and the change as arith sub of the two shares. Wrap each share and the change as {\"arith\": \"mul\", \"left\": <share or change>, \"right\": {\"literal\": 100}}. Do not also select the bare measure.",
+        "narration_instructions": "For each group state its share in both periods and the change in percentage points as returned (the values are already percentages), naming both periods.",
+        "description": "Change in share of total between periods",
+        "examples": ["Did online gain share of sales this year compared with last year?", "How did each category's share of revenue shift from Q1 to Q2?"],
+        "required_slots": ["group", "measure", "current_period", "baseline_period"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["share_current", "share_baseline", "share_change", "periods", "denominator_scope"]
+      },
+      {
+        "id": "seasonality",
+        "recipe_kind": "query",
+        "planner_instructions": "For patterns by weekday, month of year, hour or season, group by the listed calendar dimension for that cycle; only when none is listed, by an extract expression (isodow, month, hour) of the date field. Select the measure and return every position of the cycle without a limit, even when only the highest or lowest is asked, so peak and trough are visible. For an average per position, prefer an authored average measure.",
+        "narration_instructions": "Name the strongest and weakest positions in the cycle with their returned values and describe the pattern across the cycle. ISO weekday numbers are 1 = Monday to 7 = Sunday.",
+        "description": "Seasonality / day-of-week pattern",
+        "examples": ["Which day of the week has the highest sales?", "Are some months of the year busier than others?"],
+        "required_slots": ["cycle", "measure", "window"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["cycle_positions", "values_per_position", "peak_and_trough", "window_covered"]
+      },
+      {
+        "id": "first_last_occurrence",
+        "recipe_kind": "query",
+        "planner_instructions": "Project {\"fn\": \"min\", \"args\": [{\"field\": \"<date field>\"}]} for first and max for last, grouped by the entity or filtered to the named entity with eq. Do not sort and limit rows to find a date.",
+        "narration_instructions": "State the first or last date returned for each entity and the scope it was searched in.",
+        "description": "First or last occurrence date for an entity",
+        "examples": ["When did each merchant make its first sale?", "When was the last transaction for customer 1042?"],
+        "required_slots": ["entity", "date_field", "first_or_last", "scope"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["entity_identity", "occurrence_date", "scope"]
+      },
+      {
+        "id": "data_coverage",
+        "recipe_kind": "query",
+        "planner_instructions": "Project {\"fn\": \"max\", \"args\": [{\"field\": \"<model date field>\"}]} as latest_date and min of the same field as earliest_date, without grouping unless a source or channel breakdown is asked for. Use the main business date of the model.",
+        "narration_instructions": "State the latest and earliest dates the data covers as returned, and say this is the coverage of the model date, not a load time.",
+        "description": "Data freshness and coverage",
+        "examples": ["How up to date is the sales data?", "What date range does this model cover?"],
+        "required_slots": ["date_field", "scope"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["latest_date", "earliest_date", "date_field", "scope"]
+      },
+      {
+        "id": "plan_vs_actual",
+        "recipe_kind": "query",
+        "planner_instructions": "Use evaluate_kpi when a KPI for that metric is listed. Otherwise select the actual and plan measures together for the requested scope and project the variance with arith sub and the attainment with arith div over nullif(plan, 0). Never use a plan measure the model does not list.",
+        "narration_instructions": "State actual, plan, variance and attainment as returned for each scope, and say whether actual is above or below plan.",
+        "description": "Actual versus plan or budget measures",
+        "examples": ["How are we doing against budget this quarter?", "Which departments are over their planned spend?"],
+        "required_slots": ["actual_measure", "plan_measure", "scope", "period"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["actual", "plan", "variance", "attainment", "scope", "period"]
+      },
+      {
+        "id": "average_per_period",
+        "recipe_kind": "query",
+        "planner_instructions": "For an average per day, week or month, use an authored average measure. Otherwise the answer is ONE value, the average of the period totals: dimensions the date at that grain (a listed dimension or {\"name\": \"<date>\", \"grain\": \"day\"}), measures the measure, the date filter in where, and outer {\"projections\": [{\"expr\": {\"fn\": \"avg\", \"args\": [{\"field\": \"<measure>\"}]}, \"alias\": \"avg_per_<grain>\"}, {\"expr\": {\"fn\": \"count\", \"args\": [{\"field\": \"<period column>\"}]}, \"alias\": \"periods\"}]}. The outer query names output columns: {\"name\": \"<date>\", \"grain\": \"day\"} is <date>_day there. Never project avg of the measure without outer: that is an average per row.",
+        "narration_instructions": "Give the average per period as returned, name the period grain, the window and the number of periods, and say it averages over periods that have data.",
+        "description": "Average per period",
+        "examples": ["What are our average daily sales this month?", "How much do we sell per week on average in each channel?"],
+        "required_slots": ["measure", "period_grain", "window"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["average_value", "period_grain", "window", "period_count_basis"]
+      },
+      {
+        "id": "running_total",
+        "recipe_kind": "query",
+        "planner_instructions": "Prefer an authored to-date measure. Otherwise group by the listed time dimension at the asked grain, select the measure and project {\"fn\": \"running_sum\", \"args\": [{\"fn\": \"sum\", \"args\": [{\"field\": \"<measure>\"}]}], \"over\": {\"order_by\": [{\"expr\": {\"field\": \"<time dimension>\"}}]}}; add partition_by for a total per group. Sort by time ascending.",
+        "narration_instructions": "Give the running total at the last returned period and describe how it built up; name the start of the accumulation.",
+        "description": "Running (cumulative) total over time",
+        "examples": ["Show cumulative net sales by month this year.", "How did running revenue build up week by week per channel?"],
+        "required_slots": ["measure", "time_field", "grain", "window"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["ordered_periods", "period_values", "running_values", "accumulation_start"]
+      },
+      {
+        "id": "moving_average",
+        "recipe_kind": "query",
+        "planner_instructions": "Prefer an authored moving-average measure. Otherwise group by the time dimension at the asked grain, select the measure and project {\"fn\": \"moving_avg\", \"args\": [{\"fn\": \"sum\", \"args\": [{\"field\": \"<measure>\"}]}, {\"literal\": <n periods>}], \"over\": {\"order_by\": [{\"expr\": {\"field\": \"<time dimension>\"}}]}}. Use the user's n; otherwise 3 for months or 7 for days, and put it in slots.window.",
+        "narration_instructions": "Describe the smoothed trend using the returned moving averages, name the window length, and note that the first periods average fewer points.",
+        "description": "Moving (rolling) average",
+        "examples": ["Show the 3-month moving average of net sales.", "What is the 7-day rolling average of transactions?"],
+        "required_slots": ["measure", "time_field", "grain", "window"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["ordered_periods", "moving_values", "window_length", "partial_leading_windows"]
+      },
+      {
+        "id": "rank_position",
+        "recipe_kind": "query",
+        "planner_instructions": "Group by the entity, select the measure and project {\"fn\": \"rank\", \"over\": {\"order_by\": [{\"expr\": {\"fn\": \"sum\", \"args\": [{\"field\": \"<measure>\"}]}, \"direction\": \"desc\"}]}} as rank_position and {\"fn\": \"count\", \"args\": [{\"literal\": 1}], \"over\": {}} as entity_count. For a named entity keep its row with result_filter [{\"name\": \"<entity dimension>\", \"op\": \"eq\", \"value\": \"<member>\"}], so the rank still covers all entities.",
+        "narration_instructions": "State the entity's rank out of the returned entity count and its value; say ties share a rank.",
+        "description": "Rank position of an entity",
+        "examples": ["Where does the WEB channel rank by net sales?", "What position is the Grocery category in by revenue this year?"],
+        "required_slots": ["entity", "member", "measure", "direction"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["rank", "population_size", "value", "tie_rule"]
+      },
+      {
+        "id": "pareto_concentration",
+        "recipe_kind": "query",
+        "planner_instructions": "Group by the entity's own identifier dimension (the customer id for customers; never a segment, type or category of the entity) with the measure and project share_before = {\"arith\": \"sub\", \"left\": {\"arith\": \"div\", \"left\": {\"fn\": \"running_sum\", \"args\": [{\"fn\": \"sum\", \"args\": [{\"field\": \"<measure>\"}]}], \"over\": {\"order_by\": [{\"expr\": {\"fn\": \"sum\", \"args\": [{\"field\": \"<measure>\"}]}, \"direction\": \"desc\"}]}}, \"right\": {\"fn\": \"sum\", \"args\": [{\"fn\": \"sum\", \"args\": [{\"field\": \"<measure>\"}]}], \"over\": {}}}, \"right\": {\"fn\": \"ratio_to_total\", \"args\": [{\"fn\": \"sum\", \"args\": [{\"field\": \"<measure>\"}]}]}}. Then outer projections: count of a CASE when share_before lt 0.8 then 1 as entities_for_80_pct, and count of the entity as entity_count; no sort.",
+        "narration_instructions": "State how many entities make up the stated share of the total out of how many entities in total, using the returned counts.",
+        "description": "Pareto / concentration (80/20)",
+        "examples": ["How many customers make up 80% of our net sales?", "Is revenue concentrated in a few merchants?"],
+        "required_slots": ["entity", "measure", "share_threshold", "period"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["entities_needed", "entity_count", "threshold", "ordering_rule"]
+      },
+      {
+        "id": "top_n_per_group",
+        "recipe_kind": "query",
+        "planner_instructions": "Group by the group and the item, select the measure, project {\"fn\": \"row_number\", \"over\": {\"partition_by\": [{\"field\": \"<group>\"}], \"order_by\": [{\"expr\": {\"fn\": \"sum\", \"args\": [{\"field\": \"<measure>\"}]}, \"direction\": \"desc\"}]}} as rank_in_group (asc for bottom), keep rows with result_filter [{\"name\": \"rank_in_group\", \"op\": \"lte\", \"value\": <N>}] and sort by the group, then rank_in_group ascending. Do not set limit.",
+        "narration_instructions": "For each group list its top items in the returned order with their values.",
+        "description": "Top N within each group",
+        "examples": ["What are the top 3 merchant categories in each channel?", "Show the best-selling product in every region."],
+        "required_slots": ["group", "item", "measure", "n", "direction"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["groups", "ranked_items_per_group", "values", "n"]
+      },
+      {
+        "id": "outliers",
+        "recipe_kind": "query",
+        "planner_instructions": "Group by the entity's own identifier or name dimension with the measure and project z_score = ({\"fn\": \"sum\", \"args\": [{\"field\": \"<measure>\"}]} minus {\"fn\": \"avg\", \"args\": [{\"fn\": \"sum\", \"args\": [{\"field\": \"<measure>\"}]}], \"over\": {}}) divided by nullif({\"fn\": \"stddev\", \"args\": [{\"fn\": \"sum\", \"args\": [{\"field\": \"<measure>\"}]}], \"over\": {}}, 0), and abs_z_score = abs of the same expression. Keep rows with result_filter [{\"name\": \"abs_z_score\", \"op\": \"gt\", \"value\": 2}] (use the user's threshold if given) and sort by abs_z_score descending.",
+        "narration_instructions": "List the outlying entities with their values and z-scores as returned, say whether each is above or below the average, and state the threshold used.",
+        "description": "Outliers beyond the mean ± k standard deviations",
+        "examples": ["Which merchants have unusual net sales?", "Are any cities far above or below the typical transaction count?"],
+        "required_slots": ["entity", "measure", "threshold_k", "period"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["outlier_entities", "values", "z_scores", "threshold", "population"]
+      },
+      {
+        "id": "tiles_distribution",
+        "recipe_kind": "query",
+        "planner_instructions": "Group by the entity's own identifier or name dimension with the measure and project {\"fn\": \"ntile\", \"args\": [{\"literal\": <4 or 10>}], \"over\": {\"order_by\": [{\"expr\": {\"fn\": \"sum\", \"args\": [{\"field\": \"<measure>\"}]}, \"direction\": \"desc\"}]}} as tile. Then use outer with dimensions [\"tile\"] and projections: count of the entity as entities, sum, min and max of the measure column, so each tile is one row. For one entity's tile, skip outer and keep its row with result_filter.",
+        "narration_instructions": "Describe each tile with its entity count, total and value range as returned; tile 1 holds the highest values.",
+        "description": "Quartiles / deciles of entities",
+        "examples": ["Split customers into quartiles by spend.", "How much of net sales comes from the top decile of merchants?"],
+        "required_slots": ["entity", "measure", "tiles"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["tile_definition", "entities_per_tile", "values_per_tile", "ordering"]
+      },
+      {
+        "id": "average_of_period_totals",
+        "recipe_kind": "query",
+        "planner_instructions": "For a typical, average, median or best period total (average monthly sales per channel, median week), group by any requested group and the time dimension at that grain with the measure, then use outer: dimensions = the requested group (none for overall), projections {\"fn\": \"avg\", \"args\": [{\"field\": \"<measure>\"}]} (median, min or max as asked) plus count of the period column as periods.",
+        "narration_instructions": "Give the average (or median) period total as returned for each group, name the grain and the number of periods it covers.",
+        "description": "Average or median of period totals",
+        "examples": ["What is the average monthly net sales per channel?", "What does a typical week of transactions look like?"],
+        "required_slots": ["measure", "period_grain", "group", "statistic"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["statistic_value", "period_grain", "period_count", "group"]
+      },
+      {
+        "id": "cohort_by_first_date",
+        "recipe_kind": "query",
+        "planner_instructions": "Group by the entity key with the measure and project {\"fn\": \"min\", \"args\": [{\"field\": \"<date field>\"}]} as first_date. Then outer with dimensions [{\"name\": \"first_date\", \"grain\": \"month\"}] and projections count of the entity key as new_entities and sum of the measure column as cohort_total.",
+        "narration_instructions": "For each cohort period give how many entities started then and their total as returned; say that the total covers all of the cohort's activity, not only its first period.",
+        "description": "Cohorts by first date",
+        "examples": ["How many new customers did we get each month?", "How much have customers who started in each month spent in total?"],
+        "required_slots": ["entity", "first_date_field", "cohort_grain", "measure"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["cohort_periods", "cohort_sizes", "cohort_totals", "first_date_definition"]
+      },
+      {
+        "id": "average_per_entity",
+        "recipe_kind": "query",
+        "planner_instructions": "Prefer an authored per-entity measure. Otherwise the answer is the average of the entity totals: dimensions [\"<entity identifier>\"] (plus any group asked for), measures [\"<measure>\"], and outer {\"dimensions\": [<group, if asked>], \"projections\": [{\"expr\": {\"fn\": \"avg\", \"args\": [{\"field\": \"<measure>\"}]}, \"alias\": \"<measure>_per_<entity>\"}, {\"expr\": {\"fn\": \"count\", \"args\": [{\"field\": \"<entity identifier>\"}]}, \"alias\": \"entities\"}]}. Never use avg of the measure without outer: that is an average per row.",
+        "narration_instructions": "Give the average per entity as returned, name the entity and how many entities it averages over, and the scope.",
+        "description": "Average per entity (per customer, per merchant)",
+        "examples": ["What is the average net sales per customer?", "How much does a merchant sell on average in each channel?"],
+        "required_slots": ["entity", "measure", "scope"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["average_value", "entity_definition", "entity_count", "scope"]
+      },
+      {
+        "id": "absence_list",
+        "recipe_kind": "query",
+        "planner_instructions": "Group by the entity with no where on that period, project {\"fn\": \"sum\", \"args\": [{\"case\": [{\"when\": <date in period>, \"then\": {\"literal\": 1}}], \"else\": {\"literal\": 0}}]} as period_rows and keep only entities where it is zero with the structured having {\"left\": <that same sum>, \"op\": \"eq\", \"right\": {\"literal\": 0}}. For \"active before but not now\" add a second conditional sum for the earlier period with having gt 0. For how many, add outer with count of the entity column. Never filter the returned rows yourself.",
+        "narration_instructions": "State the period, how many entities had no activity in it as returned and list them; say the entities considered are those with recorded activity in the model scope.",
+        "description": "Entities with no activity in a period (absence)",
+        "examples": ["Which merchants had no sales in April?", "How many customers bought last year but not this year?"],
+        "required_slots": ["entity", "period"],
+        "compatible_tools": ["query"],
+        "required_evidence": ["period", "absent_entities", "entity_count", "scope"]
+      }
+    ]
+  },
+  "family_order": [
+    "kpi",
+    "category_breakdown",
+    "ranking_composition",
+    "temporal",
+    "matrix_detail_distribution",
+    "review_table_coverage",
+    "guards"
+  ],
+  "families": {
+    "kpi": [
+      {
+        "id": "kpi_single_measure",
+        "shape": "kpi",
+        "match": {
+          "axes": 0,
+          "values": 1
+        },
+        "renderer_binding": {
+          "chart": "kpi",
+          "value": "value"
+        },
+        "required_constraints": [
+          "single_row_preferred"
+        ],
+        "data_quality_checks": [],
+        "fallback": "table",
+        "narration_fact_contract": "kpi",
+        "planner_instructions": "One total for the whole filtered scope: select exactly one measure and no dimensions.",
+        "description": "Choose when the result is a single aggregate value with no grouping axes."
+      },
+      {
+        "id": "kpi_multi_measure_set",
+        "shape": "kpi_set",
+        "match": {
+          "axes": 0,
+          "min_values": 2,
+          "max_values": 8
+        },
+        "renderer_binding": {
+          "chart": "kpi",
+          "cards": "values"
+        },
+        "required_constraints": [
+          "one_result_row"
+        ],
+        "data_quality_checks": [],
+        "fallback": "table",
+        "narration_fact_contract": "kpi_set",
+        "planner_instructions": "Several totals for the same scope: select two to eight measures and no dimensions.",
+        "description": "Choose when several measures share one row and should be shown as KPI cards together."
+      }
+    ],
+    "category_breakdown": [
+      {
+        "id": "single_category_breakdown",
+        "shape": "breakdown",
+        "match": {
+          "categories": 1,
+          "values": 1
+        },
+        "renderer_binding": {
+          "chart": "bar",
+          "x": "category",
+          "y": "value"
+        },
+        "required_constraints": [
+          "category_cardinality_within_limit"
+        ],
+        "data_quality_checks": [
+          "category_limit"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "breakdown",
+        "planner_instructions": "One measure split by one attribute: select the requested grouping dimension and the requested measure; nothing else.",
+        "result_rules": [
+          {
+            "when": "single_row",
+            "chart": "kpi"
+          },
+          {
+            "when": "percent_of_whole",
+            "chart": "pie"
+          }
+        ],
+        "description": "Choose when one category axis and one measure compare parts of a whole or ranked categories."
+      },
+      {
+        "id": "single_category_multi_measure",
+        "shape": "grouped_comparison",
+        "match": {
+          "categories": 1,
+          "min_values": 2,
+          "max_values": 6
+        },
+        "renderer_binding": {
+          "chart": "grouped_bar",
+          "x": "category",
+          "y": "values"
+        },
+        "required_constraints": [
+          "values_comparable"
+        ],
+        "data_quality_checks": [],
+        "fallback": "table",
+        "narration_fact_contract": "grouped_comparison",
+        "planner_instructions": "Several measures compared across one attribute: select the requested grouping dimension and two to six measures with comparable scales.",
+        "description": "Choose when one category axis carries two or more measures for side-by-side comparison."
+      }
+    ],
+    "ranking_composition": [
+      {
+        "id": "ranking_top",
+        "shape": "ranking",
+        "match": {
+          "categories": 1,
+          "min_values": 1
+        },
+        "renderer_binding": {
+          "chart": "h_bar",
+          "y": "category",
+          "x": "value"
+        },
+        "required_constraints": [
+          "sort_or_ranking_intent"
+        ],
+        "data_quality_checks": [
+          "ranking"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "ranking",
+        "planner_instructions": "Top or bottom N: select one category dimension and one measure; add sort on that measure and a limit only when the user asks for top, bottom, highest, or lowest.",
+        "result_rules": [
+          {
+            "when": "single_row",
+            "chart": "kpi"
+          }
+        ],
+        "description": "Choose when the result is an ordered top/bottom list of categories by a measure."
+      },
+      {
+        "id": "composition_single_category",
+        "shape": "stacked_composition",
+        "match": {
+          "categories": 1,
+          "values": 1
+        },
+        "renderer_binding": {
+          "chart": "pie",
+          "segment": "category",
+          "value": "value"
+        },
+        "required_constraints": [
+          "part_of_whole_intent",
+          "positive_values"
+        ],
+        "data_quality_checks": [
+          "pie_suitable"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "composition",
+        "planner_instructions": "Share of a whole: select one grouping dimension and one additive measure; do not add where filters that remove parts of the whole unless the user explicitly redefines the population. To show only some parts while keeping the full-population denominator, use result_filter after ratio_to_total.",
+        "description": "Choose when categories should show how parts compose a total (shares or stacked parts)."
+      }
+    ],
+    "temporal": [
+      {
+        "id": "time_series_single_measure",
+        "shape": "time_series",
+        "match": {
+          "temporal": 1,
+          "values": 1
+        },
+        "renderer_binding": {
+          "chart": "line",
+          "x": "temporal",
+          "y": "value"
+        },
+        "required_constraints": [
+          "stable_temporal_key"
+        ],
+        "data_quality_checks": [
+          "time_series"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "time_series",
+        "planner_instructions": "Trend of one measure: select the listed date or period dimension at the requested grain and one measure.",
+        "description": "Choose when one measure is tracked over a continuous time axis."
+      },
+      {
+        "id": "time_series_multi_measure",
+        "shape": "multi_metric_time",
+        "match": {
+          "temporal": 1,
+          "min_values": 2,
+          "max_values": 6
+        },
+        "renderer_binding": {
+          "chart": "multi_line_wide",
+          "x": "temporal",
+          "lines": "values"
+        },
+        "required_constraints": [
+          "stable_temporal_key"
+        ],
+        "data_quality_checks": [
+          "time_series"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "multi_metric_time",
+        "planner_instructions": "Trend of several measures: select the listed date or period dimension at the requested grain and two to six measures.",
+        "description": "Choose when several measures share one continuous time axis."
+      },
+      {
+        "id": "multi_series_time",
+        "shape": "multi_series_time",
+        "match": {
+          "temporal": 1,
+          "categories": 1,
+          "values": 1
+        },
+        "renderer_binding": {
+          "chart": "multi_line",
+          "x": "temporal",
+          "series": "category",
+          "y": "value"
+        },
+        "required_constraints": [
+          "stable_temporal_key",
+          "series_limit"
+        ],
+        "data_quality_checks": [
+          "time_series",
+          "multi_series"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "multi_series_time",
+        "planner_instructions": "Trend split by an attribute: select the listed date or period dimension at the requested grain, one categorical dimension, and one measure. UDA-backed or calculated measures are valid when listed as model measures.",
+        "description": "Choose when one measure is tracked over time for several series/categories."
+      },
+      {
+        "id": "year_part_time_series",
+        "shape": "time_series",
+        "match": {
+          "temporal": 2,
+          "values": 1
+        },
+        "renderer_binding": {
+          "chart": "line",
+          "x": "period",
+          "y": "value"
+        },
+        "required_constraints": [
+          "stable_temporal_key"
+        ],
+        "data_quality_checks": [
+          "time_series"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "time_series",
+        "planner_instructions": "Trend over a listed year dimension plus its listed month, quarter, or week dimension: select both, year first, and one measure; sort by year then that part.",
+        "description": "Choose when a year plus a cyclic period part forms the time axis for one measure."
+      },
+      {
+        "id": "year_part_multi_series_time",
+        "shape": "multi_series_time",
+        "match": {
+          "temporal": 2,
+          "categories": 1,
+          "values": 1
+        },
+        "renderer_binding": {
+          "chart": "multi_line",
+          "x": "period",
+          "series": "category",
+          "y": "value"
+        },
+        "required_constraints": [
+          "stable_temporal_key",
+          "series_limit"
+        ],
+        "data_quality_checks": [
+          "time_series",
+          "multi_series"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "multi_series_time",
+        "planner_instructions": "Trend split by an attribute over a listed year dimension plus its listed month, quarter, or week dimension: select both, year first, one categorical dimension, and one measure; sort by year then that part.",
+        "description": "Choose when a year-plus-period time axis is split into multiple series."
+      },
+      {
+        "id": "year_part_multi_metric_time",
+        "shape": "multi_metric_time",
+        "match": {
+          "temporal": 2,
+          "min_values": 2,
+          "max_values": 6
+        },
+        "renderer_binding": {
+          "chart": "multi_line_wide",
+          "x": "period",
+          "lines": "values"
+        },
+        "required_constraints": [
+          "stable_temporal_key"
+        ],
+        "data_quality_checks": [
+          "time_series"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "multi_metric_time",
+        "planner_instructions": "Several measures over a listed year dimension plus its listed month, quarter, or week dimension: select both, year first, and two to six measures; sort by year then that part.",
+        "description": "Choose when several measures share a year-plus-period time axis."
+      },
+      {
+        "id": "temporal_two_category_matrix",
+        "shape": "matrix",
+        "match": {
+          "temporal": 1,
+          "categories": 2,
+          "values": 1
+        },
+        "renderer_binding": {},
+        "required_constraints": [
+          "too_many_chart_axes"
+        ],
+        "data_quality_checks": [
+          "matrix_size"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "matrix",
+        "planner_instructions": "Time with two attributes: select the listed date or period dimension, two categorical dimensions, and one measure, only when all three are requested.",
+        "description": "Choose when time plus two category axes form a matrix of one measure."
+      },
+      {
+        "id": "temporal_two_part_two_category_matrix",
+        "shape": "matrix",
+        "match": {
+          "temporal": 2,
+          "categories": 2,
+          "values": 1
+        },
+        "renderer_binding": {},
+        "required_constraints": [
+          "too_many_chart_axes"
+        ],
+        "data_quality_checks": [
+          "matrix_size"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "matrix",
+        "planner_instructions": "Year plus month with two attributes: select the listed year and month dimensions, two categorical dimensions, and one measure, only when all are requested.",
+        "description": "Choose when year/period parts plus two categories form a measure matrix."
+      }
+    ],
+    "matrix_detail_distribution": [
+      {
+        "id": "matrix_two_categories",
+        "shape": "matrix",
+        "match": {
+          "categories": 2,
+          "values": 1
+        },
+        "renderer_binding": {
+          "chart": "stacked_bar",
+          "x": "primary_category",
+          "series": "secondary_category",
+          "y": "value"
+        },
+        "required_constraints": [
+          "two_independent_grouping_axes"
+        ],
+        "data_quality_checks": [
+          "matrix_size",
+          "additive_values"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "matrix",
+        "planner_instructions": "Two attributes and one measure: select two grouping dimensions and one measure, only when both attributes are requested.",
+        "description": "Choose when two independent category axes and one measure form a matrix."
+      },
+      {
+        "id": "composition_two_categories",
+        "shape": "stacked_composition",
+        "match": {"categories": 2, "values": 1},
+        "renderer_binding": {"chart": "stacked_bar", "x": "primary_category", "series": "secondary_category", "y": "value"},
+        "required_constraints": ["part_of_whole_intent", "positive_values"],
+        "data_quality_checks": ["additive_values"],
+        "fallback": "table",
+        "narration_fact_contract": "composition",
+        "planner_instructions": "Share of a whole split by two attributes: select two grouping dimensions and one additive measure. Shares are computed within each group of the first dimension.",
+        "description": "Choose for part-to-whole composition within each group of the first category, split by the second category."
+      },
+      {
+        "id": "detail_representable_table",
+        "shape": "detail_table",
+        "match": {},
+        "renderer_binding": {},
+        "required_constraints": [
+          "representable_by_current_tools"
+        ],
+        "data_quality_checks": [
+          "table_size"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "detail_table",
+        "planner_instructions": "Detail listing: select the requested attributes and measures as an aggregate query; clarify or refuse a request for individual raw records.",
+        "description": "Planner guidance only for representable detail listings; not a narrator runtime candidate."
+      }
+    ],
+    "review_table_coverage": [
+      {
+        "id": "ambiguous_role_shape",
+        "shape": "unsupported",
+        "match": {},
+        "renderer_binding": {},
+        "required_constraints": [
+          "ambiguity_unresolved"
+        ],
+        "data_quality_checks": [],
+        "fallback": "clarify",
+        "narration_fact_contract": "ambiguous_shape"
+      },
+      {
+        "id": "chart_disabled",
+        "shape": "unsupported",
+        "match": {},
+        "renderer_binding": {},
+        "required_constraints": [
+          "chart_selector_none"
+        ],
+        "data_quality_checks": [],
+        "fallback": "table",
+        "narration_fact_contract": "chart_disabled"
+      },
+      {
+        "id": "comparison_two_filtered_kpis",
+        "shape": "grouped_comparison",
+        "match": {},
+        "renderer_binding": {
+          "chart": "grouped_bar"
+        },
+        "required_constraints": [
+          "aligned_branch_labels"
+        ],
+        "data_quality_checks": [],
+        "fallback": "table",
+        "narration_fact_contract": "grouped_comparison"
+      },
+      {
+        "id": "composition_single_category_many",
+        "shape": "stacked_composition",
+        "match": {},
+        "renderer_binding": {
+          "chart": "h_bar"
+        },
+        "required_constraints": [
+          "share_intent"
+        ],
+        "data_quality_checks": [
+          "pie_suitable"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "composition"
+      },
+      {
+        "id": "compound_multi_metric_by_time",
+        "shape": "multi_metric_time",
+        "match": {},
+        "renderer_binding": {
+          "chart": "multi_line_wide"
+        },
+        "required_constraints": [
+          "stable_temporal_key"
+        ],
+        "data_quality_checks": [
+          "time_series"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "multi_metric_time"
+      },
+      {
+        "id": "compound_ratio_by_category",
+        "shape": "breakdown",
+        "match": {},
+        "renderer_binding": {
+          "chart": "bar"
+        },
+        "required_constraints": [
+          "aligned_category_branches"
+        ],
+        "data_quality_checks": [],
+        "fallback": "table",
+        "narration_fact_contract": "compound_metric"
+      },
+      {
+        "id": "compound_ratio_by_time",
+        "shape": "time_series",
+        "match": {},
+        "renderer_binding": {
+          "chart": "line"
+        },
+        "required_constraints": [
+          "aligned_stable_temporal_key"
+        ],
+        "data_quality_checks": [
+          "time_series"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "compound_metric"
+      },
+      {
+        "id": "compound_ratio_by_time_series",
+        "shape": "multi_series_time",
+        "match": {},
+        "renderer_binding": {
+          "chart": "multi_line"
+        },
+        "required_constraints": [
+          "aligned_temporal_and_series_keys"
+        ],
+        "data_quality_checks": [
+          "time_series",
+          "multi_series"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "compound_metric"
+      },
+      {
+        "id": "compound_ratio_kpi",
+        "shape": "kpi",
+        "match": {},
+        "renderer_binding": {
+          "chart": "kpi"
+        },
+        "required_constraints": [
+          "denominator_nonzero_handling"
+        ],
+        "data_quality_checks": [],
+        "fallback": "table",
+        "narration_fact_contract": "compound_metric"
+      },
+      {
+        "id": "correlation_candidate",
+        "shape": "unsupported",
+        "match": {},
+        "renderer_binding": {},
+        "required_constraints": [
+          "statistical_calculation_not_enabled"
+        ],
+        "data_quality_checks": [],
+        "fallback": "clarify",
+        "narration_fact_contract": "unsupported"
+      },
+      {
+        "id": "count_by_category",
+        "shape": "breakdown",
+        "match": {},
+        "renderer_binding": {
+          "chart": "bar"
+        },
+        "required_constraints": [
+          "count_value_selected"
+        ],
+        "data_quality_checks": [],
+        "fallback": "table",
+        "narration_fact_contract": "breakdown"
+      },
+      {
+        "id": "count_by_time",
+        "shape": "time_series",
+        "match": {},
+        "renderer_binding": {
+          "chart": "line"
+        },
+        "required_constraints": [
+          "stable_temporal_key"
+        ],
+        "data_quality_checks": [
+          "time_series"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "time_series"
+      },
+      {
+        "id": "count_by_time_and_category",
+        "shape": "multi_series_time",
+        "match": {},
+        "renderer_binding": {
+          "chart": "multi_line"
+        },
+        "required_constraints": [
+          "stable_temporal_key"
+        ],
+        "data_quality_checks": [
+          "time_series",
+          "multi_series"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "multi_series_time"
+      },
+      {
+        "id": "distribution_generated_bucket",
+        "shape": "unsupported",
+        "match": {},
+        "renderer_binding": {},
+        "required_constraints": [
+          "bucket_generation_not_enabled"
+        ],
+        "data_quality_checks": [],
+        "fallback": "clarify",
+        "narration_fact_contract": "unsupported"
+      },
+      {
+        "id": "empty_result",
+        "shape": "unsupported",
+        "match": {},
+        "renderer_binding": {},
+        "required_constraints": [
+          "zero_rows"
+        ],
+        "data_quality_checks": [
+          "empty_result"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "empty_result"
+      },
+      {
+        "id": "filtered_breakdown",
+        "shape": "breakdown",
+        "match": {},
+        "renderer_binding": {
+          "chart": "bar"
+        },
+        "required_constraints": [
+          "filters_validated"
+        ],
+        "data_quality_checks": [],
+        "fallback": "table",
+        "narration_fact_contract": "breakdown"
+      },
+      {
+        "id": "filtered_kpi",
+        "shape": "kpi",
+        "match": {},
+        "renderer_binding": {
+          "chart": "kpi"
+        },
+        "required_constraints": [
+          "filters_validated"
+        ],
+        "data_quality_checks": [],
+        "fallback": "table",
+        "narration_fact_contract": "kpi"
+      },
+      {
+        "id": "filtered_time_series",
+        "shape": "time_series",
+        "match": {},
+        "renderer_binding": {
+          "chart": "line"
+        },
+        "required_constraints": [
+          "filters_validated",
+          "stable_temporal_key"
+        ],
+        "data_quality_checks": [
+          "time_series"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "time_series"
+      },
+      {
+        "id": "grouped_comparison_multi_value",
+        "shape": "grouped_comparison",
+        "match": {},
+        "renderer_binding": {
+          "chart": "grouped_bar"
+        },
+        "required_constraints": [
+          "non_additive_or_independent_values"
+        ],
+        "data_quality_checks": [],
+        "fallback": "table",
+        "narration_fact_contract": "grouped_comparison"
+      },
+      {
+        "id": "kpi_count",
+        "shape": "kpi",
+        "match": {},
+        "renderer_binding": {
+          "chart": "kpi"
+        },
+        "required_constraints": [
+          "count_value_numeric"
+        ],
+        "data_quality_checks": [],
+        "fallback": "table",
+        "narration_fact_contract": "kpi"
+      },
+      {
+        "id": "kpi_multi_measure_too_many",
+        "shape": "kpi_set",
+        "match": {},
+        "renderer_binding": {},
+        "required_constraints": [
+          "too_many_kpi_cards"
+        ],
+        "data_quality_checks": [],
+        "fallback": "table",
+        "narration_fact_contract": "kpi_set"
+      },
+      {
+        "id": "kpi_single_computed_metric",
+        "shape": "kpi",
+        "match": {},
+        "renderer_binding": {
+          "chart": "kpi"
+        },
+        "required_constraints": [
+          "computed_result_numeric"
+        ],
+        "data_quality_checks": [],
+        "fallback": "table",
+        "narration_fact_contract": "compound_metric"
+      },
+      {
+        "id": "list_distinct_values",
+        "shape": "detail_table",
+        "match": {},
+        "renderer_binding": {},
+        "required_constraints": [
+          "list_intent_no_measure"
+        ],
+        "data_quality_checks": [
+          "table_size"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "detail_table"
+      },
+      {
+        "id": "matrix_temporal_category",
+        "shape": "matrix",
+        "match": {},
+        "renderer_binding": {},
+        "required_constraints": [
+          "matrix_intent"
+        ],
+        "data_quality_checks": [
+          "matrix_size"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "matrix"
+      },
+      {
+        "id": "matrix_two_categories_multi_measure",
+        "shape": "matrix",
+        "match": {},
+        "renderer_binding": {},
+        "required_constraints": [
+          "two_grouping_axes"
+        ],
+        "data_quality_checks": [
+          "matrix_size"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "matrix"
+      },
+      {
+        "id": "moving_average_time",
+        "shape": "unsupported",
+        "match": {},
+        "renderer_binding": {},
+        "required_constraints": [
+          "ad_hoc_window_calculation_phase_required"
+        ],
+        "data_quality_checks": [],
+        "fallback": "clarify",
+        "narration_fact_contract": "unsupported"
+      },
+      {
+        "id": "multi_series_time_many_series",
+        "shape": "multi_series_time",
+        "match": {},
+        "renderer_binding": {},
+        "required_constraints": [
+          "series_limit_exceeded"
+        ],
+        "data_quality_checks": [
+          "multi_series"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "multi_series_time"
+      },
+      {
+        "id": "multi_series_time_multi_measure",
+        "shape": "unsupported",
+        "match": {},
+        "renderer_binding": {},
+        "required_constraints": [
+          "ambiguous_series_vs_measure_lines"
+        ],
+        "data_quality_checks": [],
+        "fallback": "clarify",
+        "narration_fact_contract": "ambiguous_shape"
+      },
+      {
+        "id": "multi_series_time_year_month_parts",
+        "shape": "multi_series_time",
+        "match": {},
+        "renderer_binding": {
+          "chart": "multi_line"
+        },
+        "required_constraints": [
+          "stable_year_month_key"
+        ],
+        "data_quality_checks": [
+          "time_series",
+          "multi_series"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "multi_series_time"
+      },
+      {
+        "id": "ordinal_bucket_breakdown",
+        "shape": "distribution",
+        "match": {},
+        "renderer_binding": {
+          "chart": "bar"
+        },
+        "required_constraints": [
+          "bucket_order_known"
+        ],
+        "data_quality_checks": [
+          "bucket_order"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "distribution"
+      },
+      {
+        "id": "percent_of_total_by_category",
+        "shape": "stacked_composition",
+        "match": {},
+        "renderer_binding": {
+          "chart": "bar"
+        },
+        "required_constraints": [
+          "denominator_scope_defined"
+        ],
+        "data_quality_checks": [
+          "pie_suitable"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "composition"
+      },
+      {
+        "id": "percent_of_total_by_time_category",
+        "shape": "multi_series_time",
+        "match": {},
+        "renderer_binding": {
+          "chart": "multi_line"
+        },
+        "required_constraints": [
+          "denominator_scope_defined"
+        ],
+        "data_quality_checks": [
+          "time_series",
+          "multi_series"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "composition"
+      },
+      {
+        "id": "period_over_period_kpi",
+        "shape": "kpi",
+        "match": {},
+        "renderer_binding": {
+          "chart": "kpi"
+        },
+        "required_constraints": [
+          "period_windows_explicit"
+        ],
+        "data_quality_checks": [],
+        "fallback": "table",
+        "narration_fact_contract": "compound_metric"
+      },
+      {
+        "id": "period_over_period_time",
+        "shape": "time_series",
+        "match": {},
+        "renderer_binding": {
+          "chart": "line"
+        },
+        "required_constraints": [
+          "period_alignment_explicit"
+        ],
+        "data_quality_checks": [
+          "time_series"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "compound_metric"
+      },
+      {
+        "id": "ranking_bottom",
+        "shape": "ranking",
+        "match": {},
+        "renderer_binding": {
+          "chart": "h_bar"
+        },
+        "required_constraints": [
+          "bottom_sort_ascending"
+        ],
+        "data_quality_checks": [
+          "ranking"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "ranking"
+      },
+      {
+        "id": "ranking_multi_measure",
+        "shape": "ranking",
+        "match": {},
+        "renderer_binding": {
+          "chart": "grouped_bar"
+        },
+        "required_constraints": [
+          "ranking_metric_selected"
+        ],
+        "data_quality_checks": [
+          "ranking"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "ranking"
+      },
+      {
+        "id": "running_total_time",
+        "shape": "unsupported",
+        "match": {},
+        "renderer_binding": {},
+        "required_constraints": [
+          "ad_hoc_running_calculation_phase_required"
+        ],
+        "data_quality_checks": [],
+        "fallback": "clarify",
+        "narration_fact_contract": "unsupported"
+      },
+      {
+        "id": "single_category_breakdown_many_rows",
+        "shape": "breakdown",
+        "match": {},
+        "renderer_binding": {},
+        "required_constraints": [
+          "category_limit_exceeded"
+        ],
+        "data_quality_checks": [
+          "category_limit"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "breakdown"
+      },
+      {
+        "id": "single_category_calculated_measure",
+        "shape": "breakdown",
+        "match": {},
+        "renderer_binding": {
+          "chart": "bar"
+        },
+        "required_constraints": [
+          "model_measure_metadata_present"
+        ],
+        "data_quality_checks": [],
+        "fallback": "table",
+        "narration_fact_contract": "breakdown"
+      },
+      {
+        "id": "single_category_many_measures",
+        "shape": "grouped_comparison",
+        "match": {},
+        "renderer_binding": {},
+        "required_constraints": [
+          "too_many_grouped_measures"
+        ],
+        "data_quality_checks": [],
+        "fallback": "table",
+        "narration_fact_contract": "grouped_comparison"
+      },
+      {
+        "id": "single_category_non_additive_calculated",
+        "shape": "breakdown",
+        "match": {},
+        "renderer_binding": {
+          "chart": "bar"
+        },
+        "required_constraints": [
+          "non_additive_measure"
+        ],
+        "data_quality_checks": [],
+        "fallback": "table",
+        "narration_fact_contract": "breakdown"
+      },
+      {
+        "id": "single_row_with_category",
+        "shape": "kpi",
+        "match": {},
+        "renderer_binding": {
+          "chart": "kpi"
+        },
+        "required_constraints": [
+          "single_row_category_context"
+        ],
+        "data_quality_checks": [],
+        "fallback": "table",
+        "narration_fact_contract": "kpi"
+      },
+      {
+        "id": "small_table_requested",
+        "shape": "detail_table",
+        "match": {},
+        "renderer_binding": {},
+        "required_constraints": [
+          "user_requested_table"
+        ],
+        "data_quality_checks": [
+          "table_size"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "detail_table"
+      },
+      {
+        "id": "stacked_composition_multi_value",
+        "shape": "stacked_composition",
+        "match": {},
+        "renderer_binding": {
+          "chart": "stacked_bar"
+        },
+        "required_constraints": [
+          "additive_part_values"
+        ],
+        "data_quality_checks": [
+          "additive_values"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "composition"
+      },
+      {
+        "id": "temporal_category_breakdown",
+        "shape": "multi_series_time",
+        "match": {},
+        "renderer_binding": {
+          "chart": "multi_line"
+        },
+        "required_constraints": [
+          "trend_intent_uses_category_as_series"
+        ],
+        "data_quality_checks": [
+          "time_series",
+          "multi_series"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "multi_series_time"
+      },
+      {
+        "id": "temporal_category_no_trend",
+        "shape": "detail_table",
+        "match": {},
+        "renderer_binding": {},
+        "required_constraints": [
+          "temporal_axis_incidental"
+        ],
+        "data_quality_checks": [
+          "table_size"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "detail_table"
+      },
+      {
+        "id": "temporal_part_hour_profile",
+        "shape": "time_series",
+        "match": {},
+        "renderer_binding": {
+          "chart": "bar"
+        },
+        "required_constraints": [
+          "hour_order_map"
+        ],
+        "data_quality_checks": [
+          "time_series"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "time_series"
+      },
+      {
+        "id": "temporal_part_month_profile",
+        "shape": "time_series",
+        "match": {},
+        "renderer_binding": {
+          "chart": "bar"
+        },
+        "required_constraints": [
+          "month_order_map"
+        ],
+        "data_quality_checks": [
+          "time_series"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "time_series"
+      },
+      {
+        "id": "temporal_part_week_profile",
+        "shape": "time_series",
+        "match": {},
+        "renderer_binding": {
+          "chart": "bar"
+        },
+        "required_constraints": [
+          "week_order_map"
+        ],
+        "data_quality_checks": [
+          "time_series"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "time_series"
+      },
+      {
+        "id": "temporal_part_weekday_profile",
+        "shape": "time_series",
+        "match": {},
+        "renderer_binding": {
+          "chart": "bar"
+        },
+        "required_constraints": [
+          "weekday_order_map"
+        ],
+        "data_quality_checks": [
+          "time_series"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "time_series"
+      },
+      {
+        "id": "temporal_two_categories",
+        "shape": "matrix",
+        "match": {},
+        "renderer_binding": {},
+        "required_constraints": [
+          "too_many_chart_axes"
+        ],
+        "data_quality_checks": [
+          "matrix_size"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "matrix"
+      },
+      {
+        "id": "temporal_two_categories_rollup",
+        "shape": "multi_series_time",
+        "match": {},
+        "renderer_binding": {
+          "chart": "multi_line"
+        },
+        "required_constraints": [
+          "deterministic_axis_selection"
+        ],
+        "data_quality_checks": [
+          "time_series",
+          "multi_series"
+        ],
+        "fallback": "clarify",
+        "narration_fact_contract": "multi_series_time"
+      },
+      {
+        "id": "three_axis_temporal_cube",
+        "shape": "matrix",
+        "match": {},
+        "renderer_binding": {},
+        "required_constraints": [
+          "too_many_axes"
+        ],
+        "data_quality_checks": [
+          "matrix_size"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "matrix"
+      },
+      {
+        "id": "three_category_cube",
+        "shape": "matrix",
+        "match": {},
+        "renderer_binding": {},
+        "required_constraints": [
+          "too_many_axes"
+        ],
+        "data_quality_checks": [
+          "matrix_size"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "matrix"
+      },
+      {
+        "id": "time_series_date_hour_parts",
+        "shape": "time_series",
+        "match": {},
+        "renderer_binding": {
+          "chart": "line"
+        },
+        "required_constraints": [
+          "stable_date_hour_key"
+        ],
+        "data_quality_checks": [
+          "time_series"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "time_series"
+      },
+      {
+        "id": "time_series_many_measures",
+        "shape": "multi_metric_time",
+        "match": {},
+        "renderer_binding": {},
+        "required_constraints": [
+          "too_many_line_measures"
+        ],
+        "data_quality_checks": [
+          "time_series"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "multi_metric_time"
+      },
+      {
+        "id": "time_series_month_part_only",
+        "shape": "time_series",
+        "match": {},
+        "renderer_binding": {},
+        "required_constraints": [
+          "same_year_or_repair_required"
+        ],
+        "data_quality_checks": [
+          "time_series"
+        ],
+        "fallback": "clarify",
+        "narration_fact_contract": "time_series"
+      },
+      {
+        "id": "time_series_year_month_parts",
+        "shape": "time_series",
+        "match": {},
+        "renderer_binding": {
+          "chart": "line"
+        },
+        "required_constraints": [
+          "stable_year_month_key"
+        ],
+        "data_quality_checks": [
+          "time_series"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "time_series"
+      },
+      {
+        "id": "time_series_year_quarter_parts",
+        "shape": "time_series",
+        "match": {},
+        "renderer_binding": {
+          "chart": "line"
+        },
+        "required_constraints": [
+          "stable_year_quarter_key"
+        ],
+        "data_quality_checks": [
+          "time_series"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "time_series"
+      },
+      {
+        "id": "time_series_year_week_parts",
+        "shape": "time_series",
+        "match": {},
+        "renderer_binding": {
+          "chart": "line"
+        },
+        "required_constraints": [
+          "stable_year_week_key"
+        ],
+        "data_quality_checks": [
+          "time_series"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "time_series"
+      },
+      {
+        "id": "time_variant_measure_breakdown",
+        "shape": "breakdown",
+        "match": {},
+        "renderer_binding": {
+          "chart": "bar"
+        },
+        "required_constraints": [
+          "time_variant_metadata_present"
+        ],
+        "data_quality_checks": [],
+        "fallback": "table",
+        "narration_fact_contract": "time_variant_measure"
+      },
+      {
+        "id": "time_variant_measure_kpi",
+        "shape": "kpi",
+        "match": {},
+        "renderer_binding": {
+          "chart": "kpi"
+        },
+        "required_constraints": [
+          "time_variant_metadata_present"
+        ],
+        "data_quality_checks": [],
+        "fallback": "table",
+        "narration_fact_contract": "time_variant_measure"
+      },
+      {
+        "id": "time_variant_measure_trend",
+        "shape": "time_series",
+        "match": {},
+        "renderer_binding": {
+          "chart": "line"
+        },
+        "required_constraints": [
+          "time_variant_metadata_present",
+          "stable_temporal_key"
+        ],
+        "data_quality_checks": [
+          "time_series"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "time_variant_measure"
+      },
+      {
+        "id": "unsupported_many_axes_many_values",
+        "shape": "unsupported",
+        "match": {},
+        "renderer_binding": {},
+        "required_constraints": [
+          "too_many_axes_and_values"
+        ],
+        "data_quality_checks": [],
+        "fallback": "table",
+        "narration_fact_contract": "unsupported"
+      },
+      {
+        "id": "variance_by_category",
+        "shape": "breakdown",
+        "match": {},
+        "renderer_binding": {
+          "chart": "bar"
+        },
+        "required_constraints": [
+          "comparison_basis_explicit"
+        ],
+        "data_quality_checks": [],
+        "fallback": "table",
+        "narration_fact_contract": "compound_metric"
+      },
+      {
+        "id": "variance_by_time",
+        "shape": "time_series",
+        "match": {},
+        "renderer_binding": {
+          "chart": "line"
+        },
+        "required_constraints": [
+          "comparison_basis_explicit",
+          "stable_temporal_key"
+        ],
+        "data_quality_checks": [
+          "time_series"
+        ],
+        "fallback": "table",
+        "narration_fact_contract": "compound_metric"
+      },
+      {
+        "id": "variance_kpi",
+        "shape": "kpi",
+        "match": {},
+        "renderer_binding": {
+          "chart": "kpi"
+        },
+        "required_constraints": [
+          "comparison_basis_explicit"
+        ],
+        "data_quality_checks": [],
+        "fallback": "table",
+        "narration_fact_contract": "compound_metric"
+      }
+    ],
+    "guards": [
+      {
+        "id": "unsupported_no_values",
+        "shape": "unsupported",
+        "match": {
+          "max_values": 0
+        },
+        "renderer_binding": {},
+        "required_constraints": [
+          "value_required_or_list_intent"
+        ],
+        "data_quality_checks": [],
+        "fallback": "clarify",
+        "narration_fact_contract": "unsupported"
+      }
+    ]
+  }
+}

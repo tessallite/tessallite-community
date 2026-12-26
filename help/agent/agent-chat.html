@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agent Chat — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Agent</span> / <span>Agent Chat</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">analyst</span><span class="updated">Updated 2026-10-13</span></div>
+    <h1>Agent Chat</h1>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/agent-chat.png" alt="Live Agent Chat workspace for a project."></figure>
+<h2>What this covers</h2>
+<p>Agent Chat lets a user ask questions about project data in natural language. It uses the project agent configuration, the approved model context, glossary terms, model personas, and judge rubrics to plan queries and explain results.</p>
+<p>If a query, KPI evaluation, or named-set preview returns values from a tagged field, Agent Chat shows the governed result and a sensitive-data notice. It skips the AI summary and judge for that answer. The same safe display is used when the result&#x27;s source columns cannot be verified.</p>
+<h2>Getting started</h2>
+<p>In an empty conversation, choose a model to see any example questions its modeller has provided for your access. Select a question to put it in the message box. You can edit it before sending. If Agent Chat cannot load the project settings, choose Retry.</p>
+
+<p>In the web app, open Other model contexts to review selections for other models available to the agent. If a selected model disappears, Agent Chat keeps your choices. Wait for the model to return or use the warning to clear its fact group or persona. Clearing a fact group also clears that selection in Model Builder.</p>
+
+<p>Ask "Who are you?" for the agent's configured role, "How can I use you?" for guidance and configured example questions, or "What does this model represent?" for the current model's purpose and analytical capabilities. If that context is missing or unavailable for your access, the agent says so.</p>
+<p>Ask "What other models are available?" to list the models you can select in this project, with the current model marked and a short purpose where available. Select another model before asking about its data. These introductory questions do not run data queries.</p>
+<h2>How scope is chosen</h2>
+<p>The agent can use models enabled for the project and available to you. Each model applies its own persona, row filters and column restrictions.</p>
+<p>A conversation can be set to one model, for example from the model selector in the Excel add-in. Ordinary questions then use that model. A composite measure can also read its other models, each under its own access rules. If that model is not enabled for the agent, the agent tells you so instead of answering from a different model; a modeller can enable it under Agent Setup, or you can pick an enabled model and ask again.</p>
+<p>Only the Excel add-in starts a new conversation when you open a saved chat with a different model or persona selected. It tells you when this happens. To continue the old chat, select its model and persona first.</p>
+<p>In the web app, opening a saved chat restores its model and persona selections. The standalone client also opens the selected conversation with its saved model choice. Check the selection before asking your next question.</p>
+<h2>Conversation controls</h2>
+<ul><li><strong>New conversation</strong> starts a fresh thread with its own memory window.</li><li><strong>Conversation list</strong> lets users return to previous work.</li><li><strong>Model and persona</strong> sit side by side in the web app’s page header. Choose the model first; the persona list then shows the personas you may use with it. If only one persona is available to you and it is the one applied by default, it is shown as a fixed value instead of a list. Both can be set before the first question.</li><li><strong>Trace and citations</strong> show which model objects, glossary terms, and query steps influenced the answer. Click a citation to see the field definition, route, filters and grouping. A measure shows a value only when the answer returned one complete row with an unambiguous figure, including for answers saved earlier. An earlier answer that did not record both shows the citation without its value. For grouped answers with multiple rows, check the table. The citation identifies row security and persona defaults without revealing private rules. A cache hit identifies the original route and reports freshness when available. A combined answer that reused parts from the result cache says so and is not shown as live data. Definitions show published descriptions only. Older citations may omit the description. Hover over the route badge or open the trace to see why the router chose that route. A "view technical trace" link inside that panel opens the same detailed trace shown for the whole answer. The answer trace opens on the right. It starts with a short summary of how the answer was produced: where the data came from, the measures and dimensions used, and the time taken. The technical sections follow (reasoning, semantic query and SQL) when the project shows them. The information icon explains each part; the arrows button widens the trace to the full screen and narrows it again.</li><li><strong>Judge verdicts</strong> flag whether the answer passed the configured quality rubric.</li><li><strong>Waiting and stopping</strong> — while an answer is being written you see "Thinking...". If nothing arrives for about twenty seconds the message changes to "Still working on the answer", which means the request is alive and only slower than usual. Stop keeps the text already shown in this view and asks the service to stop the turn. While Stop is pending, leave the chat open so it can confirm the result. Reopening a stopped turn shows the stop notice. If the answer was already saved, its review finishes and the saved result takes precedence. After a reload or connection loss, chat checks unfinished answers and pending reviews while the page is visible and online. If the service was interrupted before the answer was ready, you see a connection error with <strong>Retry</strong> and your question back in the message box.</li><li><strong>Visuals and data</strong> show polished Tessallite-themed ECharts by default, with the data table kept in its own expandable section. A chart with only positive values starts at zero. A chart with only negative values ends at zero. Mixed values span both sides of zero. Diagnostics such as thought summary and generated queries stay collapsed until opened.</li></ul>
+<p>If model number formats are unavailable, a warning appears beside the answer and the data table shows the returned values.</p>
+<p>Chart tooltips and value cards use the model's number formats when available. If a requested pie chart is missing a value for any member, the answer shows the result table. Chart categories and series distinguish SQL NULL, empty text and literal values that would otherwise have the same label. Native Excel charts use those captions in the worksheet result table and chart data.</p>
+<p>When the chat needs to build an automatic chart, it uses the model's confirmed dimension and measure roles. A connector-resolved date or timestamp can produce a trend line. Other dimensions, including SQL Server row versions, are shown as categories. Automatic charts identify when they omit measures. If a column's role is unknown, the chat and Excel answer window show the result table with an explanation. When several returned rows share the same axis and series values, a chart keeps them apart by their other governed dimensions; if nothing tells them apart, the result table is shown with an explanation, and no value is merged or overwritten.</p>
+<p>When you copy a preview or partial table, the clipboard text starts with <strong>Partial result</strong> above the column headers. A chart image exported directly from chat carries the same label when the answer is partial, the chart shows a preview, a series is hidden, or the chart is zoomed to a selection.</p>
+<p>Copied tables prefix text values that a spreadsheet could convert, such as <code>0042</code> and <code>2.0</code>, with an apostrophe. A plain-text destination can show the apostrophe as part of the value.</p>
+<p>When a saved answer has unknown completeness, the copied table and exported chart image both say <strong>Result completeness is unknown</strong>.</p>
+<h2>Writing effective questions</h2>
+<p>Ask in business terms first: &quot;What changed in April margin for EMEA?&quot; is better than starting with table names. If the answer is ambiguous, add grain and filters: region, date range, merchant category, fiscal period, or persona. The agent can plan multi-step answers, but it is still governed by the semantic model; undefined measures need to be created in Model Builder first.</p>
+<p>Select a deployed median or percentile measure normally. The assistant uses its declared aggregation for the returned value and filters on that value. Draft changes to the aggregation take effect after deployment.</p>
+<p>If you have modeller or admin access, you can ask for an aggregate for named measures and dimensions. Chat submits the request to the Optimizer and shows the model, measures, grain, weight, and validation result when known. Each accepted request counts toward query demand, including repeated requests. The Optimizer applies its normal build rules later.</p>
+<p>For time groupings, the answer may show a returned date or year and quarter under a shorter period label. When a label changes a returned value, the Diagnostics section shows the presentation rule once. The label changes how the result is displayed; it does not add a calculated measure.</p>
+<h2>Kinds of questions, with examples</h2>
+<p>The agent recognises the kind of question you ask and shows the answer in the way that fits it. You do not need to name the kind. Ask in your own words. The examples use a sales model: put the figures and fields of your own model in their place.</p>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>Kind of question</th>
+<th>Example</th>
+<th>How the answer is shown</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One figure</td>
+<td>&quot;What was revenue last month?&quot;</td>
+<td>One large number.</td>
+</tr>
+<tr>
+<td>Several figures side by side</td>
+<td>&quot;Show revenue, margin and order count.&quot;</td>
+<td>A row of large numbers.</td>
+</tr>
+<tr>
+<td>One figure split by a field</td>
+<td>&quot;Revenue by region.&quot;</td>
+<td>A bar chart, one bar per region.</td>
+</tr>
+<tr>
+<td>Several figures split by a field</td>
+<td>&quot;Revenue and margin by region.&quot;</td>
+<td>Bars grouped per region.</td>
+</tr>
+<tr>
+<td>The best or the worst</td>
+<td>&quot;Top 10 customers by revenue.&quot;</td>
+<td>Horizontal bars, longest first.</td>
+</tr>
+<tr>
+<td>Parts of a whole</td>
+<td>&quot;What share of revenue came from each channel?&quot;</td>
+<td>A pie chart when there are few parts and they add up to 100%. Otherwise bars.</td>
+</tr>
+<tr>
+<td>One figure over time</td>
+<td>&quot;Revenue by month.&quot;</td>
+<td>A line chart.</td>
+</tr>
+<tr>
+<td>Several figures over time</td>
+<td>&quot;Revenue and margin by month.&quot;</td>
+<td>One line per figure.</td>
+</tr>
+<tr>
+<td>One figure over time, split by a field</td>
+<td>&quot;Revenue by month for each channel.&quot;</td>
+<td>One line per channel.</td>
+</tr>
+<tr>
+<td>One figure by two fields</td>
+<td>&quot;Revenue by region and channel.&quot;</td>
+<td>Stacked bars, or a table when there are many cells.</td>
+</tr>
+<tr>
+<td>A list of things that meet a condition</td>
+<td>&quot;Which merchants sold more than 50,000?&quot;</td>
+<td>A table.</td>
+</tr>
+<tr>
+<td>The meaning of a word</td>
+<td>&quot;What does net revenue mean?&quot;</td>
+<td>The model&#x27;s own definition, word for word. No query is run.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>More kinds of questions</h3>
+<p>The agent also understands these. They are answered with the same charts, or with a table.</p>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>What you want to know</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How something changed</td>
+<td>&quot;How did revenue change versus last month?&quot;</td>
+</tr>
+<tr>
+<td>How you are doing against a target or plan</td>
+<td>&quot;How are we doing against budget?&quot;</td>
+</tr>
+<tr>
+<td>One figure divided by another</td>
+<td>&quot;What is our average order value?&quot;</td>
+</tr>
+<tr>
+<td>How many different things</td>
+<td>&quot;How many customers bought last month?&quot;</td>
+</tr>
+<tr>
+<td>Two named things compared</td>
+<td>&quot;Compare online and in-store sales.&quot;</td>
+</tr>
+<tr>
+<td>A pattern in the calendar</td>
+<td>&quot;Which weekday has the highest sales?&quot;</td>
+</tr>
+<tr>
+<td>A total that keeps adding up</td>
+<td>&quot;Show cumulative net sales by month.&quot;</td>
+</tr>
+<tr>
+<td>A smoothed trend</td>
+<td>&quot;Show the 3-month moving average.&quot;</td>
+</tr>
+<tr>
+<td>The best within each group</td>
+<td>&quot;Top 3 categories in each channel.&quot;</td>
+</tr>
+<tr>
+<td>Values far from the usual</td>
+<td>&quot;Which merchants have unusual sales?&quot;</td>
+</tr>
+<tr>
+<td>Things that did not happen</td>
+<td>&quot;Which merchants had no sales in April?&quot;</td>
+</tr>
+<tr>
+<td>How fresh the data is</td>
+<td>&quot;How up to date is the sales data?&quot;</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Figures from different lines of a model</h3>
+<p>A model can hold several lines of figures, for example payments and targets. You can ask for figures of two lines together, such as &quot;Show settled amount as a percentage of target amount by month&quot;. This works when both lines are recorded by the field you ask for. See <a href="../querying/questions-across-fact-groups.html">Questions Across Fact Groups</a>.</p>
+<h3>What is always true</h3>
+<ul>
+<li>Every number in an answer is calculated by the governed query service. The agent never works out a number itself.</li>
+<li>Charts, tables and their exports distinguish members with the same spelling. When you insert a native Excel chart, its worksheet uses the model's number formats at Excel's native precision. If insertion runs a new extraction, Excel uses the formats supplied with those rows. The add-in shows a notice when the extraction cannot verify the formats or the units in a currency or literal unit format.</li>
+<li>When a chart would be hard to read, for example too many bars or slices, the agent shows a table.</li>
+<li>A question that fits none of the kinds is still answered, as a table.</li>
+<li>If the model does not hold what you asked for, the agent says so. It does not answer a different question.</li>
+<li>If the data behind a model cannot be reached, the agent says the data source is not available. Asking the question in other words will not help. Try again later, or ask your administrator to check the model's data connection.</li>
+<li>If the query takes too long and the data source stops it, the agent says so. Asking the question in other words will not help. Try again, or ask for a narrower result, for example a shorter date range or fewer columns.</li>
+<li>A running total is described as the total up to a named row, in the order it was calculated. The agent states a grand total only when the query returned one.</li>
+<li>A ratio or share returned as a decimal, for example 0.89, is stated as returned. The agent does not turn it into a percentage itself; ask for a percentage and the query returns one.</li>
+</ul>
+<h3>Changing how a kind of question is answered</h3>
+<p>A modeller can change the chart, the instructions and the wording used for each kind of question, and can add new kinds for a project. This is done under Tenant Administration, Projects, your project, Project settings, Conversational agent, Query shapes. See <a href="query-shapes.html">Query shapes</a>.</p>
+<h2>Mathematical calculations</h2>
+<p>Ask for a calculation in ordinary language. Name the model field, the operation, and the grouping you want. These examples also apply to the Excel <strong>Ask</strong> pane. Replace the example field names with fields in your selected model.</p>
+<div class="table-wrapper"><table><thead><tr><th>What you want</th><th>Example question</th><th>What to check</th></tr></thead><tbody>
+<tr><td>A positive size, ignoring the sign</td><td>"Show the absolute value of net adjustment by month."</td><td>An adjustment of <code>-12</code> has an absolute value of <code>12</code>. This does not change the stored adjustment.</td></tr>
+<tr><td>Rounded figures</td><td>"Round revenue to two decimal places by region."</td><td>Rounding changes the returned calculation, not just its display format.</td></tr>
+<tr><td>A square root</td><td>"Show the square root of total units by product."</td><td>A total of <code>81</code> gives <code>9</code>. A real square root needs a non-negative input.</td></tr>
+<tr><td>A power</td><td>"Show total units squared by product."</td><td>A total of <code>9</code> squared gives <code>81</code>. Say whether to square the total or each underlying value: they are different calculations.</td></tr>
+<tr><td>A logarithm</td><td>"Show the natural logarithm of revenue by month."</td><td>Natural logarithms use base <em>e</em> and need a positive input. Ask for "base 10" when that is what you mean.</td></tr>
+<tr><td>A trigonometric value</td><td>"Show the sine of the angle in degrees by sample."</td><td>State degrees or radians. For example, the sine of <code>30</code> degrees is <code>0.5</code>.</td></tr>
+</tbody></table></div>
+<p>The agent asks the governed query services to calculate the result; it does not work out the answer in chat. Your model's access rules still apply. Open the answer's trace to check the fields, grouping and filters used.</p>
+<p>For a calculation you want to reuse in reports, ask a modeller to define a <a href="../modelling/calculated-measures.html">calculated measure</a>. For example, defining a ratio once avoids different reports using different denominators.</p>
+<h3>Random values</h3>
+<p>Ask "Return a random value between zero and one" for a query-time random value, or specify a normal distribution's mean and standard deviation when you need one. A new execution can return a different value; random values are not stable identifiers, saved business facts or reproducible report baselines. Persistent seed controls are not offered.</p>
+<h3>If a calculation cannot be answered</h3>
+<p>Check that the named fields exist and that their values suit the operation. Division by zero, the logarithm of zero, or a real square root of a negative number needs a business rule, not a guessed answer. State the intended handling, such as excluding zero denominators. Function availability also depends on the connected source. The answer should explain a failure rather than substitute a different calculation.</p>
+<h2>How ambiguous terms are resolved</h2>
+<p>Sometimes a word in your question could mean more than one field. &quot;The UK&quot; could be the customer's country, the other party's country, or the country of the bank account. The agent picks one field, in this order:</p>
+<ol>
+<li>A field with exactly that name.</li>
+<li>A glossary term with exactly that name.</li>
+<li>An alias that an administrator mapped to a field.</li>
+<li>The field whose description is closest to your question.</li>
+<li>The glossary entry closest to what you seem to be asking.</li>
+<li>If several fields still fit equally well: the field it used for the same word earlier in this conversation; then the field with the shortest name, comparing the start of the name first and the end second; then the first one in alphabetical order.</li>
+</ol>
+<p>The agent asks you a question only when none of the fields can answer at all.</p>
+<p>It never adds the other fields as extra columns or filters, and it uses the same field everywhere in one answer, in the grouping and in the filters alike. When it had to choose, the answer tells you in one sentence which word it interpreted, which field it used, and which other fields could also fit. If that is not what you meant, name the field you want in your next question.</p>
+<h2>Amounts in more than one currency</h2>
+<p>Some money or payment amounts are recorded in several currencies. The agent recognises this when the glossary definition of a currency field says it gives the currency of that amount. Adding such amounts across currencies does not give a meaningful total, so the agent:</p>
+<ol>
+<li>uses the amount as it is when your question already groups or filters by currency;</li>
+<li>otherwise uses a matching amount in one stated currency, such as an amount converted to a base or reporting currency, when the model has one;</li>
+<li>otherwise uses the original amount, and the answer tells you the figure adds different currencies, shows it without a currency symbol, and suggests breaking it down by the currency field.</li>
+</ol>
+<p>To get figures you can compare, ask for the amount by currency, or ask your model administrator to add an amount converted to one currency.</p>
+<h2>Reading time ranges and comparisons</h2>
+<p>A row grouped by year can add up many days. The year label is not the date range. Check the filters in the answer's trace to see which days were included.</p>
+<p>When you ask for category totals and a comparison with their average, the totals stay visible. The comparison uses the complete set of totals. If the result is incomplete, the answer explains that it cannot establish the comparison from those rows.</p>
+<p>If you ask for a fixed baseline divided by each category total, the answer keeps that ratio. If you ask how many average-sized rows make up a total, it keeps that meaning too. Tessallite only replaces an unsafe average-across-categories plan when both sides cover the same dates, filters, and people or records. If they do not match, it refuses the substitution instead of answering a different question.</p>
+<h2>When to switch to Model Builder</h2>
+<p>Use Agent Chat for exploration and explanation. Switch to Model Builder when the answer reveals missing semantics: a measure needs a clearer definition, a dimension alias is confusing, a glossary term is missing, an aggregate is needed, or a row-security/persona rule blocks the intended audience.</p>
+<h2>Related</h2>
+<p>See the <a href="../modelling/function-reference.html">supported-function reference</a> for complete lists, worked examples and the rules for each expression type.</p>
+<p>The <a href="../modelling/function-reference.html#function-support-by-channel">channel comparison</a> shows which text, date and logical functions the Agent can call directly and when to ask for a published model field instead.</p>
+<ul><li><a href="configure-agent.html">Configure your project agent</a></li><li><a href="query-shapes.html">Query shapes</a></li><li><a href="../querying/questions-across-fact-groups.html">Questions Across Fact Groups</a></li><li><a href="project-personas.html">Model personas in Agent Chat</a></li><li><a href="agent-log-screen.html">Agent log screen</a></li><li><a href="write-a-judge-rubric.html">Write a judge rubric</a></li></ul>
+<nav class="page-nav"><a href="../modelling/model-details.html" class="page-nav-btn prev">&larr; Model Details</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="configure-agent.html" class="page-nav-btn next">Configure your project agent &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

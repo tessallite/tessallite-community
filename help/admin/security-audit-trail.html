@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Security Audit Trail — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Admin</span> / <span>Security Audit Trail</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">tenant_admin</span><span class="updated">Updated 2026-12-12</span></div>
+    <h1>Security Audit Trail</h1>
+<h2>Reading the security audit trail</h2>
+<p>As a tenant administrator, open <strong>Project configuration → Security Audit</strong>. Select <strong>Filtered queries</strong> to inspect query log records with recorded security rules. Use the model ID filter to narrow the list. Each row represents a query and can include multiple rules. The report does not reconstruct individual rows returned to the user.</p>
+<p>Choose another activity type to review row-security bypasses or changes to row policies, personas, data tags and model access policies. These views use tenant audit events. Project access alone does not grant access to these records.</p>
+<h2>API access</h2>
+<p><code>GET /api/v1/admin/security-audit</code> returns <code>items</code> and <code>total</code>. Filter by <code>model_id</code> (UUID) and inclusive timestamps <code>from</code> and <code>to</code>. The default <code>limit</code> is 50, with a range of 1 to 200. The <code>offset</code> starts at 0.</p>
+<p>Each item includes <code>query_log_id</code>, <code>model_id</code>, <code>user_identity</code>, <code>protocol</code>, <code>route_type</code>, <code>security_rules_applied</code> and <code>created_at</code>. For policy changes and bypass events use <code>GET /api/v1/admin/audit-events</code>. See <a href="audit-log.html">Audit Log</a>.</p>
+<h2>Retention</h2>
+<p>Tenant audit events default to <strong>365 days</strong> (<code>audit.retention_days</code>). Filtered queries follow query log retention, which defaults to <strong>90 days</strong> (<code>query_log.retention_days</code>).</p>
+<p>Only a system administrator can change these periods. Open <strong>System Admin → Workspaces → Audit and query log settings</strong> for the workspace. Each period accepts at least 30 days or 0 for indefinite retention.</p>
+<h2>Related</h2>
+<ul><li><a href="../modelling/configure-row-security.html">Configure Row Security</a></li><li><a href="manage-roles.html">Manage Roles</a></li></ul>
+<nav class="page-nav"><a href="webhooks.html" class="page-nav-btn prev">&larr; Webhooks</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="scheduler-sla.html" class="page-nav-btn next">Refresh SLA Declarations &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

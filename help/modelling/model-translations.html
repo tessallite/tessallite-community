@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Model Translations — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Modelling</span> / <span>Model Translations</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">modeller</span><span class="updated">Updated 2026-12-23</span></div>
+<h1>Model Translations</h1>
+
+<h2>What this covers</h2>
+<p>A model has names, descriptions and glossary terms. With translations, each reader can see them in their own language. A reader in Paris sees "Chiffre d'affaires" where a reader in London sees "Revenue". Both use the same measure and get the same numbers.</p>
+<p>You need to be a modeller of the model.</p>
+
+<h2>Open the Translations screen</h2>
+<ol>
+<li>Open the model in the <strong>Model Builder</strong>.</li>
+<li>In the toolbar on the left, open <strong>Governance</strong> and choose <strong>Translations</strong>.</li>
+<li>Choose a <strong>Language</strong>. The line beside it says how many texts are done, for example "12 of 40 texts translated".</li>
+</ol>
+<p>The table shows every text that can be translated. The original is on the left and the translation is on the right.</p>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Texts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dimension</td>
+<td>Name, description</td>
+</tr>
+<tr>
+<td>Measure</td>
+<td>Name, description</td>
+</tr>
+<tr>
+<td>Glossary</td>
+<td>Term, definition</td>
+</tr>
+<tr>
+<td>Model</td>
+<td>Name, description</td>
+</tr>
+</tbody>
+</table>
+<p>Use <strong>Kind</strong>, <strong>Status</strong> and <strong>Search</strong> to find a text. A text has one of these statuses:</p>
+<ul>
+<li><strong>Missing</strong>: nobody has translated it yet.</li>
+<li><strong>AI draft</strong>: AI wrote it and nobody has accepted it.</li>
+<li><strong>Done</strong>: a person wrote it, accepted it or imported it.</li>
+</ul>
+
+<h2>Translate by hand</h2>
+<ol>
+<li>Type the translation beside the original text. Arabic is written from right to left.</li>
+<li>Repeat this for as many texts as you like.</li>
+<li>Select <strong>Save changes</strong>.</li>
+</ol>
+<p>To remove a translation, select the cross at the end of its row. Readers then see the original text.</p>
+
+<h2>Let AI write the first draft</h2>
+<ol>
+<li>Choose the language. Use <strong>Kind</strong> or <strong>Search</strong> if you want only some of the texts.</li>
+<li>Select <strong>Draft missing with AI</strong>. Texts that already have a translation stay as they are.</li>
+<li>Read each draft and correct it where needed.</li>
+<li>Select the tick at the end of the row to accept one draft, or <strong>Accept shown AI drafts</strong> to accept all drafts on the page.</li>
+</ol>
+<p><strong>Example.</strong> AI drafts "Revenu" for the measure "Revenue". Your company says "Chiffre d'affaires". Type the right words and select the tick.</p>
+<p>You can select <strong>Stop</strong> while AI is working. The drafts that are ready stay. AI drafts use the same AI provider as the business glossary. The names and descriptions are sent to that provider.</p>
+
+<h2>Show the translations to readers</h2>
+<p>Readers see translations after you <strong>deploy</strong> the model. They never see an AI draft that nobody has accepted.</p>
+<p>A reader chooses a language with the language button at the top of the screen. Translations then appear in:</p>
+<ul>
+<li>the names of measures and dimensions in the pivot, and the information window of a measure;</li>
+<li>the terms and definitions in the <strong>Glossary</strong> panel;</li>
+<li>the <a href="business-glossary.html">public glossary</a>, where the reader can also choose the language on the page. Its downloads use the same language.</li>
+</ul>
+<p>A text without a translation is shown in its original language, so you can deploy before everything is done.</p>
+
+<h2>Work with a translator</h2>
+<ol>
+<li>Choose the language and select <strong>Export CSV</strong> or <strong>Export JSON</strong>.</li>
+<li>Ask the translator to change the text in the <code>translated_text</code> column.</li>
+<li>Select <strong>Import CSV or JSON</strong> and choose the file.</li>
+</ol>
+<p>The file holds the texts that already have a translation. To send all texts to a translator, let AI draft the missing ones first.</p>
+<p>Each row needs <code>entity_type</code>, <code>entity_id</code>, <code>field_name</code>, <code>locale</code> and <code>translated_text</code>. The <code>source</code> column says who wrote the text. Rows with the source <code>llm</code> stay AI drafts. Change it to <code>user</code> when the translator has checked them. The screen tells you which rows were skipped and why.</p>
+
+<h2>Use the API</h2>
+<p>All addresses start with <code>/api/v1/projects/{project_id}/models/{model_id}/translations</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /sources</code></td>
+<td>List every text that can be translated</td>
+</tr>
+<tr>
+<td><code>GET ?locale=fr</code></td>
+<td>List the translations of one language</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td>Save one translation</td>
+</tr>
+<tr>
+<td><code>POST /bulk</code></td>
+<td>Save many: <code>{"translations": [...]}</code></td>
+</tr>
+<tr>
+<td><code>DELETE /{id}</code></td>
+<td>Remove one translation</td>
+</tr>
+<tr>
+<td><code>GET /export?format=csv&amp;locale=fr</code></td>
+<td>Download</td>
+</tr>
+<tr>
+<td><code>POST /import</code></td>
+<td>Upload a CSV file or a JSON array as <code>file</code></td>
+</tr>
+<tr>
+<td><code>GET /coverage</code></td>
+<td>Count the translated texts of each language</td>
+</tr>
+<tr>
+<td><code>POST /bootstrap</code></td>
+<td>Draft missing texts with AI: <code>{"target_locale": "fr"}</code></td>
+</tr>
+</tbody>
+</table>
+<p>One translation looks like this:</p>
+<pre><code class="language-json">{
+  &quot;entity_type&quot;: &quot;dimension&quot;,
+  &quot;entity_id&quot;: &quot;id-of-the-dimension&quot;,
+  &quot;field_name&quot;: &quot;display_name&quot;,
+  &quot;locale&quot;: &quot;fr&quot;,
+  &quot;translated_text&quot;: &quot;Catégorie de produit&quot;
+}
+</code></pre>
+<p><code>entity_type</code> is <code>dimension</code>, <code>measure</code>, <code>glossary_entry</code> or <code>model</code>. <code>field_name</code> is <code>display_name</code> or <code>description</code>, and for a glossary entry <code>term</code> or <code>definition</code>. The languages are <code>ar</code>, <code>de</code>, <code>es</code>, <code>fr</code>, <code>ja</code>, <code>pt</code> and <code>zh</code>.</p>
+<p>An upload can hold 1,000 rows. An administrator can change this with <code>TRANSLATION_IMPORT_MAX_ROWS</code> in the model service.</p>
+
+<h2>Limitations</h2>
+<ul>
+<li>Translations change words only. Numbers, formulas, access rules and the names used in queries stay the same.</li>
+<li>Excel, Power BI, SQL tools and the chat agent show the original names.</li>
+<li>Hierarchies, levels, KPIs, folders and the values inside a dimension cannot be translated.</li>
+<li>When you change the text of a glossary entry, the translation of that text is removed and becomes <strong>Missing</strong> again. When you rename a dimension, a measure or the model, its translation stays. Check it yourself.</li>
+<li>The model name and description are translated in the public glossary only. No screen shows a translated dimension description yet.</li>
+<li>Changes that are not saved are lost when you close the screen.</li>
+</ul>
+
+<h2>Related</h2>
+<ul>
+<li><a href="business-glossary.html">Business Glossary</a></li>
+<li><a href="define-dimensions.html">Define Dimensions</a></li>
+<li><a href="define-measures.html">Define Measures</a></li>
+</ul>
+<nav class="page-nav"><a href="model-templates.html" class="page-nav-btn prev">&larr; Model Templates</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="model-details.html" class="page-nav-btn next">Model Details &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help &mdash; <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

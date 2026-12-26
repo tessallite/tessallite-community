@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Reference — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Integrations</span> / <span>API Reference</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">modeller</span><span class="updated">Updated 2026-12-15</span></div>
+    <h1>API Reference</h1>
+<h2>What this covers</h2>
+<p>REST API endpoint reference for Tessallite. Protected requests use a Bearer access token or session cookie. See <a href="api-authentication.html">API Authentication</a> for credential and role details.</p>
+<p>Append workspace, project and model paths to the model service base URL <code>http://HOST:3000/api/v1</code>. Aggregate refresh uses the scheduler base URL <code>http://HOST:3000/scheduler/api/v1</code>. For HTTPS installations, replace <code>http://HOST:3000</code> in every example with your published HTTPS origin.</p>
+<blockquote>REST API endpoint paths are subject to change between major versions. Check release notes when upgrading across major versions.</blockquote>
+<h2>Health</h2>
+<div class="table-wrapper"><table><thead><tr><th>Method</th><th>Path</th><th>Auth required</th><th>Description</th></tr></thead><tbody><tr><td><code>GET</code></td><td><code>http://HOST:3000/health</code></td><td>No</td><td>The frontend checks the model service, query router and gateway. It returns HTTP 200 with status <code>ok</code> or HTTP 503 with status <code>degraded</code>.</td></tr></tbody></table></div>
+<h2>Workspaces</h2>
+<p>These operations require a System Admin. The API calls them tenants and uses the workspace slug as <code>tenant_id</code>.</p>
+<div class="table-wrapper"><table><thead><tr><th>Method</th><th>Path</th><th>Auth required</th><th>Description</th></tr></thead><tbody><tr><td><code>GET</code></td><td><code>/tenants</code></td><td>System Admin</td><td>List all workspaces</td></tr><tr><td><code>POST</code></td><td><code>/tenants</code></td><td>System Admin</td><td>Create a workspace. Body: <code>{&quot;slug&quot;:&quot;acme&quot;,&quot;display_name&quot;:&quot;Acme Corp&quot;}</code></td></tr><tr><td><code>GET</code></td><td><code>/tenants/{tenant_id}</code></td><td>System Admin</td><td>Get workspace details</td></tr><tr><td><code>DELETE</code></td><td><code>/tenants/{tenant_id}</code></td><td>System Admin</td><td>Delete workspace (irreversible — removes all projects, models, and aggregates)</td></tr></tbody></table></div>
+<h2>Projects</h2>
+<p>The authenticated session or token identifies the workspace. A model grant can make a project visible in the list without granting project-wide access. Project-wide Admin access permits deletion even without the Tenant Admin role. Service identities cannot list projects. Embedded callers need <code>explore</code> for the project list and see only projects within their token’s project and model scope. A chat client lists the same projects, with their names only, from <code>/projects/chat</code>, which needs <code>chat</code> instead of <code>explore</code>.</p>
+<p>Project creation and aggregate refresh have no parameter that selects a workspace: they run in the workspace of the session that calls them. Sign in to that workspace with the role the table names. The System Admin manages the installation; a System Admin session belongs to the installation, not to a customer workspace, so it cannot create a project or refresh an aggregate in one.</p>
+<div class="table-wrapper"><table><thead><tr><th>Method</th><th>Path</th><th>Auth required</th><th>Description</th></tr></thead><tbody><tr><td><code>GET</code></td><td><code>/projects</code></td><td>Authenticated user</td><td>List only projects visible to the caller</td></tr><tr><td><code>GET</code></td><td><code>/projects/chat</code></td><td>Authenticated user; embedded callers need <code>chat</code></td><td>List the projects visible to the caller, with their names only, for choosing a project in chat</td></tr><tr><td><code>POST</code></td><td><code>/projects</code></td><td>Tenant Admin of the workspace</td><td>Create a project in the caller’s workspace</td></tr><tr><td><code>GET</code></td><td><code>/projects/{project_id}</code></td><td>Project-wide Viewer or higher</td><td>Get project details</td></tr><tr><td><code>DELETE</code></td><td><code>/projects/{project_id}</code></td><td>Project-wide Admin</td><td>Delete the project and its models and aggregates</td></tr></tbody></table></div>
+<h2>Aggregates and diagnostics</h2>
+<p>For model operations, a model-specific grant takes precedence over the project role.</p>
+<div class="table-wrapper"><table><thead><tr><th>Method</th><th>Path</th><th>Auth required</th><th>Description</th></tr></thead><tbody><tr><td><code>GET</code></td><td><code>/projects/{project_id}/models/{model_id}/aggregates</code></td><td>Viewer or higher</td><td>List aggregates for the model</td></tr><tr><td><code>POST</code></td><td><code>http://HOST:3000/scheduler/api/v1/scheduler/trigger/refresh</code></td><td>Tenant Admin of the aggregate’s workspace, or Modeller or higher on its model</td><td>To refresh an aggregate in the caller’s workspace, send its UUID as <code>aggregate_id</code> in the JSON body. The optional <code>mode</code> defaults to <code>full</code> and also accepts <code>incremental</code>. A System Admin session cannot refresh a workspace’s aggregate.</td></tr><tr><td><code>POST</code></td><td><code>/projects/{project_id}/models/{model_id}/validate</code></td><td>Modeller or higher</td><td>Check model structure for violations and warnings</td></tr></tbody></table></div>
+<h2>Model definition</h2>
+<div class="table-wrapper"><table><thead><tr><th>Method</th><th>Path</th><th>Auth required</th><th>Description</th></tr></thead><tbody><tr><td><code>GET</code></td><td><code>/projects/{project_id}/models/{model_id}/export</code></td><td>Modeller or higher</td><td>Export the model definition</td></tr></tbody></table></div>
+<h2>Headless API (query-router)</h2>
+<p>The headless API accepts and returns JSON. Embedded callers need <code>query</code> to run queries and <code>explore</code> to browse models and fields. Base URL for headless: <code>http://HOST:3000/query-router/api/v1/headless</code>.</p>
+<div class="table-wrapper"><table><thead><tr><th>Method</th><th>Path</th><th>Auth required</th><th>Description</th></tr></thead><tbody><tr><td><code>POST</code></td><td><code>/query</code></td><td>JWT</td><td>Execute a semantic query. Body: <code>{project_id, model_id, measures, dimensions, filters, measure_filters, limit, offset, order_by, persona_id}</code>. <code>offset</code> above 0 needs <code>order_by</code>; see <a href="headless-api.html">Headless API</a>. Returns <code>{columns, column_descriptors, rows, page_row_count, total_rows, row_limit, has_more, complete, security_rules_applied, query_id, route, receipt_id, part_receipt_ids}</code>.</td></tr><tr><td><code>GET</code></td><td><code>/models</code></td><td>JWT</td><td>List models the caller can access.</td></tr><tr><td><code>GET</code></td><td><code>/models/{model_id}/measures</code></td><td>JWT</td><td>List measures in a model with name, display_name, format, aggregation_type, variant_kind.</td></tr><tr><td><code>GET</code></td><td><code>/models/{model_id}/dimensions</code></td><td>JWT</td><td>List dimensions in a model with name, display_name, is_time_dim.</td></tr><tr><td><code>GET</code></td><td><code>/models/{model_id}/hierarchies</code></td><td>JWT</td><td>List visible hierarchies.</td></tr><tr><td><code>GET</code></td><td><code>/models/{model_id}/joins</code></td><td>JWT</td><td>List visible joins.</td></tr></tbody></table></div>
+<p>The query endpoint allows 100 requests per minute per authenticated user within a tenant by default. Set <code>HEADLESS_RATE_LIMIT</code> to change it. A successful query includes <code>X-RateLimit-Remaining</code>. A <code>429</code> response includes <code>Retry-After</code> and <code>X-RateLimit-Remaining: 0</code>. Model and field browsing uses no query allowance.</p>
+<p>See <a href="headless-api.html">Headless API</a> for full documentation with worked examples.</p>
+<h2>Related</h2>
+<ul><li><a href="api-authentication.html">API Authentication</a></li><li><a href="headless-api.html">Headless API</a></li><li><a href="supported-data-sources.html">Supported Data Sources</a></li><li><a href="../troubleshooting/common-errors.html">Common Errors</a></li></ul>
+<nav class="page-nav"><a href="api-authentication.html" class="page-nav-btn prev">&larr; API Authentication</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="headless-api.html" class="page-nav-btn next">Headless API &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

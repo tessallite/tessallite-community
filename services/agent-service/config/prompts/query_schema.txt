@@ -1,0 +1,52 @@
+{
+  "query": {
+    "question_pattern": {"id": "<pattern id from QUERY SHAPES>", "recipe_kind": "<recipe kind>", "slots": {"<slot>": "<semantic name or requested scope>"}},
+    "model_id":   "<uuid of an allow-listed model>",
+    "measures":   ["<measure name>", ...],
+    "dimensions": [
+      "<dimension name>",
+      {"name": "<date dimension>", "grain": "year|quarter|month|week|day"},
+      {"expr": <expression node>, "alias": "<output column name>"}
+    ],
+    "projections": [
+      {"expr": <expression node>, "alias": "<output column name>"}
+    ],
+    "where": [
+      {"name": "<dimension_or_filterable_measure>",
+       "op": "eq|in|between|like|is_null|is_not_null|gt|gte|lt|lte",
+       "value": <scalar | list | [lo, hi]>},
+      {"left": <expression node>, "op": "eq|neq|gt|gte|lt|lte|like|in|between|is_null|is_not_null",
+       "right": <expression node | [node, ...] | [lo, hi] | omitted>},
+      {"and": [<predicate>, ...]}, {"or": [<predicate>, ...]}, {"not": <predicate>}
+    ],
+    "having": [
+      {"name": "<measure name>",
+       "op": "eq|in|between|gt|gte|lt|lte",
+       "value": <scalar | list | [lo, hi]>},
+      {"left": <aggregate expression node>, "op": "gt|gte|lt|lte|eq|neq",
+       "right": <expression node>}
+    ],
+    "sort": [
+      {"name": "<measure, dimension or projection alias>", "direction": "asc|desc"}
+    ],
+    "limit":      <int 1..1000, OPTIONAL. OMIT entirely unless the user explicitly asks for a specific number of rows (e.g. "top 10", "last 50"). A sensible default applies when omitted.>,
+    "outer":      {<OPTIONAL, see TWO-LEVEL AGGREGATION> "dimensions": [<output column>, ...], "projections": [{"expr": <node over output columns>, "alias": "<name>"}]},
+    "result_filter": [<OPTIONAL, see RESULT FILTER> {"name": "<output column>", "op": "eq|neq|gt|gte|lt|lte|between|in", "value": <number | string | list>}],
+    "ambiguity":  [<OPTIONAL, see AMBIGUITY DISCLOSURE. One entry per user term that matched several fields:
+      {"term": "<the user's words>", "chosen": "<field used>", "alternatives": ["<field>", ...], "reason": "<one short sentence>"}>],
+    "currency_warnings": [<OPTIONAL, see MIXED-CURRENCY MEASURES. One entry per money measure that adds amounts in different currencies:
+      {"measure": "<measure used>", "currency_dimension": "<currency dimension>", "reason": "<one short sentence>"}>]
+    "period": {<OPTIONAL, see PERIOD WINDOWS. Omit when the query has no period window.
+      "kind": "whole_period|to_date|up_to_now|partial|completed",
+      "window": "<the requested window in words>",
+      "reference_date": "<YYYY-MM-DD the window was counted from>",
+      "date_field": "<date field used>",
+      "calendar": "<declared calendar type>",
+      "timezone": "<IANA zone>"}
+  }
+}
+
+Use "where" for row-level filters before aggregation.
+Use "having" for aggregate filters after grouping.
+Use "sort" for ranking and ordering.
+If no where, having, or sort is needed, output an empty array for that field.

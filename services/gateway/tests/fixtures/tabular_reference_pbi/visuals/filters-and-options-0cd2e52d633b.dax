@@ -1,0 +1,75 @@
+DEFINE
+	VAR __DS0FilterTable = 
+		TREATAS({"INDIVIDUAL"}, 'modely'[customer_type])
+
+	VAR __DS0FilterTable2 = 
+		TREATAS({"SALE",
+			"REFUND"}, 'modely'[event_type])
+
+	VAR __DS0Core = 
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL(
+				'modely'[country_code], "IsGrandTotalRowTotal",
+				'modely'[channel_name], "IsDM1Total"
+			),
+			ROLLUPADDISSUBTOTAL('modely'[approved_flag], "IsGrandTotalColumnTotal"),
+			__DS0FilterTable,
+			__DS0FilterTable2,
+			"base_amount", 'modely'[base_amount]
+		)
+
+	VAR __DS0PrimaryWindowed = 
+		TOPN(
+			102,
+			SUMMARIZE(
+				__DS0Core,
+				'modely'[country_code],
+				[IsGrandTotalRowTotal],
+				'modely'[channel_name],
+				[IsDM1Total]
+			),
+			[IsGrandTotalRowTotal],
+			0,
+			'modely'[country_code],
+			1,
+			[IsDM1Total],
+			0,
+			'modely'[channel_name],
+			1
+		)
+
+	VAR __DS0SecondaryBase = 
+		SUMMARIZE(__DS0Core, 'modely'[approved_flag], [IsGrandTotalColumnTotal])
+
+	VAR __DS0Secondary = 
+		TOPN(102, __DS0SecondaryBase, [IsGrandTotalColumnTotal], 1, 'modely'[approved_flag], 1)
+
+	VAR __DS0BodyLimited = 
+		NATURALLEFTOUTERJOIN(
+			__DS0PrimaryWindowed,
+			SUBSTITUTEWITHINDEX(
+				__DS0Core,
+				"ColumnIndex",
+				__DS0Secondary,
+				[IsGrandTotalColumnTotal],
+				ASC,
+				'modely'[approved_flag],
+				ASC
+			)
+		)
+
+EVALUATE
+	__DS0Secondary
+
+ORDER BY
+	[IsGrandTotalColumnTotal], 'modely'[approved_flag]
+
+EVALUATE
+	__DS0BodyLimited
+
+ORDER BY
+	[IsGrandTotalRowTotal] DESC,
+	'modely'[country_code],
+	[IsDM1Total] DESC,
+	'modely'[channel_name],
+	[ColumnIndex]

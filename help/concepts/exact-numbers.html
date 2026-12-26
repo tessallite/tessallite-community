@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exact Numbers from Every Route — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Concepts</span> / <span>Exact Numbers from Every Route</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">modeller</span><span class="updated">Updated 2026-12-15</span></div>
+    <h1>Exact Numbers from Every Route</h1>
+<h2>What this covers</h2>
+<p>Tessallite can answer the same question in two ways: from the <strong>source</strong> (your database, row by row) or from an <strong>aggregate</strong> (a summary table it prepared earlier). This article explains, in plain words, why those two answers could drift apart, what Tessallite does so they always agree, and what you, the modeller, can do to keep tricky numbers safe.</p>
+<h2>The promise</h2>
+<p>Ask "total sales for Europe in March" and you get <strong>the same number</strong> whether Tessallite reads the source or a summary table. A summary table only makes the answer <strong>faster</strong>. It must never make it <strong>different</strong>.</p>
+<h2>How numbers can go wrong (the piggy-bank story)</h2>
+<p>Imagine you are counting pocket money. You have many coins: €1.25, €0.10, €0.75…</p>
+<h3>1. Boxes with no room for cents</h3>
+<p>You sort the coins into boxes, one box per day, and write each day&#x27;s total on the box. But the label only has room for <strong>whole euros</strong>. Monday had €1.25, so you write "1". Tuesday had €0.75, so you write "1".</p>
+<p>Later someone adds up the labels: 1 + 1 = <strong>2</strong>. The real total is €2.00, which happens to agree. Now do the same for 1,000 days: every label can be off by up to 50 cents, and the mistakes pile up. The yearly total from the labels can be <strong>hundreds of euros wrong</strong>, while counting the real coins gives the exact answer.</p>
+<p>That is what happens when a summary table stores money in a number type that has <strong>no decimal places</strong>. Some databases do exactly that when they are not told how many decimal places to keep.</p>
+<h3>2. "Almost" numbers</h3>
+<p>Some number types are like a calculator that is very good but not perfect: ask it for 0.1 + 0.2 and it answers <strong>0.30000000000000004</strong>. One tiny slip does not matter, but adding millions of them, in a different order each time, makes the last digits wander. Money should never be stored this way. These types are called <em>floating point</em> (FLOAT, DOUBLE, FLOAT64).</p>
+<h3>3. Averages of averages</h3>
+<p>Class A has 2 children who scored 10 and 20 (average 15). Class B has 1 child who scored 30 (average 30). The average of the two averages is (15 + 30) ÷ 2 = <strong>22.5</strong>, but the real average of all three children is (10 + 20 + 30) ÷ 3 = <strong>20</strong>. You must add up the scores and count the children, then divide — never average the averages.</p>
+<h3>4. Whole-number division</h3>
+<p>Some databases treat 7 ÷ 2 as <strong>3</strong> when both numbers are whole numbers (they throw the half away). Others answer 3.5. The same formula can give two answers depending on the database.</p>
+<h3>5. A whole number that is too big for its box</h3>
+<p>Databases keep whole numbers in boxes. A small box (SMALLINT) holds numbers up to 32,767. A bigger box (INTEGER) holds numbers up to 2,147,483,647.</p>
+<p>Try to put 40,000 into the small box: <code>CAST(40000 AS SMALLINT)</code>. PostgreSQL stops and says "out of range". Snowflake has only one very big box for all whole numbers, so nothing is too big for it, and it answers 40000.</p>
+<p>The number from Snowflake is right. It is only the error message that does not come. So on Snowflake, do not use the size of a whole-number type to catch numbers that are too big. If a limit matters, write it down as a rule, for example <code>amount &lt;= 32767</code>.</p>
+<h2>What Tessallite does for you</h2>
+<table><thead><tr><th>Problem</th><th>What Tessallite does</th></tr></thead><tbody><tr><td>Boxes with no room for cents</td><td>A summary table stores every value as exactly as the source keeps it: money with 2 decimal places stays with 2 decimal places, on every database.</td></tr><tr><td>"Almost" numbers</td><td>A value that is exact in the source stays exact in the summary table. Only values that were already floating point in the source stay floating point.</td></tr><tr><td>Averages of averages</td><td>Summary-table averages use <strong>total ÷ count</strong> when that can preserve the governed result and its type. Otherwise the query uses the source.</td></tr><tr><td>Whole-number division</td><td>A model-defined calculated measure keeps the fractional part, so dividing 7 by 2 gives 3.5.</td></tr><tr><td>A number too big for its box</td><td>The database that runs the query decides. PostgreSQL reports an error; Snowflake returns the larger number.</td></tr></tbody></table>
+<p>Decimal group keys keep their decimal places too. Two keys that differ in the twelfth decimal place stay separate. If the target database cannot keep those places, the summary build stops with an error.</p>
+
+<p>Averages over floating-point columns use the source because regrouping approximate numbers can change the answer. An unknown average input type also uses the source. A pocket on the source connection can still run the original average over its detail rows.</p>
+<p>XMLA whole-number measures use exact signed 64-bit integers. If a result exceeds that range, the cell reports an error instead of silently rounding the result or changing its type.</p>
+<h3>The transfer check</h3>
+<p>When a summary table is built in a <strong>different database</strong> from the source, Tessallite sums numeric columns and records each complete row during transfer. It then reads the new table back to compare totals, row count, and a fingerprint of the group keys and values in every row.</p>
+<ul><li>A mismatch prevents the new artifact from being used. Queries use another eligible route, including the source when available.</li><li>Exact decimal values use exact comparison; values already represented as floating point use the defined numerical error allowance.</li><li>The row check catches equal and opposite value changes, moved values between group keys, missing rows, and duplicate rows even when the numeric totals match. Row order does not matter.</li><li>Matching row fingerprints are very strong evidence, although a hash collision is theoretically possible. The check cannot establish that the original modelling query or access rules were correct; exact storage types and semantic grain checks remain necessary.</li></ul>
+<p>Nothing is ever refused and no wrong number is ever shown because of this check: a mismatch only takes the new summary table out of use. The comparison uses the rows actually transferred, so later source changes do not by themselves change the observed input total. Source availability, security and other query limits still apply; the check cannot promise that every fallback request succeeds.</p>
+<h2>What you can do: make the numbers exact at the source</h2>
+<p>Tessallite can only keep a number as exact as the source gives it. If a column is stored in an "almost" type, or its type is unknown, give Tessallite an exact type. There are two ways:</p>
+<h3>Option 1 — A view in the source database</h3>
+<p>Ask your database team for a view that states the exact type, and point the model at the view instead of the table:</p>
+<pre><code>CREATE VIEW sales_clean AS
+SELECT order_id,
+       region,
+       CAST(amount AS DECIMAL(18, 2)) AS amount   -- money: exact, 2 decimal places
+FROM   sales;</code></pre>
+<p>Use this when the same cleaned numbers are useful to other tools too, or when the calculation is heavy (currency conversion, special rounding rules).</p>
+<h3>Option 2 — A user-defined attribute with an explicit cast</h3>
+<p>In the model, add a <a href="../modelling/define-user-defined-attributes.html">user-defined attribute</a> that casts the column, and build your measure on it:</p>
+<pre><code>CAST(amount AS DECIMAL(18, 2))</code></pre>
+<p>Use this when you cannot change the source, or the fix belongs to this model only.</p>
+<h3>Good habits</h3>
+<ul><li>Store <strong>money and quantities</strong> as exact decimals (DECIMAL / NUMERIC with the number of decimal places you need), never FLOAT or DOUBLE.</li><li>When a column&#x27;s type is unknown or plain <code>NUMERIC</code>, say how many decimal places it has with a cast.</li><li>Do rounding rules (for example "round half to even") and currency conversion <strong>at the source</strong>, once, so every route starts from the same numbers.</li><li>For a ratio or a percentage, keep the parts (for example profit and revenue) as exact measures and let a <a href="../modelling/calculated-measures.html">calculated measure</a> divide them; for example, a calculated measure dividing total profit of 7 by total revenue of 2 returns 3.5.</li></ul>
+<h2>If a refresh reports a mismatch</h2>
+<p>The refresh history shows a message such as <em>"Aggregate agg_sales does not hold exactly what the source returned, so it is not used (queries are answered from the source): amount__sum: read 1250.85 from the source, stored total 1251"</em>.</p>
+<ol><li>Look at the column named in the message.</li><li>Check its type in the source. If it is floating point or has no decimal places set, apply Option 1 or Option 2 above.</li><li>Refresh the aggregate. When the build passes validation, it becomes eligible again.</li></ol>
+<h2>Related</h2>
+<ul><li><a href="aggregates.html">Aggregates</a></li><li><a href="query-routing.html">Query routing</a></li><li><a href="../modelling/define-user-defined-attributes.html">User-defined attributes</a></li><li><a href="../modelling/calculated-measures.html">Calculated measures</a></li><li><a href="../analyst-guides/why-your-numbers-match.html">Why your numbers match</a></li></ul>
+<nav class="page-nav"><a href="query-routing.html" class="page-nav-btn prev">&larr; Query Routing</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="known-limitations.html" class="page-nav-btn next">Known Limitations &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Model Details — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Modelling</span> / <span>Model Details</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">modeller</span><span class="updated">Updated 2026-10-09</span></div>
+<h1>Model Details</h1>
+
+<h2>What this covers</h2>
+<p>The <strong>Model Details</strong> panel is a quick reference for everything inside the open model. It has two tabs: <strong>Model</strong>, which lists the model's attributes and shows the SQL that produces them, and <strong>Documents</strong>, which holds the auto-generated model documentation. Open it from the toolbelt on the right of the Model Builder (the document icon).</p>
+
+<p>Model viewers see the published dimensions, measures and hierarchies available to their selected persona and fact group. Modellers can inspect the draft attributes and open generated documentation.</p>
+<h2>The Model tab</h2>
+<p>The Model tab answers one question: <em>what does this model expose, and to whom?</em></p>
+
+<h3>Data refreshed</h3>
+<p>Next to the persona selector the tab shows <strong>Data refreshed</strong>: the time the most recent scheduled aggregate refresh sweep that refreshed this model started. The scheduler refreshes every due aggregate in one sweep each hour. When the sweep finishes, every model with at least one aggregate it refreshed gets the sweep's start time as its date. Individual refreshes do not move it: a manual <strong>Refresh now</strong>, a pocket table refresh or a Named Query refresh leaves the date where it is. A model that no scheduled sweep has refreshed yet shows <strong>not yet refreshed</strong>.</p>
+<p>The date is about data, not definitions. Saving, deploying or reverting the model does not change it, and a revert never moves it backwards.</p>
+<p><strong>Why it matters.</strong> Each aggregate, pocket table and Named Query keeps its own refresh time. Everything a sweep refreshed finished after the sweep started, so none of it is marked. When an object was last refreshed before the model's data date (the latest sweep skipped it because it was not due, its refresh failed, or it is a pocket table or Named Query last refreshed before that sweep began), its panel shows <strong>Older than model data</strong>. That object still serves queries, and still shows its own refresh time, but its numbers come from an older read of the source than the rest of the model. Two answers from the same model can then disagree for a while. If the difference matters to a report, refresh that object, or check its schedule so it keeps pace with the rest of the model.</p>
+
+<h3>Persona and fact group</h3>
+<p>The paired controls share the <a href="model-canvas-tour.html#working-persona-and-fact-group">canvas working selection</a>. <strong>Full model</strong> means no explicit working persona, not a bypass of your access rules. <strong>Automatic</strong> leaves fact-group selection to the governed query owner; an explicit group constrains it.</p>
+<p>For an authorized author inspecting model definitions, unavailable attributes remain visible in gray with a reason. This is inspection metadata, not a query catalogue or an access grant. Loading, failed or unknown applicability cannot authorize a query.</p>
+
+<h3>Attribute table</h3>
+<p>Each row is one attribute (a physical column or a user-defined attribute).</p>
+<table>
+<thead><tr><th>Column</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>#</strong></td><td>Row number in the current view</td></tr>
+<tr><td><strong>Attribute</strong></td><td>The canonical (technical) name of the column</td></tr>
+<tr><td><strong>Data type</strong></td><td>The column's data type, e.g. <code>varchar</code>, <code>numeric</code></td></tr>
+<tr><td><strong>Display name</strong></td><td>The friendly name shown to business users</td></tr>
+<tr><td><strong>Description</strong></td><td>The business description. If the attribute is linked to a Business Glossary term, the glossary definition is shown; otherwise the attribute's own description is used</td></tr>
+<tr><td><strong>Type</strong></td><td><strong>Physical</strong> for a real source column, <strong>UDA</strong> for a user-defined attribute</td></tr>
+<tr><td><strong>Source table</strong></td><td>The table the attribute belongs to</td></tr>
+<tr><td><strong>Formula</strong></td><td>For UDAs, the expression that defines the attribute; blank for physical columns</td></tr>
+</tbody>
+</table>
+
+<h3>Export</h3>
+<p>The <strong>Export</strong> button downloads the shown attribute metadata, including gray inspection rows, in your choice of format. It does not export query results or prove that those attributes can be queried in the working scope:</p>
+<ul>
+<li><strong>Excel (.xlsx)</strong> &mdash; a formatted spreadsheet</li>
+<li><strong>CSV</strong> &mdash; comma-separated values</li>
+<li><strong>JSON</strong> &mdash; structured data for integrations</li>
+<li><strong>Text</strong> &mdash; a plain, column-aligned table</li>
+</ul>
+
+<h3>Source SELECT statement</h3>
+<p>Below the table is a read-only <strong>SELECT statement</strong> built from the currently available semantic dimensions and base measures. Explain uses the current persona and fact group. Hidden fields are excluded from the projection.</p>
+<p>The heading identifies the <strong>Source SELECT statement</strong>, another <strong>Routed SELECT statement</strong>, or the <strong>Logical model SELECT statement</strong>. When Explain returns SQL, the panel displays and copies it exactly as returned. If Explain refuses or cannot supply SQL, the panel shows the logical statement with the router's message. Copy becomes available when the current selection is ready. Use Query Panel to validate or run the logical statement in that context.</p>
+
+<h2>The Documents tab</h2>
+<p>The Documents tab shows generated documentation for the model &mdash; its tables, measures, dimensions, and relationships. It is produced automatically when you open the tab; there is no button to press. Use the <strong>copy</strong> and <strong>download</strong> icons to take the documentation as Markdown.</p>
+
+<h2>Tips</h2>
+<ul>
+<li>Gray metadata rows are not selectable query fields. The Source SELECT uses the current server verdict rather than captions or the set of displayed metadata rows.</li>
+<li>A physical column uses the description from its linked, approved <strong>Business Glossary</strong> entry if that entry is current. Otherwise, the panel and exports use the attribute's own description.</li>
+</ul>
+
+<h2>Related</h2>
+<ul>
+<li><a href="configure-personas.html">Configure Personas</a></li>
+<li><a href="business-glossary.html">Business Glossary</a></li>
+<li><a href="query-panel.html">Query Panel</a></li>
+</ul>
+<nav class="page-nav"><a href="model-translations.html" class="page-nav-btn prev">&larr; Model Translations</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="../agent/agent-chat.html" class="page-nav-btn next">Agent Chat &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help &mdash; <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

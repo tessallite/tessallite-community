@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Headless API — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Integrations</span> / <span>Headless API</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">developer</span><span class="updated">Updated 2026-12-16</span></div>
+    <h1>Headless API</h1>
+<h2>What this covers</h2>
+<p>The headless API is for applications that need governed metrics but should not have to generate SQL. A mobile app can ask for <code>revenue</code> by <code>region</code>; an embedded dashboard can request a persona-safe KPI table; a backend service can fetch the same metric definition that Excel users see. Tessallite still applies the model, aggregate routing, personas, row security, and column restrictions.</p>
+<p>Use this API when you are building a product integration. Do not use it to bypass BI tools for ordinary analysis, and do not connect your app directly to the source just because JSON feels easier. The business value is that every surface asks Tessallite the same governed question.</p>
+<h2>When to use headless API vs JDBC/XMLA</h2>
+<div class="table-wrapper"><table><thead><tr><th>Use case</th><th>Recommended interface</th></tr></thead><tbody><tr><td>BI tools (Excel, Power BI, Tableau, DBeaver)</td><td>JDBC or XMLA</td></tr><tr><td>Mobile apps</td><td>Headless API</td></tr><tr><td>Microservice-to-microservice integration</td><td>Headless API</td></tr><tr><td>Embedded analytics in a web app</td><td>Headless API</td></tr><tr><td>Ad-hoc SQL exploration</td><td>JDBC</td></tr><tr><td>Automated reporting scripts</td><td>Either (headless is simpler if you don&#x27;t need SQL)</td></tr></tbody></table></div>
+<p>The headless API and JDBC/XMLA share the same semantic layer, the same aggregate routing, and the same security model. The difference is the query language: headless uses JSON measure/dimension names; JDBC/XMLA use SQL or DAX.</p>
+<p>Headless is deliberately narrower than SQL. It is excellent for stable app screens, scorecards, scheduled snapshots, and embedded tables. Use JDBC or the Query Panel when a human needs ad-hoc exploration with joins, expressions, or SQL-specific debugging.</p>
+<h2>Authentication</h2>
+<p>The headless API uses the same JWT tokens as the Tessallite SPA. Obtain a token via the login endpoint:</p>
+<pre><code>TOKEN=$(curl -s -X POST http://host:3000/api/v1/auth/login \
+  -H &#x27;Content-Type: application/json&#x27; \
+  -d &#x27;{&quot;tenant_id&quot;:&quot;my-workspace&quot;,&quot;email&quot;:&quot;you@example.com&quot;,&quot;password&quot;:&quot;YOUR_GENERATED_ADMIN_PASSWORD&quot;}&#x27; \
+  | python3 -c &#x27;import sys,json; print(json.load(sys.stdin)[&quot;access_token&quot;])&#x27;)</code></pre>
+<p>Include the token in all subsequent requests:</p>
+<pre><code>Authorization: Bearer $TOKEN</code></pre>
+<h2>Query endpoint</h2>
+<h3>POST /query-router/api/v1/headless/query</h3>
+<p>Resolves measure and dimension names against the semantic model, builds SQL via the routing path (aggregate/pocket/source), executes, and returns rows.</p>
+<p><strong>Request body:</strong></p>
+<pre><code>{
+  &quot;project_id&quot;: &quot;uuid&quot;,
+  &quot;model_id&quot;: &quot;uuid&quot;,
+  &quot;measures&quot;: [&quot;&lt;measure name from /measures&gt;&quot;],
+  &quot;dimensions&quot;: [&quot;&lt;dimension name from /dimensions&gt;&quot;],
+  &quot;filters&quot;: [
+    {&quot;dimension&quot;: &quot;&lt;dimension name&gt;&quot;, &quot;operator&quot;: &quot;eq&quot;, &quot;value&quot;: &quot;US&quot;},
+    {&quot;dimension&quot;: &quot;&lt;time dimension name&gt;&quot;, &quot;operator&quot;: &quot;between&quot;, &quot;values&quot;: [&quot;2025-01-01&quot;, &quot;2025-12-31&quot;]}
+  ],
+  &quot;measure_filters&quot;: [
+    {&quot;measure_id&quot;: &quot;&lt;measure id from /measures&gt;&quot;, &quot;operator&quot;: &quot;gt&quot;, &quot;value&quot;: 1000, &quot;effective_aggregation&quot;: &quot;sum&quot;}
+  ],
+  &quot;limit&quot;: 100,
+  &quot;offset&quot;: 0,
+  &quot;order_by&quot;: [{&quot;field&quot;: &quot;&lt;measure or dimension name&gt;&quot;, &quot;direction&quot;: &quot;desc&quot;}]
+}</code></pre>
+<p><strong>Use the exact semantic <code>name</code> from discovery.</strong> <code>measures</code>, <code>dimensions</code>, <code>filters[].dimension</code>, and <code>order_by[].field</code> must be the <code>name</code> values returned by the <code>/measures</code> and <code>/dimensions</code> endpoints — not the human display names. For example a model may expose the measure <code>name</code> <code>Revenue</code> and the dimension <code>name</code> <code>region_code</code>; a request for <code>revenue</code> or <code>region</code> then returns 422 <code>Unknown column</code>. Always list measures and dimensions first (steps 2-3 of the worked example) and copy the <code>name</code> fields verbatim.</p>
+<p><strong>Required fields:</strong> <code>project_id</code>, <code>model_id</code>, <code>measures</code> (at least one). The <code>project_id</code> must be the project the model belongs to — a mismatch returns 404 &quot;Model not found&quot;.</p>
+<p><strong>Optional fields:</strong> <code>dimensions</code>, <code>filters</code>, <code>measure_filters</code>, <code>limit</code>, <code>offset</code>, <code>order_by</code>, <code>persona_id</code>.</p>
+<p><strong>Choosing a persona:</strong> if your user is assigned more than one persona on the model, pass <code>persona_id</code> to say which one the query should run as. Users with a single assigned persona are locked to it automatically, and embed tokens always use the persona baked into the token — in both cases you can leave the field out. The persona's column restrictions and default filters are applied to every query, exactly as they are in the Query Panel and through BI tools.</p>
+<p><strong>Filter operators:</strong></p>
+<div class="table-wrapper"><table><thead><tr><th>Operator</th><th>Description</th><th>Value field</th></tr></thead><tbody><tr><td><code>eq</code></td><td>Equals</td><td><code>value</code></td></tr><tr><td><code>neq</code></td><td>Not equals</td><td><code>value</code></td></tr><tr><td><code>gt</code></td><td>Greater than</td><td><code>value</code></td></tr><tr><td><code>gte</code></td><td>Greater than or equal</td><td><code>value</code></td></tr><tr><td><code>lt</code></td><td>Less than</td><td><code>value</code></td></tr><tr><td><code>lte</code></td><td>Less than or equal</td><td><code>value</code></td></tr><tr><td><code>in</code></td><td>In list</td><td><code>values</code> (array)</td></tr><tr><td><code>not_in</code></td><td>Not in list</td><td><code>values</code> (array)</td></tr><tr><td><code>between</code></td><td>Between (inclusive)</td><td><code>values</code> (2-element array)</td></tr><tr><td><code>like</code></td><td>SQL LIKE pattern (you supply the <code>%</code>/<code>_</code> wildcards)</td><td><code>value</code></td></tr><tr><td><code>not_like</code></td><td>SQL NOT LIKE pattern</td><td><code>value</code></td></tr><tr><td><code>is_null</code></td><td>Is NULL</td><td>(none)</td></tr><tr><td><code>is_not_null</code></td><td>Is not NULL</td><td>(none)</td></tr></tbody></table></div>
+<p><strong>Friendly aliases.</strong> If your client already speaks a Cube-style filter vocabulary, the API accepts these spellings and converts them for you: <code>ne</code> and <code>notEquals</code> mean <code>neq</code>, <code>equals</code> means <code>eq</code>, <code>set</code> means <code>in</code>, <code>inDateRange</code> means <code>between</code>, <code>contains</code> becomes a <code>like</code> with the value wrapped in <code>%...%</code> (so <code>contains "VI"</code> matches "VISA"), and <code>notContains</code> becomes a <code>not_like</code> wrapped the same way. For the scalar operators you may also put the value in <code>values[0]</code> instead of <code>value</code>.</p>
+<p><strong>Filtering on a measure value.</strong> <code>measure_filters</code> keeps only the result rows whose measure total passes the test, for example customers with revenue above 1,000. It is the same contract as the Excel add-in&#x27;s measure filter. Each entry names the measure by its <code>id</code> from <code>/measures</code>, takes the operators in the table above, and carries <code>effective_aggregation</code> (the measure&#x27;s <code>aggregation_type</code> from <code>/measures</code>); the deployed measure definition decides the aggregation actually applied. The test applies to the grouped totals at the requested dimensions, after row filters. Only ordinary measures can be filtered: a calculated, composite or semi-additive measure, or a measure your persona cannot see, returns 422.</p>
+<p><strong>Paging.</strong> A page after the first (<code>offset</code> greater than 0) needs <code>order_by</code>; without it the request returns 422, because a source may return rows in a different sequence on each call and pages could then repeat or skip rows. Send the same <code>order_by</code> on every page, starting with the first. The API completes your order with every requested dimension you did not list, ascending, so rows with equal sort values always come in the same sequence.</p>
+<p><strong>Mistakes fail loudly.</strong> An unknown operator, a scalar operator without a value, an empty <code>in</code> list, or a <code>between</code> without exactly two values returns 422 with a message listing what is accepted — the API never guesses and never runs a weaker filter than you asked for. An <code>in</code> or <code>not_in</code> filter that names more than 1,000 members of one field returns 422 as well, with the number selected and the limit.</p>
+<p><strong>Unknown fields are rejected.</strong> The request body is strict: a misspelled or unrecognised top-level field (for example <code>dimentions</code> instead of <code>dimensions</code>, or <code>filterz</code> instead of <code>filters</code>) returns 422 naming the offending field. The API never silently ignores a field, so a typo can never quietly turn a filtered, grouped request into an unfiltered grand total.</p>
+<p><strong>Response:</strong></p>
+<pre><code>{
+  &quot;columns&quot;: [&quot;region&quot;, &quot;revenue&quot;, &quot;order_count&quot;],
+  &quot;rows&quot;: [
+    {&quot;region&quot;: &quot;US&quot;, &quot;revenue&quot;: 125000, &quot;order_count&quot;: 430},
+    {&quot;region&quot;: &quot;EU&quot;, &quot;revenue&quot;: 98000, &quot;order_count&quot;: 312}
+  ],
+  &quot;page_row_count&quot;: 2,
+  &quot;total_rows&quot;: 2,
+  &quot;row_limit&quot;: 100,
+  &quot;has_more&quot;: false,
+  &quot;complete&quot;: true,
+  &quot;query_id&quot;: &quot;a1b2c3d4e5f6g7h8&quot;,
+  &quot;route&quot;: {
+    &quot;route_type&quot;: &quot;aggregate&quot;,
+    &quot;reason&quot;: &quot;matched aggregate on region grain&quot;,
+    &quot;aggregate_id&quot;: &quot;uuid&quot;,
+    &quot;pocket_id&quot;: null
+  }
+}</code></pre>
+<p><strong>Reading the response fields.</strong></p>
+<ul><li><code>page_row_count</code> is the number of rows in <strong>this page</strong> of the result — the count of objects in <code>rows</code>. It is not a total-matching-row count; the API does not run a separate <code>COUNT(*)</code>.</li><li><code>total_rows</code> carries the same value as <code>page_row_count</code>. It is kept only for wire back-compat with older clients and will be removed in a future version — prefer <code>page_row_count</code>.</li><li><code>row_limit</code> is the effective row cap the server applied to <strong>this</strong> request (your <code>limit</code>, capped at the hard maximum of 100,000).</li><li><code>has_more</code> is <code>true</code> when at least one more row matched beyond <code>row_limit</code>. The server detects this by fetching one extra row internally and trimming it, so you never have to request <code>limit + 1</code> yourself. When <code>has_more</code> is <code>true</code>, page forward with <code>offset</code> to retrieve the rest.</li><li><code>complete</code> is the inverse of <code>has_more</code>: <code>true</code> means every matching row is in this response. <strong>Never treat a result as complete unless <code>complete</code> is <code>true</code></strong> — a capped extract with <code>complete: false</code> is a partial dataset, not the whole answer.</li><li><code>complete</code> answers one question only: did the row cap hold any rows back? It does <strong>not</strong> mean you were allowed to see every row. Row-level security removes rows you may not see before the cap applies, and such a result is still <code>complete: true</code>.</li><li><code>security_rules_applied</code> lists the ids of the row-security rules that filtered this result. An empty list means no row rule applied; a non-empty list means policy may have hidden some rows from you. Both fields mean the same on the Excel add-in endpoint (<code>/api/v1/plugin/execute</code>).</li><li><code>route</code> is a safe summary of how the query was served: <code>route_type</code> (<code>aggregate</code> / <code>pocket</code> / <code>source</code>), a human-readable <code>reason</code>, and the <code>aggregate_id</code> / <code>pocket_id</code> when one was used. It deliberately does <strong>not</strong> include the rewritten physical SQL — ordinary integration credentials do not see internal schema/table names or security predicates.</li><li><code>query_id</code> identifies this page of this caller&#x27;s answer. It covers the query page (<code>limit</code>, <code>offset</code> and <code>order_by</code>), the executed filter and measure filter values and their pattern matching rules, the authenticated caller, the resolved persona and the effective row-security scope. Two callers, or one caller under two personas, never share a <code>query_id</code>; a changed persona or row-security rule gives a new one. If the security scope cannot identify a reusable population, such as when it depends on live user mappings, the ID changes on each execution. The ID does not track data changes in the source. Fetching results always requires a query request.</li></ul>
+<p><strong>Numbers.</strong> Measures arrive as JSON numbers. A decimal measure is carried as the nearest binary floating-point number, so its last digits can differ slightly from the exact decimal; compare decimal measures within a tolerance, not for exact equality. Use JDBC when you need exact decimals. A whole-number dimension value larger than 2^53 (9,007,199,254,740,992), such as a 64-bit key, arrives as text so the member keeps its exact identity; a JSON number that large would be silently changed by most JSON parsers.</p>
+<p>Each entry in <code>column_descriptors</code> describes the column at the same position in <code>columns</code>. Use <code>name</code> to read the row value and <code>display_name</code> for its label when available. <code>kind</code> identifies a measure, dimension or unknown column. Descriptors also report the data type, time dimension flag and measure aggregation when applicable.</p>
+<h3>Freshness</h3>
+<p>Headless queries always run with the default freshness, <code>CURRENT</code>. The headless endpoint has no <code>requested_freshness</code> field, so it cannot ask for data no older than a given age or for data as of a past moment. If you need those, use the REST query API (<code>POST /query-router/api/v1/execute</code>); see <a href="../querying/freshness.html">Freshness</a>.</p>
+<h2>Metadata endpoints</h2>
+<h3>GET /query-router/api/v1/headless/models</h3>
+<p>Lists deployed models the caller can access. Pass <code>project_id</code> to limit discovery to one project. Embed tokens need <code>explore</code> for model and field discovery and <code>query</code> to run queries.</p>
+<pre><code>[
+  {
+    &quot;id&quot;: &quot;uuid&quot;,
+    &quot;project_id&quot;: &quot;uuid&quot;,
+    &quot;slug&quot;: &quot;sales-model&quot;,
+    &quot;display_name&quot;: &quot;Sales Model&quot;,
+    &quot;description&quot;: &quot;Revenue and order metrics&quot;,
+    &quot;deployed&quot;: true
+  }
+]</code></pre>
+<p>Only deployed models are listed — an undeployed model cannot be queried (it returns 409), so it is excluded from discovery. The <code>deployed</code> field is therefore always <code>true</code> in the current contract and is carried for forward-compatibility.</p>
+<h3>GET /query-router/api/v1/headless/models/{model_id}/measures</h3>
+<p>Lists the measures in the specified model that your persona is allowed to see. If your user has more than one persona on the model, add <code>?persona_id=&lt;uuid&gt;</code> to pick one — the listing then matches exactly what that persona can query.</p>
+<pre><code>[
+  {
+    &quot;id&quot;: &quot;uuid&quot;,
+    &quot;name&quot;: &quot;revenue&quot;,
+    &quot;display_name&quot;: &quot;Revenue&quot;,
+    &quot;description&quot;: &quot;Total revenue&quot;,
+    &quot;format&quot;: &quot;$#,##0&quot;,
+    &quot;aggregation_type&quot;: &quot;sum&quot;,
+    &quot;variant_kind&quot;: null
+  }
+]</code></pre>
+<h3>GET /query-router/api/v1/headless/models/{model_id}/dimensions</h3>
+<p>Lists the dimensions in the specified model that your persona is allowed to see (same <code>?persona_id=</code> rule as measures). <code>data_type</code> is the source column's database type — useful for choosing sensible filter operators (for example, <code>between</code> for dates and numbers). Calculated dimensions without a source column report <code>null</code>.</p>
+<pre><code>[
+  {
+    &quot;id&quot;: &quot;uuid&quot;,
+    &quot;name&quot;: &quot;region&quot;,
+    &quot;display_name&quot;: &quot;Region&quot;,
+    &quot;description&quot;: &quot;Sales region&quot;,
+    &quot;is_time_dim&quot;: false,
+    &quot;data_type&quot;: &quot;character varying&quot;
+  }
+]</code></pre>
+<h3>GET /query-router/api/v1/headless/models/{model_id}/hierarchies</h3>
+<p>Lists the deployed hierarchies visible to your persona.</p>
+<h3>GET /query-router/api/v1/headless/models/{model_id}/joins</h3>
+<p>Lists the deployed joins visible to your persona. The physical tables and key columns are returned only to modellers and administrators whose persona includes them; other callers receive <code>null</code> in those fields.</p>
+<p>For aggregate definitions, use the model service endpoint <code>GET /api/v1/projects/{project_id}/models/{model_id}/aggregates</code> with an authorized user account. This endpoint is outside headless discovery.</p>
+<h2>Rate limiting</h2>
+<p>The headless query endpoint allows 100 requests per minute per authenticated user within a tenant by default. Set <code>HEADLESS_RATE_LIMIT</code> to change the allowance. Listing models or browsing measures, dimensions, hierarchies and joins uses no query allowance.</p>
+<p>Successful headless and add-in query responses include <code>X-RateLimit-Remaining</code>. A <code>429</code> response includes <code>X-RateLimit-Remaining: 0</code> and <code>Retry-After</code> with the number of seconds to wait before retrying.</p>
+<p>The same router allowance covers independent SQL execution, validation, explanations, drill-through and requests for dimension member values. JDBC and XMLA report-data requests use the gateway's organisation-wide allowance. Queries the gateway runs to complete an admitted report share that report's admission.</p>
+<p><strong>Multiple router instances.</strong> Each replica keeps a separate bucket for each authenticated user within their tenant. A user's effective allowance depends on which replicas receive their requests. Each bucket resets when its replica is recycled.</p>
+<h2>Worked example: curl</h2>
+<pre><code># 1. Authenticate
+TOKEN=$(curl -s -X POST http://localhost:3000/api/v1/auth/login \
+  -H &#x27;Content-Type: application/json&#x27; \
+  -d &#x27;{&quot;tenant_id&quot;:&quot;my-workspace&quot;,&quot;email&quot;:&quot;you@example.com&quot;,&quot;password&quot;:&quot;YOUR_GENERATED_ADMIN_PASSWORD&quot;}&#x27; \
+  | python3 -c &#x27;import sys,json; print(json.load(sys.stdin)[&quot;access_token&quot;])&#x27;)
+
+# 2. List models
+curl -s http://localhost:3000/query-router/api/v1/headless/models \
+  -H &quot;Authorization: Bearer $TOKEN&quot; | python3 -m json.tool
+
+# 3. List measures and dimensions for a model — copy the exact `name` fields
+MODEL_ID=&quot;&lt;model-uuid-from-step-2&gt;&quot;
+curl -s &quot;http://localhost:3000/query-router/api/v1/headless/models/$MODEL_ID/measures&quot; \
+  -H &quot;Authorization: Bearer $TOKEN&quot; | python3 -m json.tool
+curl -s &quot;http://localhost:3000/query-router/api/v1/headless/models/$MODEL_ID/dimensions&quot; \
+  -H &quot;Authorization: Bearer $TOKEN&quot; | python3 -m json.tool
+
+# 4. Query — substitute the measure/dimension `name` values from step 3
+#    (they are semantic names, e.g. &quot;Revenue&quot; / &quot;region_code&quot;, NOT display text)
+curl -s -X POST http://localhost:3000/query-router/api/v1/headless/query \
+  -H &quot;Authorization: Bearer $TOKEN&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &quot;{
+    \&quot;project_id\&quot;: \&quot;&lt;project-uuid&gt;\&quot;,
+    \&quot;model_id\&quot;: \&quot;$MODEL_ID\&quot;,
+    \&quot;measures\&quot;: [\&quot;&lt;measure-name-from-step-3&gt;\&quot;],
+    \&quot;dimensions\&quot;: [\&quot;&lt;dimension-name-from-step-3&gt;\&quot;],
+    \&quot;limit\&quot;: 10
+  }&quot; | python3 -m json.tool</code></pre>
+<h2>Pitfalls</h2>
+<ul><li><strong>Forgetting pagination.</strong> Without <code>limit</code>, the API returns up to a hard cap of 100,000 rows — it does not stream an unbounded result set. For large datasets, always set an explicit <code>limit</code> and <code>order_by</code>, and page with <code>offset</code>. Check the <code>complete</code> field on every response: when it is <code>false</code>, more rows matched than were returned and you must page forward with <code>offset</code> — never publish a <code>complete: false</code> result as the whole dataset.</li><li><strong>Persona restrictions.</strong> If the authenticated user&#x27;s persona restricts certain columns, querying those measures or dimensions returns 403. Check the persona configuration if you get unexpected 403 errors.</li><li><strong>Measure names are semantic names, not display names.</strong> Use the metadata endpoint to discover the correct <code>name</code> field (e.g. <code>revenue</code>, not <code>Revenue</code>).</li></ul>
+<h2>Related</h2>
+<ul><li><a href="api-authentication.html">API Authentication</a></li><li><a href="api-reference.html">API Reference</a></li><li><a href="jdbc-connection-guide.html">JDBC Connection Guide</a></li></ul>
+<nav class="page-nav"><a href="api-reference.html" class="page-nav-btn prev">&larr; API Reference</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="embed-api.html" class="page-nav-btn next">Embed API &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

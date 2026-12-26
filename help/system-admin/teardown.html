@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teardown — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>System Admin</span> / <span>Teardown</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">system-admin</span><span class="updated">Updated 2026-04-17</span></div>
+    <h1>Teardown</h1>
+<h2>What this covers</h2>
+<p>How to remove a Tessallite deployment for both local (Docker Compose) and GCP targets. Covers what data is destroyed, what is left behind, and how to clean up aggregate tables in your data source.</p>
+<h2>What deleting the PostgreSQL data destroys</h2>
+<p>Removing the PostgreSQL data deletes the following:</p>
+<ul><li>All workspace metadata (workspaces, users, connection definitions)</li><li>All semantic model definitions (tables, joins, dimensions, measures, aggregates)</li><li>The query miss log and optimizer recommendations</li><li>Aggregate build history and refresh schedules</li></ul>
+<p>Teardown does <strong>not</strong> remove:</p>
+<ul><li>Your source data — Tessallite never writes to your source tables.</li><li>Aggregate tables built in your target schema. These are plain tables in your data source and must be dropped manually.</li></ul>
+<h2>Local teardown</h2>
+<h3>Stop containers and preserve data</h3>
+<ul>
+<li><strong>Community bundle</strong> — Run <code>./uninstall.sh</code> from the bundle directory and type <code>YES</code>. Start the installation again with <code>./install.sh</code>.</li>
+<li><strong>Developer source checkout</strong> — From the repository root, run <code>bash deploy/local/teardown.sh --keep-data</code> or <code>deploy\local\teardown.bat --keep-data</code> and confirm. Start it again with <a href="deploy-local.html#starting-and-stopping">fast-deploy</a>.</li>
+</ul>
+<h3>Stop containers and delete all data</h3>
+<p>Deleting the <code>postgres_data</code> volume permanently removes workspace metadata, models, and aggregate definitions. Back up the database and its configuration first.</p>
+<ul>
+<li><strong>Community bundle</strong> — Run <code>./uninstall.sh --volumes</code> and type <code>YES</code>.</li>
+<li><strong>Developer source checkout</strong> — Read the deletion prompt from <code>bash deploy/local/teardown.sh</code> on Linux or macOS, or run <code>deploy\local\teardown.bat</code> on Windows. Confirm only when you intend to delete the volume.</li>
+</ul>
+<h3>Remove aggregate tables from your data source</h3>
+<p>Teardown preserves aggregate tables in your target schema. If you also want to delete those tables, verify the exact table names in your workspace connection settings before dropping them.</p>
+<h2 id="gcp-teardown">GCP teardown</h2>
+<p>From the checkout used to deploy, run the teardown script in Bash. It reads the project, region, zone and deployment settings from <code>deploy/gcp/config.env</code>.</p>
+<pre><code>bash deploy/gcp/teardown.sh</code></pre>
+<p>Verify the displayed project, region and zone and type <code>delete everything</code> to start. The script uses the location saved in <code>config.env</code>. On Windows, run the Bash command in Git Bash or use <code>deploy\gcp\teardown.bat</code> from Command Prompt with Git for Windows installed.</p>
+<p>Keep <code>config.env.teardown/</code> with <code>config.env</code>. Full teardown retains and reports Cloud Run services, Scheduler jobs, domain mappings and DNS, the PostgreSQL VM and its data disk, standard, archive and instant snapshots, gateway addresses, Artifact Registry resources and budgets. Verify each resource in the original project or billing account and check who uses it before removing it manually. Keep a verified recovery backup before removing the VM, disk or snapshots.</p>
+<p>Teardown retains Secret Manager secrets for manual review. Another installation can add versions to a shared secret without changing its creation ETag. Verify ownership and check workload and backup dependencies before removing any secret. Keep the <code>CREDENTIAL_ENCRYPTION_KEY</code> and <code>CREDENTIAL_ENCRYPTION_KEY_PREVIOUS</code> versions needed to restore retained database disks, snapshots, or backups.</p>
+<p>Keep the original project, region, zone and VM name with the saved ownership records. Full teardown reports retained data even when the gateway address or DNS is unverified. It lists recorded and unrecorded budget candidates for manual review. After cleaning up secrets manually, rerun full teardown so a later deployment can provision missing secrets.</p>
+<p>Full teardown keeps the database setup state for recovery. A later deployment clears the migration, tenant and sample-data completion flags after it verifies creation of a blank database disk. Reusing a retained disk or restoring a snapshot preserves those flags.</p>
+<p>A later deployment or standalone VM creation requires the original recovery key unless the operator confirms a first installation for the whole GCP project and the resource checks pass. Logical backups stored outside Compute Engine can still need that key after the VM, disk, snapshots and original configuration are gone.</p>
+<p>Teardown captures ownership records before confirmation. It reports recorded service account IDs and any expected VM or Cloud Run service accounts without creation records for manual cleanup. An account with the same ID can serve a later installation, so check its current consumers before removing it. Setup records the exact IAM condition and the grantee's immutable service account ID for each new grant, including grants to pre-existing accounts. Teardown can revoke an eligible project or act-as grant when the IAM policy identifies a deleted grantee with the recorded ID and condition. Google Cloud checks the inspected policy's ETag before applying the update. Active grants, grants without creation evidence and grants without an enforceable policy ETag are reported for manual cleanup. Teardown keeps their ownership records. The logging grant stays while the database VM or another workload needs it. Artifact Registry writer grants, legacy grants without a grant-specific condition, the certificate DNS role and shared PostgreSQL, JDBC and XMLA firewall rules remain for manual review.</p>
+<p>Use <code>--keep-db</code> to skip the database VM, gateway, registry, secret, snapshot and budget cleanup steps. This mode keeps the VM's act-as grant and the project and registry grants. The standalone <code>db-vm/db-vm-kill.sh</code> command reports the VM, disk and snapshots for manual cleanup and preserves their records. Rerun it after removing the VM and disk to clear the VM settings.</p>
+<p>When inspection of retained resources is inconclusive, teardown lists them for manual review, keeps their settings and ownership records, and continues with independent cleanup. This includes the database VM, disk and snapshots. If the VM cannot be inspected, its service account and dependent grants are retained. Teardown keeps the saved frontend domain until its mapping and CNAMEs in the configured and previously recorded Cloud DNS zones are confirmed absent. It can report retained CNAMEs after changes to <code>APP_DOMAIN</code> or <code>DNS_ZONE</code>. Errors that prevent automatic cleanup are reported as incomplete cleanup. Keep the ownership records so later runs can verify resources after manual cleanup. See the GCP deployment README for gateway and budget recovery procedures.</p>
+<h2>Related</h2>
+<ul><li><a href="upgrade.html">Upgrade</a></li><li><a href="deploy-local.html">Deploy Locally</a></li><li><a href="../getting-started/install-gcp.html">Deploy on GCP</a></li></ul>
+<nav class="page-nav"><a href="service-reference.html" class="page-nav-btn prev">&larr; Service Reference</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="upgrade.html" class="page-nav-btn next">Upgrade &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

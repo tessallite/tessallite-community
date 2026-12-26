@@ -1,0 +1,49 @@
+[project]
+name = "query-router"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.136.1",
+    "prometheus-client>=0.20.0",
+    "uvicorn[standard]>=0.29.0",
+    "sqlalchemy[asyncio]>=2.0.30,<2.1",
+    "asyncpg>=0.29.0",
+    "alembic>=1.13.0",
+    "pydantic>=2.7.0",
+    "pydantic-settings>=2.3.0",
+    "sqlglot==30.8.0",
+    "python-jose[cryptography]>=3.3.0",
+    "cryptography>=42.0.0",
+    "httpx>=0.27.0",
+    "hijri-converter==2.3.1",
+    "google-cloud-bigquery>=3.0.0",
+    "google-auth>=2.0.0",
+    "pyhive>=0.7.0",
+    "thrift>=0.16.0",
+    "pure-sasl>=0.6.2",
+    "snowflake-connector-python==4.7.3",
+    "databricks-sql-connector>=4.0.0",
+    "aioodbc>=0.5.0",
+    "pyodbc==5.3.0",
+    "croniter>=2.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+addopts = "-m 'not e2e'"
+pythonpath = [".", "../../"]
+testpaths = ["tests"]
+markers = [
+    "unit: Unit tests",
+    "integration: Integration tests — mocked DB, or one service + a real Postgres (skip via TESSALLITE_VERSIONING_DB_URL)",
+    "e2e: End-to-end tests requiring running services",
+    "real_connection_parity: exercise measured cross-connection behaviour without the synthetic parity profile",
+    "real_population_resolvers: disable conftest's synthetic one-relation population world (Bug-8580/Bug-8664); the test asserts what the REAL resolvers do, including their fail-closed behaviour",
+    "real_snapshot_resolver: disable conftest's always-succeeds empty DeployedShape; the test asserts what the REAL snapshot resolver does with a genuine or unusable snapshot_json, including its fail-closed behaviour (Bug-9200/9397)",
+]

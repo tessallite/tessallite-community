@@ -1,0 +1,2 @@
+{"action":"answer","shape_id":"ranking_top","presentation":"kpi"}
+London recorded the highest transaction at 12500.

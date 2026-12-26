@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Configure Time Variants — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Modelling</span> / <span>Configure Time Variants</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">modeller</span></div>
+    <h1>Configure Time Variants</h1>
+<h2 id="what-this-covers">What this covers</h2>
+<p>A time variant is a derived form of a base measure that answers a time-intelligence question without forcing the modeller to write a separate measure. Examples are year-to-date revenue, prior-quarter order count, and 12-month trailing average. In Tessallite each variant you tick on a base measure becomes its own first-class measure row in the catalog, named <code>&lt;base&gt;_&lt;variant&gt;</code> (for example <code>revenue_ytd</code>). The variant row inherits the base measure's source column, format, data type and default aggregation at creation. Time variants are non-additive, even when their base measure is additive: adding January's and February's year-to-date values counts January twice. Their totals are calculated according to the variant definition at the requested total grain. This article explains which variants exist, when they are admissible, and how to create them.</p>
+<h2 id="before-you-start-the-prerequisite-chain">Before you start — the prerequisite chain</h2>
+<p>Creating a time variant requires a chain of configuration steps to be completed first. If any step is missing, the variant will appear as "not eligible" with a reason explaining which prerequisite is absent. The full chain is:</p>
+<h3 id="1-define-the-base-measure">1. Define the base measure</h3>
+<p>The measure you want to extend must already exist and read a valid source column or calculated field, or be a calculated measure over inputs in one fact group with one default date dimension. If its source is invalid, the variant choices show the reason. Repair the base measure before adding a variant. See <a href="define-measures.html">Define Measures</a> and <a href="calculated-measures.html">Calculated Measures</a>.</p>
+<h3 id="2-set-the-base-measure-s-default-date-dimension">2. Set the base measure's default date dimension</h3>
+<p>A variant is calculated over one date: the <strong>Default date dimension</strong> of its base measure. Set it in the measure drawer before creating variants; without it every variant is listed as not eligible. See <a href="#the-date-a-variant-works-from">The date a variant works from</a> below.</p>
+<h3 id="3-have-a-time-hierarchy-built-on-that-date">3. Have a time hierarchy built on that date</h3>
+<p>A time hierarchy supplies the periods: its levels are the years, quarters, months, weeks and days your reports group by. A comparison such as year to date needs a level whose <strong>time unit</strong> is the unit it refers to (a year level for year to date, a quarter level for quarter to date). For rolling windows on a custom hierarchy, publish a supported calendar first.</p>
+<p>To create one:</p>
+<ol>
+<li>Open the <strong>Hierarchies</strong> panel in the Toolbelt.</li>
+<li>Create a hierarchy with dimension kind <strong>time</strong>, and set its period date to the base measure's default date dimension. Generating it from the date column, or from a calendar table joined to that date, does both for you.</li>
+<li>On each level set the <strong>time unit</strong> (year, half, quarter, month, week, day).</li>
+</ol>
+<p>The hierarchy's calendar type (standard, fiscal, ISO week, retail, Hijri, Thai Buddhist) describes how the hierarchy was built and how its levels are labelled. Comparisons read the members of those levels. The published calendar sets the spacing of rolling windows.</p>
+<h3 id="prerequisite-summary">Prerequisite summary</h3>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>Variant group</th>
+<th>Base measure with a default date dimension</th>
+<th>A time hierarchy on that date with a level of the unit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>To date (<code>ytd</code>, <code>qtd</code>, <code>mtd</code>, <code>wtd</code>, <code>ytd_prior_year</code>)</td>
+<td>Required</td>
+<td>Required (year, quarter, month, week)</td>
+</tr>
+<tr>
+<td>Prior period (<code>prior_year</code>, <code>prior_quarter</code>, <code>prior_month</code>, <code>prior_week</code>)</td>
+<td>Required</td>
+<td>Required</td>
+</tr>
+<tr>
+<td>Year over year (<code>yoy_growth</code>, <code>yoy_growth_pct</code>)</td>
+<td>Required</td>
+<td>Required (year)</td>
+</tr>
+<tr>
+<td>Neighbours (<code>lag</code>, <code>trailing_n</code>, <code>moving_avg_n</code>)</td>
+<td>Required</td>
+<td>Not required</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="a-period-is-what-your-hierarchy-says-it-is">A period is what your hierarchy says it is</h2>
+<p>Tessallite holds no calendar of its own. It does not work out that 15 March belongs to the first quarter, or that a fiscal year starts in April. It reads that from your model:</p>
+<ul>
+<li><strong>Membership.</strong> A date belongs to a period because the rows of your model say so: the row dated 15 March carries (or its calendar table row carries) year 2026, quarter 1, month 3. The periods a report can show are the periods that have rows.</li>
+<li><strong>Order.</strong> Periods are ordered by the dates they contain, never by their names or numbers. A month keyed <code>202610</code>, <code>10</code> or <code>October</code> is ordered the same way.</li>
+<li><strong>Identity.</strong> A period is identified together with its parents: month 3 of 2025 and month 3 of 2026 are two periods.</li>
+</ul>
+<p>Every time comparison is one of four operations on those periods:</p>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>What it does</th>
+<th>Kinds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Running total inside a parent</td>
+<td>Adds up from the first period of the parent to the current one</td>
+<td><code>ytd</code>, <code>qtd</code>, <code>mtd</code>, <code>wtd</code></td>
+</tr>
+<tr>
+<td>Same period, previous year</td>
+<td>Reads the same period in the year before: January with January</td>
+<td><code>prior_year</code>, <code>yoy_growth</code>, <code>yoy_growth_pct</code>; <code>ytd_prior_year</code> is the running total up to that period</td>
+</tr>
+<tr>
+<td>Same place, previous quarter, month or week</td>
+<td>Reads the period at the same place in the quarter, month or week before: the first month of a quarter with the first month of the quarter before</td>
+<td><code>prior_quarter</code>, <code>prior_month</code>, <code>prior_week</code></td>
+</tr>
+<tr>
+<td>Neighbours and rolling windows</td>
+<td>Lag reads the preceding member. Rolling windows include the current period and the preceding calendar periods within the window.</td>
+<td><code>lag</code>, <code>trailing_n</code>, <code>moving_avg_n</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>On a report that shows the quarter itself, prior quarter is simply the quarter before. The same holds for prior month and prior week.</p>
+<h3 id="the-comparison-follows-the-hierarchy-on-the-report">The comparison follows the hierarchy on the report</h3>
+<p>The same measure gives calendar year to date on a report grouped by your calendar hierarchy, and fiscal year to date on a report grouped by your fiscal hierarchy. You do not create one variant per calendar. A report takes its period fields from one hierarchy; mixing the year of one hierarchy with the month of another is refused with a message that names the fields.</p>
+<h3 id="how-the-matching-period-is-found">How the matching period is found</h3>
+<p><strong>Prior year matches the same period.</strong> The prior year of January 2026 is January 2025. Every level below the year must match: in a Year, Quarter, Month hierarchy, both the quarter and the month. A prior-year figure never matches periods by counting. It does not pair January 2026 with October 2025 just because each is the first month your data has in its year.</p>
+<p>Tessallite knows that two periods are the same in one of three ways. For each level it uses the first one that applies:</p>
+<ol>
+<li><strong>A comparison value</strong> set on the level: a field that holds the same value for matching periods in every year, such as the month number 1 to 12. See <a href="define-hierarchies.html#comparison-value">Define Hierarchies</a>.</li>
+<li><strong>A key format</strong> on a month level, such as "Year-month text, padded" for keys like <code>2025-01</code>. Tessallite reads the month from the key. See <a href="define-hierarchies.html#period-key-format">Define Hierarchies</a>.</li>
+<li><strong>The key itself</strong>, when the same key shows up under more than one year in your data, as month numbers 1 to 12 do.</li>
+</ol>
+<p>If none of them applies to a level, its periods cannot be matched, and prior-year cells at that level are empty with a note.</p>
+<p><strong>Prior quarter, month and week match by place.</strong> October is the first month of a fourth quarter, so its prior-quarter figure is the first month of the third quarter: July. A period's place is learned from your data: its order among the periods of that kind across the whole history. Periods that match by comparison value, key format or key share one place. When keys never repeat and nothing is declared, a year, quarter, month or week level uses the period's order inside its own parent, and only when the parents hold the same number of periods. Otherwise, and at other levels, the cells are empty with a note.</p>
+<p>Worked examples, for a hierarchy Year, Month:</p>
+<ul>
+<li><strong>Month numbers 1 to 12.</strong> Prior year of October 2026 is October 2025.</li>
+<li><strong>Data that starts in October 2025.</strong> January 2026 has no prior year, because there is no January 2025. The cell is empty, with no note.</li>
+<li><strong>Sparse months with a key format.</strong> 2025 has the months <code>2025-01</code>, <code>2025-02</code> and <code>2025-05</code>; 2026 has <code>2026-01</code> and <code>2026-07</code>. With the key format "Year-month text, padded", January 2026 matches January 2025. July 2026 is empty, because there is no July 2025. Keys written <code>202501</code>, or the number 202501, work the same way with their key formats. Keys written <code>2025/01</code> need a comparison value, because no key format reads them.</li>
+<li><strong>The same months with nothing declared.</strong> Tessallite cannot tell that <code>2026-01</code> matches <code>2025-01</code>. Prior year and growth are empty for the 2026 months, and the answer carries the note. Each month's own value, its year to date and its previous month keep their values.</li>
+<li><strong>Week 53, 29 February.</strong> When the year before has no such period, the cell is empty.</li>
+</ul>
+<p>For a Year, Quarter, Month hierarchy both lower levels must match. If quarter keys never repeat (<code>2025-Q1</code>), the quarter level needs its own comparison value, even when the month level has a key format.</p>
+<h3 id="what-an-empty-cell-means">What an empty cell means</h3>
+<p>An empty comparison cell without a note means "there is no period to compare with": the matching period has no rows, the neighbouring period has no rows for this slice, or a rolling window contains no values. It never means zero.</p>
+<p>A cell is also empty when its period cannot be matched. The answer then carries a note: <em>Some comparison cells are empty because the selected periods cannot be matched to a single member, an unbroken run or a reliable counterpart. Other figures keep their values.</em> This happens when a level has no comparison value, no key format and no key that repeats; when a period's comparison value is empty, or differs between its rows; when a key is not written in its declared key format; or when two periods of one parent have the same comparison value. In the last case only the comparisons that need one of those two periods are empty; other years still match. The query panel shows the note when you point at the <strong>Route</strong> badge, and the API returns it with the answer. SQL tools and Excel show the empty cells without the note. A filter on such a comparison, for example prior year above 50, leaves those periods out, as it does for any empty value.</p>
+<p>To fix it, the modeller sets the level's key format or comparison value and deploys the model.</p>
+<h3 id="what-no-value-at-this-level-of-detail-means">What "no value at this level of detail" means</h3>
+<p>The report is asking for something the measure does not have at that grouping:</p>
+<ul>
+<li><strong>The kind refers to a level the hierarchy on the report does not have.</strong> Quarter to date on a hierarchy of year, month and day: there is no quarter level, and Tessallite does not invent one. Add a quarter level, or group by a hierarchy that has one.</li>
+<li><strong>The report is above the level the kind refers to.</strong> Month to date by year: a year holds twelve months.</li>
+<li><strong>A row of the report holds several periods.</strong> Month shown without its year: "March" is March of every year. Add the levels above it.</li>
+<li><strong>No period at all.</strong> A time comparison with no date field on the report and no period chosen in a filter. Add a period, or filter the report to a period.</li>
+</ul>
+<p><strong>What each client shows.</strong> When one row holds several periods, only the affected comparisons are empty. The route note explains why. For a missing period or level, SQL, the query panel, the API and an Excel add-in formula refuse the query with a message that names the measure and the cause. An Excel PivotTable depends on the cause. For the first two causes (the hierarchy has no such level, or the report is above it) the report holds a period, so it is drawn and the measure's cells are empty, as its Grand Total is. With no period at all the PivotTable request fails with the message. See <a href="../integrations/excel-pivottable-features.html#time-comparison-measures-need-a-date-on-the-report">Excel PivotTable Features</a>.</p>
+<h3 id="periods-chosen-by-a-filter">Periods chosen by a filter</h3>
+<p>A period field that is filtered and not shown on the report chooses the report's periods. This is what a PivotTable report filter, a slicer and a Timeline do, and what a <code>WHERE</code> clause on a year, a month or the date does in SQL. The choice can be one period, several periods or a date range. Nothing has to be on rows or columns.</p>
+<p><strong>The rule.</strong> The value of a time comparison is the base measure, with its own aggregation, calculated over a set of rows that follows from the chosen periods:</p>
+<div class="table-wrapper"><table>
+<thead>
+<tr><th>Kind</th><th>Rows it reads</th></tr>
+</thead>
+<tbody>
+<tr><td>The base measure and every ordinary measure</td><td>The rows of the chosen periods.</td></tr>
+<tr><td>Prior year, prior quarter, prior month, prior week, same period last year</td><td>The rows of the counterpart of each chosen period. A chosen period with no counterpart adds nothing.</td></tr>
+<tr><td>Growth and growth percent</td><td>The chosen periods' value against their counterparts' value, each calculated once over all its rows.</td></tr>
+<tr><td>Year, quarter, month, week to date</td><td>The rows from the start of the year (quarter, month, week) up to the last chosen period.</td></tr>
+<tr><td>Prior year to date</td><td>The same run in the year before, up to the counterpart of the last chosen period.</td></tr>
+<tr><td>Previous period, next period, percent change</td><td>The chosen run of periods moved one period back or forward.</td></tr>
+<tr><td>Trailing N, last N periods</td><td>The chosen run of periods extended N - 1 periods back.</td></tr>
+<tr><td>Moving average</td><td>Defined for one chosen period: the average of the last N periods' values.</td></tr>
+</tbody>
+</table></div>
+<p>An average is the average over all rows of the set, not an average of the periods' averages. The filter is applied after the comparison, so the rows of earlier periods are still read. A row of the report that has no data in the chosen period still shows its prior-period figure.</p>
+<p><strong>Writing the query.</strong> Write each measure's name on its own, as in <code>SELECT revenue, revenue_prior_year FROM sales WHERE order_year = 2026 AND order_month = 1</code>, or wrap every measure in an aggregation, as in <code>SUM(revenue), SUM(revenue_prior_year)</code>. A measure written on its own keeps the aggregation the modeller set for it, worked out over the rows of the chosen periods: a sum adds them, an average is the average over all of them, a count counts them. Mixing a name on its own with an aggregation is refused, as in PostgreSQL.</p>
+<p><strong>Rows can count twice when you add values.</strong> Filtered to 2025 and 2026, the 2025 rows are in the base measure and in prior year. Adding the two counts those rows in both, which is what the sum asks for. Tessallite does not remove the overlap.</p>
+<p><strong>Worked example.</strong> <code>base_amount</code> is 42,615,749.25 for 2025 and 137,826,292.03 for 2026. A report filtered to 2026, with nothing on rows, shows prior year 42,615,749.25 and year to date 137,826,292.03. Filtered to 2025 and 2026 together it shows the base measure 180,442,041.28, prior year 42,615,749.25 (the 2024 rows, of which there are none, plus the 2025 rows) and year to date 137,826,292.03 (the last chosen year). With months on rows and both years in the filter, the March row is March of both years: prior year is March 2025 (plus March 2024, which has no rows) and year to date is January to March 2026.</p>
+<p><strong>A Timeline.</strong> A Timeline is a range of the date itself, so each chosen period is one day. The prior-year figure is the sum over the same days one year earlier. This needs a hierarchy whose Day level is the day of the month, or has a comparison value (see "Day level" below); on a hierarchy whose Day level is the full date with nothing declared, a day cannot be matched and the prior-year figure is empty.</p>
+<p><strong>When there is no value.</strong> The affected cell is empty and the route note explains why. Other measures keep their values.</p>
+<ul>
+<li>A previous-period, next-period, percent-change or trailing measure and a broken run of periods (January and March without February). Choose an unbroken run.</li>
+<li>A moving average and more than one chosen period.</li>
+<li>A measure built on a distinct count, or a semi-additive measure, and more than one chosen period: its value over several periods cannot be put together from the periods' values. Choose one period, or show the period on the report.</li>
+<li>A chosen period that is not one member of the hierarchy (a month filtered without its year). Filter the levels above it as well.</li>
+</ul>
+<p><strong>Pitfalls.</strong></p>
+<ul>
+<li>A filter on several years with a month-to-date measure has no value: the kind refers to a level below the one chosen. Choose months.</li>
+<li>Time comparisons that follow different hierarchies cannot share a report whose periods come only from a filter. Show the period on the report.</li>
+</ul>
+<h3 id="day-level">Day level</h3>
+<p>Standard, fiscal and Thai Buddhist hierarchies generated from dates key the Day level on the day of the month (1 to 31). For example, the prior-year comparison for 5 October 2026 uses 5 October 2025. ISO Week hierarchies key the Day level on the weekday (Monday = 1 through Sunday = 7), matching the ISO calendar table. Hierarchies generated by earlier versions keyed the Day level on the full date. A full date occurs once, so it cannot be matched: prior-year, prior-quarter and prior-month figures at day level are empty with the note (to-date and previous-day figures work). The hierarchy health check names those levels (<strong>Level has no counterpart in another period</strong>). To fix one, set the Day level's comparison value to a field that holds the day of the month, or edit the Day level's attribute so that its expression is <code>EXTRACT(DAY FROM (&lt;the date&gt;))</code> with type integer, or generate the hierarchy again; then deploy.</p>
+<p>The date field itself can also be on a report, or be chosen by a Timeline. When each period of the lowest level holds one date, the date is that period under another name and is matched the same way. Otherwise the date cannot be matched and its comparison cells are empty with the note.</p>
+<h3 id="short-history">Short history</h3>
+<p>Prior-year figures do not depend on how much history you have: they match the same period, as described above. Prior-quarter, prior-month and prior-week figures use places, and places are learned from the data. If your data covers less than one full cycle of some parent (it starts in August, so no third quarter has been seen from its first month), the first periods of that parent are placed too early: October's prior quarter reads August. The number corrects itself once a complete parent exists.</p>
+<p>The hierarchy health check, shown in the Hierarchies panel to a modeller, reads the periods of each time hierarchy as you are allowed to see them, and gives two warnings about the level directly below the top:</p>
+<ul>
+<li><strong>History starts part-way through a period.</strong> The first year (or other top-level period) of the data starts part-way through, so prior-quarter, prior-month and prior-week figures below it can read a period at the wrong place. Nothing needs to be changed in the model. Read those figures with care until the periods have been seen again under a later year; the warning then goes away on the next check.</li>
+<li><strong>Periods cannot be matched with the previous year.</strong> The level never shows the same key under two years, and it has no key format and no comparison value. Its prior-year figures, and those of the levels below it, are empty with the note. Set the level's key format or comparison value, then deploy.</li>
+</ul>
+<p>Another persona can get a different result, because the check reads only the periods your own access shows. A calendar-table hierarchy is checked the same way: its periods are ordered by the date field the model joins to the calendar table.</p>
+<h3 id="reverting-to-a-version-that-holds-a-refused-time-comparison">Reverting to a version that holds a refused time comparison</h3>
+<p>A model version saved by an earlier release can hold a time comparison that is no longer allowed, for example a trailing sum on a measure that is aggregated as an average. Reverting to such a version works. Model Health then lists the measure as a problem: it names the measure, its aggregation and the kinds that are allowed, and says to delete the measure and add one of the allowed kinds to its base measure. Until that is done a report that uses the measure is refused with the same explanation. Saving such a measure, and importing a model that defines one, stay refused.</p>
+<h3 id="a-stored-named-query">A stored Named Query</h3>
+<p>A time comparison is calculated from the model's periods when a report is read, so the stored copy of a Named Query cannot hold one. If a Named Query that is stored names a time-comparison measure, its refresh is refused with a message and the Named Query is answered from the model each time, with the right numbers and without the speed of the stored copy. Model Health lists each such Named Query with the measure it names (<strong>Re-check</strong> on the Model Health tab). Remove the measure from the definition, or stop storing that Named Query.</p>
+<h2 id="the-date-a-variant-works-from">The date a variant works from</h2>
+<p>Every time variant answers a question about periods: this year so far, the same month last year, the previous period. To answer it Tessallite needs to know <strong>which date</strong> places a row in a period. A model often has several: the transaction date, the posting date, the settlement date, a load timestamp. The same sale can be in March by one of them and in April by another, so "revenue last month" has a different value for each.</p>
+<p>Tessallite never chooses that date for you. It is declared once, on the <strong>base measure</strong>, as its <strong>Default date dimension</strong> (see <a href="define-measures.html">Define Measures</a>):</p>
+<ul>
+<li><strong>A variant has no date of its own.</strong> <code>revenue_ytd</code>, <code>revenue_prior_year</code> and <code>revenue_lag</code> all work from the default date dimension of <code>revenue</code>. The measure drawer shows the field on a variant read-only, as inherited from the base measure.</li>
+<li><strong>Change it in one place.</strong> Changing the base measure’s default date moves variants that can work on the new date. The confirmation identifies variants that will be refused or must be added again. Report users get the change when the model is deployed. See "Changing or clearing the date of a measure that has variants" below for what the drawer asks you to confirm.</li>
+<li><strong>A column or a calculated date.</strong> The default date dimension can be a date or timestamp column, or a user-defined attribute of type date (for example a text date converted to a date, or "settlement date, else posting date"). Variants work from either.</li>
+<li><strong>The hierarchy supplies the periods, not the date.</strong> A time hierarchy gives a variant its period levels (year, half, quarter, month, week, day) and its calendar rules. It must be built on the same date: its <strong>period date</strong> is the base measure's default date dimension, or the date key of a calendar table that the model joins to that date. A hierarchy built on another date cannot be used for the variant; the save is refused with a message that names the measure, the hierarchy and the setting.</li>
+</ul>
+<h3 id="what-a-report-shows">What a report shows</h3>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>On the report</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A period of the variant's own date (its year, month, day, or a level of a hierarchy built on it)</td>
+<td>The variant is calculated for that period.</td>
+</tr>
+<tr>
+<td>A period of another date as well (ship year beside order month)</td>
+<td>The other date only groups: the variant is calculated inside each of its values, still over its own date.</td>
+</tr>
+<tr>
+<td>Only a period of another date, or no period at all</td>
+<td>The variant has no value. The query is refused with a message that names the measure and says which period to add; see "A variant needs a period on the report" below.</td>
+</tr>
+<tr>
+<td>A period of its own date, and a Grand Total or a subtotal above the date</td>
+<td>The variant shows its values for the periods; the total cell is empty.</td>
+</tr>
+<tr>
+<td>The base measure has no default date dimension</td>
+<td>The query is refused with a message that names the measure and the setting. No number is returned.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="a-variant-needs-a-period-on-the-report">A variant needs a period on the report</h3>
+<p><strong>The idea.</strong> A time variant is calculated for a period: the year before <em>this</em> year, the total <em>so far this month</em>. A report, a query or a formula that asks for a variant must therefore group by a period of the variant's own date. Without one there is no period to work from, and Tessallite gives no number: it does not choose a period and does not fall back to the base measure's total.</p>
+<p><strong>What each client gets when no period is there.</strong></p>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>Client</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SQL (JDBC, the query panel, the API)</td>
+<td>The query is refused with a message that names the measure and says a date field is needed: "Time-comparison measure 'revenue_prior_year' needs a date field on the report. Add a period of its date (for example the year or the month) to the report."</td>
+</tr>
+<tr>
+<td>Excel PivotTable, the variant placed in Values</td>
+<td>The whole PivotTable request fails with the same message. Excel shows it and keeps the layout it had.</td>
+</tr>
+<tr>
+<td>Excel PivotTable, a calculated measure written in Excel that reads the variant</td>
+<td>The report is drawn and the calculated measure's cells show <code>#VALUE!</code>. Excel tests every new calculated measure with a query that has no date; failing that test would stop Excel creating the measure.</td>
+</tr>
+<tr>
+<td>Excel PivotTable, a period on Rows or Columns</td>
+<td>The variant shows its values. Its Grand Total cell, and a subtotal above the date, is empty: a total has no "previous period" either.</td>
+</tr>
+<tr>
+<td>Excel PivotTable, a period on Rows or Columns above the level the variant compares by (prior month on a report of years)</td>
+<td>The report is drawn and the variant's cells are empty. Open the hierarchy to the variant's level and the values appear.</td>
+</tr>
+<tr>
+<td>Excel add-in formula</td>
+<td>The cell shows the message.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>What counts as a period.</strong> A grouping by the variant's own date: the year, quarter, month or day of the base measure's default date dimension, or a level of a hierarchy built on it. A filter on a period of that date that the report does not show (a <code>WHERE</code> clause, a PivotTable report filter, a slicer, a Timeline) counts too: the periods it keeps are the report's periods. A period of another date does not count either; the message then names that field and says it is built on a different date.</p>
+<p><strong>For the modeller.</strong> Report users meet this rule without having seen the model, so help them:</p>
+<ul>
+<li>Say in the variant's description which date it works from ("compares by order date").</li>
+<li>Put the variant and the periods of its date in the same display folder, or name them so they are found together.</li>
+<li>When a model has several dates, consider a variant per date with distinct names (<code>revenue_prior_year_by_order_date</code>, <code>revenue_prior_year_by_ship_date</code>), each on its own base measure.</li>
+</ul>
+<p><strong>Worked example.</strong> <code>revenue_prior_year</code> works from the order date.</p>
+<ul>
+<li><code>SELECT order_year, revenue, revenue_prior_year FROM sales GROUP BY order_year</code> returns 2025: 800 and empty; 2026: 1,000 and 800.</li>
+<li><code>SELECT country, revenue_prior_year FROM sales GROUP BY country</code> is refused with the message above.</li>
+<li><code>SELECT SUM(revenue_prior_year) FROM sales WHERE order_year = 2026</code> returns the 2025 figure: the filter chooses the period.</li>
+<li>In Excel: tick <code>revenue_prior_year</code> on an empty PivotTable and Excel shows the message; drag <strong>Order date &gt; Year</strong> to Rows, tick the measure again, and the values appear. The full walk-through is in <a href="../integrations/excel-pivottable-features.html#time-comparison-measures-need-a-date-on-the-report">Excel PivotTable Features</a>.</li>
+</ul>
+<h3 id="changing-or-clearing-the-date-of-a-measure-that-has-variants">Changing or clearing the date of a measure that has variants</h3>
+<p><strong>You may always do it.</strong> The default date dimension of a base measure can be changed or cleared even when the measure has time variants. Because the variants take their date from it, Tessallite first tells you what the change does to them and waits for your confirmation.</p>
+<p><strong>What the confirmation says.</strong> When you save, the drawer names each time variant and explains how the edit affects it.</p>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>Change</th>
+<th>What happens to the variant</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The new date has the period levels the variant needs, and the variant has no hierarchy of its own or one built on the new date</td>
+<td>It keeps working and is calculated over the new date. Its numbers change.</td>
+</tr>
+<tr>
+<td>The new date lacks a period level the variant needs</td>
+<td>Queries that use the variant are refused until a hierarchy on the new date supplies the level. The confirmation states the reason.</td>
+</tr>
+<tr>
+<td>The new date has the period levels the variant needs, but the hierarchy chosen when the variant was created is not built on the new date</td>
+<td>Reports could take its periods from a hierarchy on the new date, but the hierarchy of a variant cannot be edited. The variant is marked invalid and the model cannot be deployed until you delete the variant and add it again, without a hierarchy or with one built on the new date.</td>
+</tr>
+<tr>
+<td>The same edit selects an aggregation that does not support the variant</td>
+<td>The confirmation names the variant and explains which comparisons that aggregation supports. Restore a compatible aggregation or replace the variant with a supported comparison.</td>
+</tr>
+<tr>
+<td>The date is cleared</td>
+<td>Every variant is refused until a default date dimension is set again.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Time comparisons are never stored in aggregates; they are calculated over the model&#x27;s periods when a report reads them. After deployment, their queries use the new date setting.</p>
+<p><strong>Choose Apply the change</strong> to save, or cancel to leave the measure as it was. Nothing is changed until you confirm. The change reaches report users when the model is deployed.</p>
+<p><strong>Afterwards.</strong> Model Health lists every variant that is refused or invalid, with the reason, until it is repaired. To repair a variant whose own hierarchy is not built on the new date, delete it and create it again without a hierarchy or on one built on the new date.</p>
+<p><strong>Worked example.</strong> <code>revenue</code> works from the order date and has <code>revenue_ytd</code> (on the order calendar) and <code>revenue_lag</code>. Finance decides revenue is reported by invoice date. The modeller sets the default date dimension of <code>revenue</code> to the invoice date and saves. No hierarchy on the invoice date has a year level yet, so the drawer says: <code>revenue_lag</code> will be calculated over the new date; <code>revenue_ytd</code> will be refused because no hierarchy built on the new date has a year level, and its own hierarchy "Order calendar" is not built on the new date either, so it must be added again. The modeller confirms, creates the hierarchy "Invoice calendar" with a year level, deletes <code>revenue_ytd</code> and adds it again without a hierarchy, and deploys.</p>
+<p><strong>Pitfall.</strong> Confirming without reading which variants are refused. A refused variant makes every report that uses it fail with a message; check Model Health before you deploy.</p>
+<h3 id="changing-the-period-date-of-a-hierarchy">Changing the period date of a hierarchy</h3>
+<p><strong>The idea.</strong> A time variant takes its periods from every time hierarchy built on its base measure's default date dimension. The period date of a hierarchy is therefore the other half of that link: move the hierarchy to another date and its levels stop being periods of those variants.</p>
+<p><strong>What happens.</strong> When you save a hierarchy with a new period date, and time variants work from the date it was built on, Tessallite names those variants and waits for your confirmation. Nothing is changed until you confirm. Afterwards a report that shows one of them by the levels of that hierarchy is refused with a message, and Model Health lists every variant that is left without a level it needs (for example a year-to-date variant when no other hierarchy on its date has a year level). A change that affects no variant is saved without a question.</p>
+<p><strong>To keep the variants working,</strong> leave the period date as it is, or set the default date dimension of their base measures to the new date as well.</p>
+<p><strong>Worked example.</strong> <code>revenue</code> works from the order date and <code>revenue_ytd</code> takes its periods from the hierarchy "Order calendar". The modeller changes the period date of "Order calendar" to the invoice date. The dialog says: changing the period date of "Order calendar" takes its levels away from <code>revenue_ytd</code>. The modeller cancels, creates a second hierarchy "Invoice calendar" on the invoice date, and leaves "Order calendar" as it was.</p>
+<h3 id="personas">Personas</h3>
+<p>The date is part of how the variant is calculated, so it follows the persona's access. A persona whose model does not include the date (the date dimension is left out, or its column carries a restricted data tag) still sees the variant in the field list, but a query that uses it is refused with a message that names the measure and the setting, not the hidden field. Give the persona the date, or build a separate measure for that audience.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>A payments model has <code>business_date</code> and <code>settlement_ts</code> on the fact table. Finance reports revenue by business date.</p>
+<ol>
+<li>Open <code>base_amount</code> and set <strong>Default date dimension</strong> to <code>business_date</code>.</li>
+<li>Create the hierarchy <strong>Business calendar</strong> (year, quarter, month) with <code>business_date</code> as its period date.</li>
+<li>Use <strong>Add Time Variant</strong> in the Measures panel to create <strong>Year to Date</strong> and <strong>Prior Year</strong> on <code>base_amount</code>.</li>
+</ol>
+<p><code>base_amount_ytd</code> by business month now accumulates within each business year. Put <strong>Settlement year</strong> beside it and each settlement year shows its own year-to-date series, still accumulated by business date. A variant built on a settlement calendar would be refused for this measure; a measure that should follow the settlement date needs its own base measure with <code>settlement_ts</code> as its default date dimension.</p>
+<h3 id="model-health">Model Health</h3>
+<p><strong>Re-check</strong> in Model Health lists every variant whose base measure has no default date dimension and every variant whose hierarchy is built on another date. Models built before this rule may hold such variants; queries that use them are refused until the base measure's date is set or the variant is recreated on a matching hierarchy.</p>
+<h2 id="what-a-time-variant-can-be-used-for">What a time variant can be used for</h2>
+<h3 id="one-rule">One rule</h3>
+<p>A time variant is a measure. Once it exists, a report can use it wherever it uses any other measure of the model, whether that measure reads a source column or a user-defined attribute. The one thing a time variant asks for is a date: a period of its base measure's default date dimension, shown on the report or chosen in a filter. With a period it gives a number; without one it has no value and the request is answered with a message (see <a href="#a-variant-needs-a-period-on-the-report">A variant needs a period on the report</a>).</p>
+<p>Two things follow from what a time variant is, and they are true of every measure:</p>
+<ul>
+<li><strong>It has no value on a single source row.</strong> "Prior year" is a figure for a group of rows and a period. A row of the fact table has an amount; it has no prior-year amount.</li>
+<li><strong>It is a value, not a grouping.</strong> A report is grouped by dimensions and shows measures.</li>
+</ul>
+<h3 id="what-works-and-what-does-not">What works, and what does not</h3>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>Use</th>
+<th>Time variant</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Show it on a report, in every client (SQL, the query panel, the API, Excel PivotTables, Excel add-in formulas, the assistant)</td>
+<td>Yes</td>
+<td>Needs a period of its date on the report or in a filter.</td>
+</tr>
+<tr>
+<td>Totals and subtotals</td>
+<td>Yes</td>
+<td>The Grand Total cell, and a subtotal above the date, is empty: a total has no "previous period".</td>
+</tr>
+<tr>
+<td>Sort a report by it</td>
+<td>Yes</td>
+<td>Whether or not the measure is a column of the report.</td>
+</tr>
+<tr>
+<td>Rank by it: top or bottom N</td>
+<td>Yes</td>
+<td>Whether or not it is shown. Decide where the empty values go; see "Empty values when you rank" below.</td>
+</tr>
+<tr>
+<td>Filter on its value per group (SQL <code>HAVING</code>, a value filter in a PivotTable, a measure filter in the query panel and the Excel add-in)</td>
+<td>Yes</td>
+<td>Whether or not it is shown. The filter is applied after the comparison is calculated.</td>
+</tr>
+<tr>
+<td>Ask for another statistic of it (<code>AVG</code>, <code>MIN</code>, <code>MAX</code>, <code>COUNT</code>) in the column list, in a condition or in a sort</td>
+<td>Yes</td>
+<td>The statistic is taken over the rows of the comparison's period: <code>MAX(revenue_prior_year)</code> is last year's largest row. <code>COUNT</code> of a period with nothing to compare with is 0. For a comparison of an <code>expression_as_written</code> calculated measure the statistic reads its one value. A statistic the base measure's aggregation does not allow is refused with the reason.</td>
+</tr>
+<tr>
+<td>Use it in any other SQL: a window function, a <code>WITH</code> query, a derived table, <code>UNION</code>, a calculation inside a function, <code>FILTER</code>, a percentile</td>
+<td>Yes</td>
+<td>The <code>SELECT</code> that reads it from the model has a <code>GROUP BY</code> with a period. A calculation inside the function, such as <code>SUM(revenue_prior_year * 2)</code>, reads the rows of the comparison's period. See "Time variants in larger SQL statements" below.</td>
+</tr>
+<tr>
+<td>Test whether it has a value (<code>IS NULL</code>, <code>IS NOT NULL</code>, non-empty rows in a PivotTable)</td>
+<td>Yes</td>
+<td>Empty means there is no period to compare with.</td>
+</tr>
+<tr>
+<td>A calculation written in the report: a SQL expression over aggregates, a calculated measure written in Excel</td>
+<td>Yes</td>
+<td><code>SUM(revenue) - SUM(revenue_prior_year)</code> grouped by a period.</td>
+</tr>
+<tr>
+<td>Open the next level of a hierarchy from a cell (expand, drill down)</td>
+<td>Yes</td>
+<td>Each member of the next level shows its own value.</td>
+</tr>
+<tr>
+<td>Export a report that shows it</td>
+<td>Yes</td>
+<td>An export is the report.</td>
+</tr>
+<tr>
+<td>Offered by the assistant as a value, a sort key and a filter on grouped values</td>
+<td>Yes</td>
+<td></td>
+</tr>
+<tr>
+<td>Detail rows behind a cell (drill-through to rows)</td>
+<td>No</td>
+<td>No row holds a prior-year value. Ask for the detail rows of the base measure for the period you want.</td>
+</tr>
+<tr>
+<td>An operand of a calculated measure defined in the model</td>
+<td>No</td>
+<td>A time variant has a value only where a report gives it a period. Write the calculation in the report (see the row above).</td>
+</tr>
+<tr>
+<td>A column of an aggregate, a pocket table or a stored Named Query</td>
+<td>Not stored</td>
+<td>It is calculated from the model's periods when the report is read. An eligible aggregate or pocket can supply the base values. See <a href="#time-comparisons-and-aggregates">Time comparisons and aggregates</a>.</td>
+</tr>
+<tr>
+<td>Group a report by it, or put it on rows, columns or a slicer</td>
+<td>No</td>
+<td>It is a value, not a grouping. True of every measure.</td>
+</tr>
+<tr>
+<td>Filter individual source rows by it (SQL <code>WHERE</code>)</td>
+<td>No</td>
+<td>A row has no prior-year value. True of every measure. Filter the rows through the base measure's column instead; see below.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Which measures can be the base of a time variant is a different question: see <a href="#admission-rules">Admission rules</a>.</p>
+<h3 id="filtering-rows-and-filtering-groups">Filtering rows, and filtering groups</h3>
+<p>These are two different questions, and only one of them can be asked of a time variant.</p>
+<p><strong>Which groups to show.</strong> "Countries whose prior-year revenue was above one million." This is a filter on the measure's value per group, and a time variant takes it like any measure:</p>
+<pre><code class="language-sql">SELECT order_year, country, revenue
+FROM   sales
+WHERE  order_year = 2026
+GROUP BY order_year, country
+HAVING SUM(revenue_prior_year) &gt; 1000000
+</code></pre>
+<p>The year filter chooses the period; the prior-year figure is still read from 2025. <code>revenue_prior_year</code> does not have to be in the column list.</p>
+<p><strong>Which rows to count.</strong> "Only sales above 500 each." This is a filter on source rows. A row has no prior-year value, so the filter cannot name the time variant. It names the column the base measure reads, through a dimension built on that column (or a user-defined attribute such as an amount band):</p>
+<pre><code class="language-sql">SELECT order_year, revenue, revenue_prior_year
+FROM   sales
+WHERE  sale_amount &gt; 500
+GROUP BY order_year
+</code></pre>
+<p>Here <code>sale_amount</code> is a dimension on the same column that <code>revenue</code> sums. The rows are filtered first, in every period, so <code>revenue</code> is this year's sales above 500 and <code>revenue_prior_year</code> is last year's sales above 500.</p>
+<p>The assistant follows the same rule: it offers a time variant as a filter on grouped values and never as a filter on rows.</p>
+<h3 id="time-variants-in-larger-sql-statements">Time variants in larger SQL statements</h3>
+<p>A time variant has its value once a <code>SELECT</code> groups the model by a period. From there it is a number like any other, so the rest of the statement can be any SQL:</p>
+<pre><code class="language-sql">WITH by_month AS (
+  SELECT order_year, order_month, SUM(revenue_prior_year) AS last_year
+  FROM   sales
+  GROUP BY order_year, order_month
+)
+SELECT order_year, order_month, last_year,
+       SUM(last_year) OVER (PARTITION BY order_year ORDER BY order_month) AS running_last_year
+FROM   by_month
+</code></pre>
+<ul>
+<li><strong>Read it in a grouped <code>SELECT</code> of its own.</strong> The <code>SELECT</code> that takes the time variant from the model has a <code>GROUP BY</code> with a period and reads the model alone. Join, combine or filter its result in the outer statement.</li>
+<li><strong>A calculation inside the function reads the rows of the comparison's period.</strong> <code>SUM(revenue_prior_year * 2)</code> doubles each of last year's rows and adds them. <code>SUM(revenue_prior_year) FILTER (WHERE country = 'FR')</code> adds last year's French rows. A percentile is last year's percentile.</li>
+<li><strong>Do not mix two periods inside one function.</strong> <code>SUM(revenue - revenue_prior_year)</code> is refused: the two come from the rows of different periods. Write <code>SUM(revenue) - SUM(revenue_prior_year)</code>.</li>
+<li><strong>A growth figure is one finished value.</strong> <code>SUM(revenue_yoy_growth_pct * 100)</code> multiplies that value; a percentile or a count of such a calculation is refused.</li>
+<li><strong>A running total cannot be rebuilt for every function.</strong> A percentile or a standard deviation of a year to date is refused, as it is without the calculation. A percentile of any time variant is also refused when the source is BigQuery or SQL Server.</li>
+</ul>
+<h3 id="empty-values-when-you-rank">Empty values when you rank</h3>
+<p>A comparison is empty for a period that has nothing to compare with: the first year of your data has no prior year. When you sort or rank by a time variant, decide where those empty values go.</p>
+<ul>
+<li>In SQL an empty value sorts as PostgreSQL sorts <code>NULL</code>: last when ascending, first when descending. For "the top three months by prior-year revenue" write <code>ORDER BY revenue_prior_year DESC NULLS LAST LIMIT 3</code>, or leave the empty months out with <code>HAVING SUM(revenue_prior_year) IS NOT NULL</code>.</li>
+<li>A filter such as <code>HAVING SUM(revenue_prior_year) &gt; 0</code> never keeps an empty value: a comparison with an empty value is not true.</li>
+<li>In an Excel Top 10 filter and in a Top N named list, an empty value counts as zero, as in Microsoft Analysis Services. So &quot;the top year by last year's revenue&quot; is the year with the most revenue last year, not your first year (which has nothing to compare with).</li>
+</ul>
+<h3 id="worked-example-a-comparison-that-is-used-and-not-shown">Worked example: a comparison that is used and not shown</h3>
+<p><code>revenue</code> works from the order date and has the variant <code>revenue_prior_year</code>. The data holds 2025 and 2026.</p>
+<ol>
+<li><strong>Show.</strong> <code>SELECT order_year, order_month, revenue, revenue_prior_year FROM sales GROUP BY order_year, order_month</code> lists every month; the 2025 months have an empty prior year.</li>
+<li><strong>Filter without showing.</strong> Add <code>HAVING SUM(revenue_prior_year) &gt; 1000000</code> and remove <code>revenue_prior_year</code> from the column list: the report keeps the 2026 months whose month in 2025 was above one million, and shows only <code>revenue</code>.</li>
+<li><strong>Rank without showing.</strong> <code>SELECT order_year, order_month, revenue FROM sales GROUP BY order_year, order_month ORDER BY revenue_prior_year DESC NULLS LAST LIMIT 3</code> returns the three months of 2026 whose same month in 2025 was the highest. <code>revenue_prior_year</code> is not a column of the answer.</li>
+<li><strong>Calculate in the report.</strong> <code>SELECT order_year, SUM(revenue) - SUM(revenue_prior_year) AS change FROM sales GROUP BY order_year</code> gives the change per year; the first year is empty.</li>
+<li><strong>No period.</strong> <code>SELECT country, revenue FROM sales GROUP BY country ORDER BY revenue_prior_year DESC</code> is refused: "Time-comparison measure 'revenue_prior_year' needs a date field on the report." Sorting by a figure that has no value would give an arbitrary order, so no rows are returned.</li>
+</ol>
+<h3 id="named-lists-ranked-or-filtered-by-a-time-variant">Named lists ranked or filtered by a time variant</h3>
+<p>A Top N or Filtered named list ranks the members of one field by a measure, with nothing else on the report. With a time variant this has a period only when the list's field is itself a period of the variant's date ("years whose prior year was above one million"). For any other field ("top five countries by prior-year revenue") the list has no period: its preview says that the measure needs a date field, and the list gives no members. Rank those fields in the report instead, where a period is present: a sort or a row limit on the time variant, as in the worked example.</p>
+<h3 id="pitfalls-when-using-a-time-variant">Pitfalls when using a time variant</h3>
+<ul>
+<li><strong>Expecting a filter on a time variant to remove source rows.</strong> It removes groups from the report. To count fewer rows, filter the base measure's column.</li>
+<li><strong>Ranking descending without <code>NULLS LAST</code>.</strong> The periods with no comparison come first.</li>
+<li><strong>Sorting or filtering by a time variant on a report with no period.</strong> The request is refused, shown or not. Add a period of the measure's date, or filter the report to one.</li>
+<li><strong>Asking for the detail rows of a time variant.</strong> Ask for the base measure's rows for the period the figure was read from: for a prior-year figure of 2026, the base measure's rows of 2025.</li>
+<li><strong>Building a calculated measure of the model on a time variant.</strong> The save is refused. Write the calculation in the report, where the period is known.</li>
+</ul>
+<h2 id="available-variants">Available variants</h2>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Operation</th>
+<th>Level it refers to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lag</code></td>
+<td>previous period</td>
+<td>(any)</td>
+</tr>
+<tr>
+<td><code>prior_year</code></td>
+<td>same period, previous year</td>
+<td>year</td>
+</tr>
+<tr>
+<td><code>prior_quarter</code></td>
+<td>same place, previous quarter</td>
+<td>quarter</td>
+</tr>
+<tr>
+<td><code>prior_month</code></td>
+<td>same place, previous month</td>
+<td>month</td>
+</tr>
+<tr>
+<td><code>prior_week</code></td>
+<td>same place, previous week</td>
+<td>week</td>
+</tr>
+<tr>
+<td><code>ytd</code></td>
+<td>running total</td>
+<td>year</td>
+</tr>
+<tr>
+<td><code>qtd</code></td>
+<td>running total</td>
+<td>quarter</td>
+</tr>
+<tr>
+<td><code>mtd</code></td>
+<td>running total</td>
+<td>month</td>
+</tr>
+<tr>
+<td><code>wtd</code></td>
+<td>running total</td>
+<td>week</td>
+</tr>
+<tr>
+<td><code>ytd_prior_year</code></td>
+<td>running total up to the same period, previous year</td>
+<td>year</td>
+</tr>
+<tr>
+<td><code>yoy_growth</code></td>
+<td>same period, previous year, then difference</td>
+<td>year</td>
+</tr>
+<tr>
+<td><code>yoy_growth_pct</code></td>
+<td>same period, previous year, then ratio</td>
+<td>year</td>
+</tr>
+<tr>
+<td><code>trailing_n</code></td>
+<td>sum of the last N periods</td>
+<td>(any)</td>
+</tr>
+<tr>
+<td><code>moving_avg_n</code></td>
+<td>average of the last N periods</td>
+<td>(any)</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>trailing_n</code> and <code>moving_avg_n</code> require an explicit integer <code>N</code> from 1 to 1000. The editor suggests 12 and 30 respectively and sends the chosen value when you add the variant. The API does not supply a missing size. An update that omits <code>variant_n</code> keeps its stored value; clearing it is refused for these two kinds.</p>
+<p>The API also accepts <code>lead</code> (next model period), <code>pct_change</code> (change divided by the previous model period's value), and <code>cagr</code> (compound growth against a corresponding period under an earlier year member). These are not choices in the canonical editor picker. For <code>cagr</code>, <code>variant_n</code> is the number of reference-year members to move back, defaulting to 1 when omitted; it is not an elapsed-calendar-year calculation. A missing counterpart, or a zero or NULL denominator, gives an empty value.</p>
+<h2 id="admission-rules">Admission rules</h2>
+<p>A variant can be created on a base measure when all of the following are true. The same rules are applied when you save, when a model is imported, in Model Health, and when a report is answered.</p>
+<ol>
+<li>The base measure reads a source column or a user-defined attribute, or is a calculated measure whose input measures belong to one fact group and work from the same default date dimension. For a calculated base, Tessallite shifts each input measure to the comparison period and then computes the calculation: last year&#x27;s margin is last year&#x27;s profit divided by last year&#x27;s revenue. A composite measure and a measure taken from another model cannot be a base; the save is refused with a clear message. Create the variant on their input measures instead. See <a href="#what-a-time-variant-can-be-used-for">What a time variant can be used for</a>.</li>
+<li>The base measure has a <strong>Default date dimension</strong>.</li>
+<li>The base measure's <strong>aggregation</strong> allows the kind (table below).</li>
+<li>For a kind that refers to a level, a time hierarchy built on that date has a level with that time unit.</li>
+</ol>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>Base measure aggregation</th>
+<th>Allowed</th>
+<th>Not allowed, and why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sum, count</td>
+<td>Every kind</td>
+<td></td>
+</tr>
+<tr>
+<td>Average, minimum, maximum</td>
+<td>Every kind except <code>trailing_n</code></td>
+<td>A trailing sum adds up the periods' values, and a sum of averages (or of minima) is not the measure over those periods. Use <code>moving_avg_n</code></td>
+</tr>
+<tr>
+<td>Distinct count</td>
+<td>Every kind except <code>trailing_n</code> and <code>moving_avg_n</code></td>
+<td>The periods share members, so their counts cannot be added or averaged. A running distinct count is allowed: each value is counted once per year, quarter, month or week</td>
+</tr>
+<tr>
+<td>Semi-additive behaviour (a balance)</td>
+<td><code>lag</code>, the prior-period kinds, year over year</td>
+<td>A balance has one value per period; nothing is accumulated across periods</td>
+</tr>
+<tr>
+<td>Any other aggregation</td>
+<td>The prior-period kinds, year over year, <code>lag</code>, <code>moving_avg_n</code></td>
+<td>A running total cannot be rebuilt from the periods' values</td>
+</tr>
+</tbody>
+</table></div>
+<p>For a calculated measure, apply the table to each value used in the formula. A per-row calculation counts as one value with its own aggregation. For example, a formula that uses a distinct customer count supports year to date, counting returning customers once. It cannot use a trailing sum. The drawer explains why a choice is disabled. Growth compares the finished values for the two periods. If margin rises from 40% to 60%, growth is 20 percentage points and percentage growth is 50%.</p>
+<h2 id="creating-a-variant">Creating a variant</h2>
+<ol>
+<li>Set the base measure's <strong>Default date dimension</strong>. Add a time hierarchy on that date with the levels required by the comparison.</li>
+<li>Open <strong>Measures</strong> and click <strong>Add Time Variant</strong>. Choose the base measure and variant type. Ineligible kinds show their reason; kinds already present show an "already added" label.</li>
+<li>For <code>trailing_n</code> and <code>moving_avg_n</code>, enter the number of periods as a whole number from 1 to 1000. If you clear the suggested size, enter a new one before adding the variant. Review the suggested name and readable display name; your edits are kept if you change the variant type.</li>
+<li>Click <strong>Add</strong>. The catalog refreshes and the variant appears as its own measure row beside the base, with the suggested name <code>&lt;base&gt;_&lt;variant&gt;</code> or the name you entered.</li>
+</ol>
+<p>Once created, the variant appears in every measure surface — including the Measure Query Panel's <strong>Add Measure</strong> dropdown, where it shows a small label indicating the variant kind (e.g. "(ytd)"). Select it like any other measure to query it in the pivot.</p>
+<h3 id="managing-variants">Managing variants</h3>
+<p>To remove a variant, delete its row in the Measures panel and confirm the displayed impact. Queries that referenced it will fail with an unknown-measure error.</p>
+<p>Open the variant directly to rename it, change its format, or change the number of periods in a trailing or moving window. Enter a whole number from 1 to 1000, save, and deploy to apply the new window to reports. The variant keeps its identity. Edit the base measure to change the source column, aggregation, or data type.</p>
+<h3 id="one-variant-every-calendar">One variant, every calendar</h3>
+<p>Create each kind once. <code>revenue_ytd</code> is calendar year to date on a report grouped by the calendar hierarchy and fiscal year to date on a report grouped by the fiscal hierarchy. A second variant "for the fiscal calendar" would be a duplicate.</p>
+<h3 id="what-happens-when-you-delete-a-hierarchy">What happens when you delete a hierarchy</h3>
+<p>If you delete a hierarchy that a variant depends on, the variant loses its period-boundary capability. The base measure still works, but the variant row becomes invalid and is marked with a warning. Either re-create the hierarchy or remove the variant.</p>
+<h2 id="how-variants-are-computed">How variants are computed</h2>
+<p>A time comparison uses three parts: the report's cells (the base measure at the report's grouping, read from the model as your persona sees it), the list of periods of the level the report shows (read from the same model, with your row security and without the report's filters, so every period is known), and the comparison itself, calculated over the two. Filters on the period are applied last, so a report filtered to 2026 still reads 2025 for its prior-year column.</p>
+<p>Tessallite calculates a time comparison when you run the report. An aggregate cannot supply the comparison directly. An eligible aggregate or pocket can supply the base values, while the governed source supplies the list of periods. If the router cannot prove that combining these parts gives the same result, it runs the whole comparison in one source statement. See <a href="#time-comparisons-and-aggregates">Time comparisons and aggregates</a>.</p>
+<h2 id="native-period-to-date-statistics-and-filtering">Native period-to-date statistics and filtering</h2>
+<p>Native period-to-date variants support SUM, COUNT, AVG, MIN, MAX and exact distinct COUNT. AVG divides the elapsed sum by the non-null count of the same input. MIN/MAX use the elapsed population; distinct COUNT counts each member once across the whole elapsed population. Unsupported moving-window combinations and ambiguous business definitions still need a supported model definition.</p>
+<p>A supported grouped period restriction is applied <strong>after the completed figure</strong>. For example, grouping <code>revenue_ytd</code> by the declared month and selecting March 2024 returns the January-through-March value. SQL may carry a required grouped period key internally while projecting only the requested measures. Completed-value thresholds likewise filter the completed result, such as dates whose YTD revenue exceeds 150,000.</p>
+<p>A period filter does not have to be on the rows. A pivot with the year as a filter and the months on rows returns the year-to-date, or the prior-year value, of each month of that year: the figure is still calculated over every year and the asked year is shown afterwards. A filter on several values works the same way (two years with only months on rows): each row is that month of both years, and the figure is calculated for the periods the filter keeps, as described under "Periods chosen by a filter".</p>
+<p>A period figure can be sorted by a total, for example the top ten months by <code>SUM(revenue)</code> with <code>revenue_ytd</code> alongside. The sort and the row limit apply after the asked period.</p>
+<p>A filter on another date of the same record, such as a ship date or a due date, limits which records count; it does not move the figure's period. A time field that belongs to a different calendar, such as a customer's birth year, can be a grouping next to the figure's own period (birth year and sale month together). On its own it gives the figure no period to be calculated for, and the request is refused with that explanation.</p>
+<p>A filter that selects displayed periods can still benefit from acceleration, even when the period appears only in the filter. For example, if you select 2022 and ask for prior-year sales, Tessallite must retain the 2021 sales for the calculation. The router must verify that the selected periods, comparison periods, base statistics and access rules give the same result as the governed source query.</p>
+<p>Persona defaults, row security and declared population restrictions remain <strong>inside the calculation</strong>. A different date axis is not substituted for the figure's declared axis. A request whose period identity cannot be represented safely receives a diagnostic rather than a partial-period value.</p>
+<p>Supported scalar formulas compose completed operands, preserving every requested alias and position. Ratios and conditionals keep the authored NULL and denominator policy; adding an operand as another output column does not change the calculation.</p>
+<h2 id="period-to-date-variants-restart-at-the-parent-period">Period-to-date variants restart at the parent period</h2>
+<p>A to-date variant accumulates inside one parent period and restarts at the next: January's <code>mtd</code> covers only January, and <code>ytd</code> for early January is small. "Parent period" is the member of the hierarchy level the kind refers to. On a week hierarchy the year above the week should be the week-numbering year, so that a week is never split across two years.</p>
+<h2 id="time-comparisons-and-aggregates">Time comparisons and aggregates</h2>
+<p>No time comparison is stored in an aggregate, and a request to put one in an aggregate definition is refused. Leave it out of the aggregate definition.</p>
+<p><strong>How Tessallite combines the parts.</strong> Consider a report showing revenue by region and month alongside prior-year revenue. Tessallite can obtain the revenue for each region and month from stored measure statistics in an eligible aggregate or calculate it from raw records in an eligible pocket. It then uses the periods from the governed source to calculate prior-year revenue. The <code>composite</code> route explanation identifies which aggregate or pocket supplied the report values.</p>
+<p>What this means in practice:</p>
+<ul>
+<li><strong>The result stays the same.</strong> The router uses this route only when it can prove that the result matches the governed source query.</li>
+<li><strong>The period list comes from the source.</strong> Even when the base values are available locally, Tessallite reads the calendar members needed for the comparison from the source.</li>
+<li><strong>Your access applies to both parts.</strong> Your persona's fields, default filters and row security apply to the base values and to the period list. The router applies the stored result's freshness and invalidation rules and reports its refresh time.</li>
+</ul>
+<p><strong>When the whole comparison runs on the source.</strong> If the router cannot prove the parts give the same answer, it runs the complete comparison on the source. Examples include these cases.</p>
+<ul>
+<li>comparisons that divide or average: <code>yoy_growth_pct</code>, <code>pct_change</code>, <code>cagr</code>, <code>moving_avg_n</code>, and any to-date total of an average measure;</li>
+<li>comparisons of a distinct-count or semi-additive (balance) measure;</li>
+<li>a report that divides or multiplies a time comparison, or filters on a grouped value (<code>HAVING</code>);</li>
+<li>a report whose persona field list leaves out a level of the time hierarchy or its date;</li>
+<li>a source whose text, empty-value or overflow behaviour differs from Tessallite's working area, or whose text columns have their own collation;</li>
+<li>a report for which neither an eligible aggregate nor an eligible pocket can supply the required base values.</li>
+</ul>
+<p>What you can do:</p>
+<ul>
+<li>Define an aggregate that holds the base measure at the grain of the report, including every period field of the hierarchy the report shows. See <a href="configure-aggregates.html">Configure aggregates</a>.</li>
+<li>Use population filters such as a region to limit the records counted. A filter selecting a displayed period still keeps the earlier periods needed for the comparison.</li>
+</ul>
+<p>See <a href="../concepts/known-limitations.html#time-variants-partial-and-sparse-windows">Known limitations: Time variants: partial and sparse windows</a> for the current constraints.</p>
+<h2 id="worked-example-rolling-6-month-average-nps-score">Worked example — rolling 6-month average NPS score</h2>
+<p>Suppose a <strong>customer onboarding</strong> model records one row per customer application, with a <code>nps_score</code> and a <code>survey_date</code>. Its base measure <code>avg_nps_score</code> uses <strong>Average</strong> on <code>nps_score</code>. The model has one month member for every month in the reporting range.</p>
+<p><strong>Goal:</strong> average the monthly NPS averages over up to six consecutive model months. Each month has equal weight in this moving average; it is not the average of all applications pooled across six months.</p>
+<h3 id="step-1-create-a-date-hierarchy-on-survey-date">Step 1 — Create a date hierarchy on <code>survey_date</code></h3>
+<ol>
+<li>Open <strong>Hierarchies</strong> and click <strong>Generate Date Hierarchy</strong>.</li>
+<li>Select the <code>survey_date</code> date column and the <strong>Year &gt; Month &gt; Day</strong> (<code>y_m_d</code>) template. An expression-based standard hierarchy needs no calendar alias.</li>
+<li>Create the hierarchy. Its generated year and month dimensions are <code>survey_date_year</code> and <code>survey_date_month</code>.</li>
+</ol>
+<h3 id="step-2-link-the-base-measure-to-the-hierarchy">Step 2 — Link the base measure to the hierarchy</h3>
+<ol>
+<li>Open <code>avg_nps_score</code> in <strong>Measures</strong>.</li>
+<li>Set <strong>Default date dimension</strong> to <code>survey_date</code> and save.</li>
+</ol>
+<p>The date is the authority. The hierarchy supplies its period levels; a hierarchy selection cannot replace the base measure's Default date dimension.</p>
+<h3 id="step-3-create-the-moving-average-variant">Step 3 — Create the moving-average variant</h3>
+<ol>
+<li>In <strong>Measures</strong>, click <strong>Add Time Variant</strong> and choose <code>avg_nps_score</code> as the base.</li>
+<li>Choose <strong>Moving Average (N)</strong> and set <strong>N = 6</strong>.</li>
+<li>The suggested name is <code>avg_nps_score_moving_avg_n</code>. For this example, rename it to <code>avg_nps_score_moving_avg_6</code> and review the display name.</li>
+<li>Click <strong>Add</strong>. The variant appears as its own measure row.</li>
+</ol>
+<h3 id="step-4-query-the-variant">Step 4 — Query the variant</h3>
+<p>Through a BI tool connected to the Tessallite gateway, group by both year and month so each row identifies one month:</p>
+<pre><code class="language-sql">SELECT "survey_date_year", "survey_date_month",
+       "avg_nps_score_moving_avg_6"
+FROM "customer_onboarding"
+GROUP BY "survey_date_year", "survey_date_month"
+ORDER BY "survey_date_year", "survey_date_month"
+</code></pre>
+<h3 id="what-tessallite-does-behind-the-scenes">What Tessallite does behind the scenes</h3>
+<p>The governed source query calculates each month's base average, then averages the non-NULL monthly values in the six calendar months ending at each output month. The first months use partial windows. Missing months never extend the window. See <a href="../concepts/known-limitations.html#time-variants-partial-and-sparse-windows">Known limitations: time variants</a>. No calendar join or second calculation engine is added by the variant.</p>
+<h3 id="when-to-use-this-vs-a-filtered-measure">When to use this vs. a filtered measure</h3>
+<p>The rolling-window variant produces a <strong>trend line</strong> — one smoothed value per time period. It does not produce a single number.</p>
+<p>If what you need is a single KPI value like "average NPS in the last 6 months", use a regular base measure query with a date filter instead:</p>
+<p><code>sql
+SELECT AVG("nps_score")
+FROM   "customer_onboarding"
+WHERE  "survey_date" &gt;= CURRENT_DATE - INTERVAL '6 months'</code></p>
+<p>Use the rolling variant when you want to <strong>plot</strong> the trend; use a filtered query when you want a <strong>single scorecard number</strong>.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Meaning</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"'...' compares by year. No time hierarchy built on this measure's Default date dimension has a level whose time unit is 'year'."</td>
+<td>The kind refers to a level that no hierarchy on the measure's date has.</td>
+<td>Add a level with that time unit to a hierarchy built on that date.</td>
+</tr>
+<tr>
+<td>"Measure '...' is aggregated as an average (avg). 'Trailing N' adds up the values of several periods ... Time comparisons allowed for this measure: ..."</td>
+<td>The base measure's aggregation does not allow this kind.</td>
+<td>Choose one of the kinds the message lists (for an average: <code>moving_avg_n</code>).</td>
+</tr>
+<tr>
+<td>"Time-comparison measure '...' compares by quarter, and the hierarchy '...' has no quarter level at or above the level shown, so it has no value at this level of detail."</td>
+<td>The report is grouped by a hierarchy without that level, or above it. An Excel PivotTable does not show this message: it draws the report with the measure's cells empty.</td>
+<td>Group by a hierarchy that has the level, at that level or below.</td>
+</tr>
+<tr>
+<td>A comparison is blank after filtering.</td>
+<td>The filter keeps several periods and the comparison needs one period or an unbroken run.</td>
+<td>Choose one period or an unbroken run, or show the period on the report.</td>
+</tr>
+<tr>
+<td>A comparison is blank for a repeated level.</td>
+<td>A level is shown without the levels above it (a month without its year).</td>
+<td>Add the levels above it to the report.</td>
+</tr>
+<tr>
+<td>A comparison is blank for an ambiguous counterpart.</td>
+<td>A level of the hierarchy gives no way to match its periods with those of an earlier year, or a period's comparison value is empty, inconsistent or shared with another period of the same parent.</td>
+<td>Set the level's key format or comparison value (see <a href="define-hierarchies.html#comparison-value">Define Hierarchies</a>), then deploy.</td>
+</tr>
+<tr>
+<td>"The period fields on this report (...) do not all belong to one hierarchy built on that date."</td>
+<td>The report mixes levels of two hierarchies.</td>
+<td>Use period fields of one hierarchy.</td>
+</tr>
+<tr>
+<td>"Time-comparison measure '...' needs a date field on the report."</td>
+<td>The report has no period of the variant's date: no field in its grouping and no period chosen in a filter.</td>
+<td>Group by a period of that date (in Excel, put its year or month on Rows or Columns), or filter the report to a period of a hierarchy level.</td>
+</tr>
+<tr>
+<td>"The time field '...' is built on a different date or calendar than the period figure '...'."</td>
+<td>The report has a period, but of another date than the one the variant works from.</td>
+<td>Add a period of the variant's own date; the other time field can stay as an ordinary grouping.</td>
+</tr>
+<tr>
+<td>"A time comparison of '...' is not supported: a composite or cross-model measure combines facts across models or calendars ..."</td>
+<td>A time variant was asked for on a composite measure or a measure taken from another model.</td>
+<td>Create the variants on the input measures of that measure.</td>
+</tr>
+<tr>
+<td>"Measure '...' is a calculated measure whose input measures use different Default date dimensions (or span more than one fact group) ..."</td>
+<td>A calculated base combines inputs that do not share one fact group and one default date dimension.</td>
+<td>Align the inputs on one fact group and one default date dimension, then add the variant.</td>
+</tr>
+<tr>
+<td>"A calculated measure of the model cannot read a time variant ('...') ..."</td>
+<td>A calculated measure defined in the model names a time variant.</td>
+<td>Write the calculation in the report: a SQL expression over the aggregates, or a calculated measure in Excel.</td>
+</tr>
+<tr>
+<td>"'...' is a time comparison. It is calculated from the periods of its base measure and has no rows of its own ..."</td>
+<td>Detail rows were asked for a time variant.</td>
+<td>Ask for the detail rows of the base measure, for the period the figure was read from.</td>
+</tr>
+<tr>
+<td>"... works from the Default date dimension of '...', which is not set."</td>
+<td>The base measure has no default date dimension, so its variants have no date.</td>
+<td>Open the base measure and set its <strong>Default date dimension</strong>, then deploy.</td>
+</tr>
+<tr>
+<td>"The hierarchy '...' is not built on the Default date dimension of '...'."</td>
+<td>The hierarchy chosen for the variant has another period date than the base measure's default date dimension, or declares none.</td>
+<td>Choose a hierarchy whose period date is that date (or a calendar table joined to it), or leave the hierarchy empty.</td>
+</tr>
+<tr>
+<td>"That date is not available with your current access ..."</td>
+<td>Column security withholds the column of the base measure's default date from the persona. A persona's dimension list does not withhold it.</td>
+<td>Remove the restricted data tag from that column for the persona.</td>
+</tr>
+<tr>
+<td>"A measure named '...' already exists in this model."</td>
+<td>A variant with this name was previously created, or another measure uses the same name.</td>
+<td>Delete or rename the conflicting measure, then try again.</td>
+</tr>
+<tr>
+<td>A <code>trailing_n</code> or <code>moving_avg_n</code> value is blank.</td>
+<td>The window contains no values for this group. See <a href="../concepts/known-limitations.html#time-variants-partial-and-sparse-windows">Known limitations: time variants</a>.</td>
+<td>Compare the base values with the model's hierarchy members. Declare and verify the intended population if every calendar period is required.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="pitfalls">Pitfalls</h2>
+<ul>
+<li><strong>Creating one variant per calendar.</strong> One variant follows whichever hierarchy the report uses. A fiscal copy of a year-to-date variant is a duplicate.</li>
+<li><strong>Expecting a quarter or a week the hierarchy does not have.</strong> A comparison never works a period out from the date. Quarter to date needs a quarter level in the hierarchy on the report.</li>
+<li><strong>Showing a month without its year.</strong> Each row then holds that month of every year, and a time comparison has no value there.</li>
+<li><strong>A trailing sum on an average.</strong> Use the moving average: it is the average of the periods' values.</li>
+<li><strong>Reading an empty cell as zero.</strong> Empty means there is no period to compare with.</li>
+<li><strong>Unique period keys with nothing declared.</strong> Keys such as <code>2025-01</code> that never repeat give empty prior-year figures with a note. Declare the level's key format or comparison value.</li>
+<li><strong>Expecting the report's date to choose the variant's date.</strong> A date on the report only groups. Which date a variant is calculated over is the base measure's default date dimension, whatever the report shows.</li>
+<li><strong>Putting variants of one base measure on calendars of different dates.</strong> One base measure has one date. For a second date (settlement beside business date) create a second base measure with its own default date dimension and build its variants on a hierarchy of that date.</li>
+</ul>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="define-measures.html">Define Measures</a></li>
+<li><a href="configure-calendar-table.html">Configure Calendar Table</a></li>
+<li><a href="associate-calendar-with-dimensions.html">Associate Calendar with Dimensions</a></li>
+<li><a href="../concepts/calendar-types.html">Calendar Types</a></li>
+<li><a href="use-the-ai-optimiser.html">Use the AI optimiser</a></li>
+</ul>
+<p>← <a href="define-user-defined-attributes.html">User-Defined Attributes</a> | <a href="../index.html">Home</a> | <a href="window-functions.html">Understanding Window Functions →</a></p>
+<nav class="page-nav"><a href="define-user-defined-attributes.html" class="page-nav-btn prev">&larr; User-Defined Attributes</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="window-functions.html" class="page-nav-btn next">Understanding Window Functions &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{"query": {"model_id": "{model_id}", "measures": ["a", "b", "c", "d"], "dimensions": ["w", "x", "y", "z"], "sort": [{"name": "a", "direction": "desc"}], "limit": 10, "where": [{"name": "w", "op": "eq", "value": "1"}], "having": []}}

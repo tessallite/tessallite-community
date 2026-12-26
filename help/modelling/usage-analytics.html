@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Usage Analytics — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Modelling</span> / <span>Usage Analytics</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">modeller</span><span class="updated">Updated 2026-12-15</span></div>
+    <h1>Usage Analytics</h1>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/usage-analytics-tab.png" alt="Live Usage Analytics tab from Model Builder."></figure>
+<h2>Routing categories</h2>
+<p>Routing Breakdown reports Source, Raw detail, Aggregation, Pocket, Named Query, Composite query, and Short memory cache separately. A reused result counts only in Short memory cache. For composite answers with linked operand runs, those runs count under their own routes. Complex SQL split into internal requests counts once as a composite query. Metadata and discovery requests are excluded. Percentages use the total across the displayed categories.</p>
+<h2>What this covers</h2>
+<p>Usage Analytics shows model-wide counts and rates. Viewers can inspect their own activity in Diagnostics. Modellers can see their models’ aggregate and pocket inventory and missed measures. Tenant administrators can see activity across users.</p>
+<h2>What to look at first</h2>
+<div class="table-wrapper"><table><thead><tr><th>Metric</th><th>What it tells you</th></tr></thead><tbody><tr><td>Query volume</td><td>Whether the model is actively used and when traffic peaks.</td></tr><tr><td>Aggregate hit rate</td><td>How often queries are served from aggregate tables instead of live source scans.</td></tr><tr><td>Avg response</td><td>How long users waited for an answer, on average, from the moment the query reached Tessallite (including sign-in checks and catalogue refresh in the gateway) until the answer was ready. Results reused from the cache are included with their real wait time.</td></tr><tr><td>Avg route execution</td><td>How long the query router spent running each query, on average. It starts after the gateway has done its own work and leaves out results reused from the cache, so it is not the full wait a user sees.</td></tr><tr><td>Named Query serves</td><td>How many queries a materialised Named Query answered. They have their own route count and contribute to the acceleration rate.</td></tr><tr><td>Acceleration savings</td><td>Accelerated queries count live aggregate and pocket executions in the selected period, even after retirement. Retired or disabled tables no longer contribute to savings or comparison coverage. Measured savings use source runs of the same query in the selected period. An estimate uses the query’s own pre-build baseline when no same-period source run exists. The estimate shows the baseline dates and how many accelerated runs it covers. Refresh time is subtracted and losses remain visible. Each basis has its own figure. Missing timing or comparison evidence is shown as Unknown. These figures count user queries: when Tessallite answers a complex SQL statement in parts (see <a href="../concepts/query-routing.html">Query routing</a>), the parts are left out. An aggregate&#x27;s card and its retirement row in the <a href="aggregate-lifecycle.html">aggregate lifecycle log</a> value the aggregate itself and count those parts, so for the same period they can show a different saving, even a gain where this page shows a loss.</td></tr><tr><td>Top measures</td><td>Which business metrics are driving workload.</td></tr><tr><td>Top aggregates</td><td>Which acceleration objects are earning their storage and refresh cost.</td></tr><tr><td>Acceleration rate</td><td>The share of eligible queries served by an aggregate, a pocket or a materialised Named Query. Raw detail requests are excluded. Short memory cache hits add no accelerator hits.</td></tr><tr><td>Top missed measures</td><td>The measures most often requested by eligible source queries within the selected period. Each request can count once for each measure it uses. Anything already served from an aggregate or pocket is <em>not</em> counted here, so this list points straight at what is worth accelerating next.</td></tr><tr><td>Miss patterns</td><td>Repeated live queries that the optimizer may be able to accelerate.</td></tr></tbody></table></div>
+<h2>How to use the tab</h2>
+<p>Start with the trend, then inspect the detail. A high query volume with a low aggregate hit rate usually means the model is valuable but under-accelerated. A low query volume with many aggregates suggests over-building or a model that has not been adopted. A few top measures dominating traffic should guide aggregate grains and refresh SLAs.</p>
+<p>Usage Analytics is also useful after a deploy. Compare the post-deploy latency and hit-rate movement with the Model Health cold-start section. If a new model version caused more live routing, inspect query misses and aggregate validity.</p>
+<h2>Common decisions</h2>
+<div class="table-wrapper"><table><thead><tr><th>Observation</th><th>Likely action</th></tr></thead><tbody><tr><td>High live-route count on the same grain</td><td>Create or approve an aggregate for that grain.</td></tr><tr><td>Queries repeatedly filter to the same narrow subset</td><td>Consider a pocket table.</td></tr><tr><td>One aggregate has no hits over the evaluation window</td><td>Retire it or let the lifecycle policy remove it.</td></tr><tr><td>A newly deployed model is slower than the previous version</td><td>Check for aggregates still pending or disabled, definitions changed by deployment, and route badge reasons. A deployment rebuilds the affected aggregates, while unaffected builds can remain eligible.</td></tr></tbody></table></div>
+<h2>Worked example — read the acceleration rate</h2>
+<p>Suppose 30 eligible queries use aggregates, 10 use pockets, 10 use materialised Named Queries and 50 read the source. The acceleration rate is 50%. Five more eligible requests answered from the short memory cache add five to the denominator and none to the accelerator hit count.</p>
+<h2>Related</h2>
+<ul><li><a href="configure-aggregates.html">Configure Aggregates</a></li><li><a href="predictive-aggregates.html">Predictive Aggregates</a></li><li><a href="aggregate-lifecycle.html">Aggregate Lifecycle</a></li><li><a href="../querying/live-vs-aggregate.html">Live vs Aggregate</a></li></ul>
+<nav class="page-nav"><a href="use-the-ai-optimiser.html" class="page-nav-btn prev">&larr; Use the AI Optimiser</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="configure-row-security.html" class="page-nav-btn next">Configure Row Security &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

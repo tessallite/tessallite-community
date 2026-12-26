@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Step-by-step Excel Add-in Scenarios — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Analyst Guides</span> / <span>Step-by-step Excel Add-in Scenarios</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">end user</span><span class="updated">Updated 2026-10-10</span></div>
+    <h1>Step-by-step Excel Add-in Scenarios</h1>
+<h2 id="what-this-covers">What this covers</h2>
+<p>This page teaches the Tessallite Excel add-in one small lesson at a time. The add-in is a panel that opens inside Excel, on the right side of the sheet. With it you can put Tessallite numbers into cells with formulas, build tables and PivotTables by picking fields, look at KPIs, ask questions in plain words, and see the rows behind a number.</p>
+<p>Each lesson tells you what you will learn, why it is useful, the idea behind it, the steps, what you should see, and how to fix common mistakes.</p>
+<p>The lessons about formulas and about the local PivotTable follow automated tests that run in real Excel. The other lessons follow the add-in itself and its main help page, <a href="../integrations/excel-add-in.html">Tessallite Excel Add-in</a>.</p>
+<p>If you want lessons about ordinary Excel PivotTables connected to Tessallite, read <a href="excel-scenarios-step-by-step.html">Step-by-step Excel Scenarios</a>. The two pages go together.</p>
+<h2 id="words-used-on-this-page">Words used on this page</h2>
+<div class="table-wrapper"><table><thead><tr><th>Word</th><th>What it means</th></tr></thead><tbody>
+<tr><td>Add-in</td><td>A small program that adds new buttons and a new panel to Excel.</td></tr>
+<tr><td>Task pane</td><td>The panel the add-in opens on the right side of the Excel window. This page calls it "the pane".</td></tr>
+<tr><td>Model</td><td>A set of business numbers and fields that someone prepared and published in Tessallite. The lessons use the model <code>modely</code>.</td></tr>
+<tr><td>Measure</td><td>A number you can total or average, such as <strong>base amount</strong>.</td></tr>
+<tr><td>Field</td><td>A way to group or filter a number, such as <strong>country code</strong> or <strong>account type</strong>. Tessallite also calls it a dimension.</td></tr>
+<tr><td>KPI</td><td>A measure with a goal and a status. The status says if the number is good, in the middle, or poor.</td></tr>
+<tr><td>Persona</td><td>The view of the model made for one group of people. It decides which measures, fields and rows you can see.</td></tr>
+<tr><td>Tenant</td><td>The name of your organisation in Tessallite, for example <code>my-workspace</code>.</td></tr>
+<tr><td>Custom function</td><td>A formula that an add-in gives to Excel. All Tessallite custom functions start with <code>TESSALLITE.</code></td></tr>
+<tr><td>Named list</td><td>A list of members that a modeller saved under a name, such as the top five countries.</td></tr>
+<tr><td>Refresh</td><td>Asking Tessallite for the numbers again, so the sheet shows the newest ones.</td></tr>
+</tbody></table></div>
+<h2 id="the-model-used-in-the-lessons">The model used in the lessons</h2>
+<p>The lessons use the same model as the PivotTable lessons: <code>modely</code>, in the project <code>project1</code>. It holds payment transactions.</p>
+<div class="table-wrapper"><table><thead><tr><th>Name you type in a formula</th><th>Name you see in lists</th><th>What it is</th></tr></thead><tbody>
+<tr><td><code>base_amount</code></td><td>base amount</td><td>A measure: the amount of the transactions, added up.</td></tr>
+<tr><td><code>transaction_count</code></td><td>transaction count</td><td>A measure: how many transactions there are.</td></tr>
+<tr><td><code>card_entry_mode_name</code></td><td>card entry mode name</td><td>A field: how the card was read, for example <code>Chip</code>.</td></tr>
+<tr><td><code>account_type</code></td><td>account type</td><td>A field: the kind of account.</td></tr>
+<tr><td><code>Average Transaction Value</code></td><td>Average Transaction Value</td><td>A KPI with a goal and a status.</td></tr>
+</tbody></table></div>
+<p>In a formula you type the technical name, with underscores, exactly as the pane's measure list shows it. In a table on the sheet you see the friendly name.</p>
+<h2 id="the-lessons">The lessons</h2>
+
+<div class="table-wrapper"><table><thead><tr><th>Part</th><th>Lessons</th></tr>
+</thead><tbody><tr><td>Getting ready</td><td>1 to 4</td></tr>
+<tr><td>Formulas in cells</td><td>5 to 11</td></tr>
+<tr><td>The pane: tables, PivotTables and KPIs</td><td>12 to 17</td></tr>
+<tr><td>The pane: questions, detail rows, personas and refresh</td><td>18 to 21</td></tr>
+<tr><td>Messages</td><td>22</td></tr>
+<tr><td>A model change while a formula is waiting</td><td>23</td></tr>
+</tbody></table></div>
+
+<p>Lessons 12 to 21 are about the pane. They share one picture of the pane. It is in lesson 3.</p>
+<h2 id="1-get-the-add-in-into-excel">1. Get the add-in into Excel</h2>
+<p><strong>What you will learn.</strong> How the add-in gets into your Excel, and how to add it to a workbook.</p>
+<p><strong>Why it is useful.</strong> Nothing else on this page works until Excel knows the add-in.</p>
+<p><strong>The idea.</strong> The add-in is not a file you install like a game. It is a web page that Excel opens inside the pane. A small file called a manifest tells Excel where that web page lives. Your administrator puts the manifest in a shared folder, and Excel is told to trust that folder. Excel only opens the page over a safe connection (<code>https</code>), so your PC must also trust the certificate of the Tessallite server. A certificate is the server's proof of who it is.</p>
+<p><strong>Before you start.</strong> Ask your administrator for the address of the shared folder. The add-in works with Excel for Windows from Microsoft 365, with a one-time purchase of Excel 2019 (such as Home and Student) or 2021, version 2002 or later, and with volume-licensed Excel 2021 or later. A volume-licensed Excel 2019 and Excel on iPad cannot load it. Close Excel.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Open the shared folder your administrator gave you.</li>
+<li>Double-click <strong>1-setup-this-pc.cmd</strong>. Do not choose "Run as administrator".</li>
+<li>If your administrator uses a local certificate authority and Windows asks for permission, click <strong>Yes</strong>. Publicly trusted servers skip certificate installation.</li>
+<li>Wait until the window says <strong>Setup done</strong>. Press a key to close it.</li>
+<li>Start Excel and open a blank workbook.</li>
+<li>Click <strong>Home</strong>, then <strong>Add-ins</strong>, then <strong>More Add-ins</strong>.</li>
+<li>Click the <strong>SHARED FOLDER</strong> tab.</li>
+<li>Click <strong>Tessallite</strong>, then click <strong>Add</strong>.</li>
+</ol>
+<p><strong>What you should see.</strong> A <strong>Tessallite</strong> button on the ribbon, usually on the <strong>Home</strong> tab. When you click it, the pane opens on the right.</p>
+<p><strong>If it does not look right.</strong> If the window says <strong>SETUP NOT COMPLETE</strong>, read the step marked <strong>FAILED</strong>, fix it and run the file again. If the <strong>SHARED FOLDER</strong> tab is empty, close Excel completely and start it again; Excel reads the trusted folder only when it starts. If you cannot open the shared folder at all, ask your administrator for access to it. If the message says that Excel can show only one shared folder, your PC already uses the folder of another add-in. Example: Excel already shows the folder of a mapping add-in. The setup leaves that folder alone and tells you two ways to go on. The easier one: your administrator copies the Tessallite manifest into the folder Excel already shows.</p>
+<p><strong>Good to know.</strong> You do steps 1 to 4 once for each PC. You do steps 5 to 8 once; after that Excel remembers the add-in. Your administrator can also give you the manifest as a file: then click <strong>Insert</strong>, <strong>Get Add-ins</strong>, <strong>My Add-ins</strong>, <strong>Upload My Add-in</strong> and pick the file.</p>
+<h2 id="2-open-the-pane-and-sign-in">2. Open the pane and sign in</h2>
+<p><strong>What you will learn.</strong> How to open the Tessallite pane and sign in.</p>
+<p><strong>Why it is useful.</strong> Tessallite must know who you are before it shows any number. What you may see depends on you.</p>
+<p><strong>The idea.</strong> While the pane is open, the add-in renews your session for up to eight hours if you used the pane or changed the worksheet selection in the previous 15 minutes. Sign in again if your session expires or your directory cannot confirm an enabled account and unchanged groups.</p>
+<p><strong>Before you start.</strong> Finish lesson 1. Have your tenant name, email and password or personal access token ready.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Click the <strong>Tessallite</strong> button on the ribbon. The pane opens.</li>
+<li>Look at <strong>Server URL</strong>. It is usually filled in already with the address of your Tessallite server. If it is empty, type the address. It starts with <code>https://</code>.</li>
+<li>In <strong>Tenant</strong>, type your tenant name, for example <code>my-workspace</code>.</li>
+<li>In <strong>Email</strong>, type your email address.</li>
+<li>In <strong>Password</strong>, type your password. If you use single sign-on (SSO), create a personal access token in Tessallite on the web and paste it here.</li>
+<li>Select <strong>Remember this profile</strong> on your own computer to fill in the server, tenant and email next time. Switching profiles fills in the selected connection. Enter the password or token each time you sign in.</li>
+<li>Click <strong>Connect</strong>.</li>
+</ol>
+<p><strong>What you should see.</strong> The sign-in form goes away. The pane shows three tabs: <strong>Analyse</strong>, <strong>KPIs</strong> and <strong>Ask</strong>. The bottom of the pane shows that you are connected, and your persona.</p>
+<p><strong>If it does not look right.</strong> If you see <strong>Login failed</strong>, check the three boxes again. The tenant name must be typed exactly. If the box under <strong>Server URL</strong> says <strong>Must start with https:// or http://</strong>, add <code>https://</code> in front of the address. Do not try many times in a row: after five wrong passwords the account is locked for fifteen minutes.</p>
+<p><strong>Good to know.</strong> The gear menu at the top of the pane holds your saved profiles, <strong>Diagnostics</strong> and <strong>Sign Out</strong>. Sign out on a PC that other people use.</p>
+<h2 id="3-pick-the-project-the-model-and-the-persona">3. Pick the project, the model and the persona</h2>
+<p><strong>What you will learn.</strong> How to tell the add-in which model you want to work with.</p>
+<p><strong>Why it is useful.</strong> Every formula and every table reads from the model that is selected in the pane.</p>
+<p><strong>The idea.</strong> A tenant can hold several projects, and a project can hold several models. The pane works with one model at a time. The persona is the view of that model made for you.</p>
+<p><strong>Before you start.</strong> Be signed in (lesson 2).</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Click the project and model title at the top of the pane.</li>
+<li>Choose the project <code>project1</code>.</li>
+<li>Choose the model <code>modely</code>.</li>
+<li>If you have more than one persona, choose the one you want.</li>
+</ol>
+<p><strong>What you should see.</strong> The title at the top of the pane names the project and the model. On the <strong>Analyse</strong> tab, the sections <strong>Measures</strong>, <strong>KPIs</strong>, <strong>Named lists</strong>, <strong>Dimensions</strong> and <strong>Hierarchies</strong> fill in, each with a count. They show only what your persona is allowed to see.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-addin-lesson-pane.png" alt="The Tessallite pane on the right side of Excel: the title Project 1 / modely at the top, the tabs Analyse, KPIs and Ask, the four zones Values, Rows, Columns and Filters, a toolbar with the Live tick box, and the sections Measures, KPIs, Named lists, Dimensions and Hierarchies. The bottom line says Connected and names the persona."></figure>
+<p><strong>If it does not look right.</strong> If the pane says <strong>the published version of this model is unavailable</strong>, the model was not published properly. Ask your modeller to deploy it again, then open the pane again. If a measure you expect is not in the list, your persona does not include it; ask your administrator.</p>
+<p><strong>Good to know.</strong> The add-in always shows the published model. A change that a modeller has not deployed yet does not appear in Excel.</p>
+<h2 id="4-check-that-the-add-in-is-healthy">4. Check that the add-in is healthy</h2>
+<p><strong>What you will learn.</strong> How to ask the add-in for a short report about itself.</p>
+<p><strong>Why it is useful.</strong> It is the quickest way to find out why a formula does not work, and it is the text to send to support.</p>
+<p><strong>The idea.</strong> <code>TESSALLITE.DIAG</code> is a formula that returns a line of text, not a number. Each part of the line is one check.</p>
+<p><strong>Before you start.</strong> Be signed in with <code>modely</code> selected (lesson 3).</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Click cell <code>A1</code>.</li>
+<li>Type <code>=TESSALLITE.DIAG()</code> and press <strong>Enter</strong>.</li>
+</ol>
+<p><strong>What you should see.</strong> One line of text made of short parts. <code>STOR=OK</code> means the add-in can read its saved sign-in. <code>BATCH=YES</code> means it can read all saved values in one go. <code>CTX=OK</code> means it could read which model is selected. <code>SLUG=modely</code> and <code>MNAME=modely</code> are the technical name and the shown name of the selected model. <code>URL=OK</code> means it knows the server. <code>FETCH=200</code> means the server answered.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-addin-lesson-health-check.png" alt="Cell A1 holds the formula =TESSALLITE.DIAG() and shows the line STOR=OK, BATCH=YES, CTX=OK, SLUG=modely, MNAME=modely, URL=OK, FETCH=200. Cell A2 shows the formula as text."></figure>
+<p><strong>If it does not look right.</strong></p>
+<div class="table-wrapper"><table><thead><tr><th>What the line says</th><th>What it means</th><th>What to do</th></tr></thead><tbody>
+<tr><td><code>URL=NO_PROFILE</code></td><td>You are not signed in.</td><td>Open the pane and sign in.</td></tr>
+<tr><td><code>SLUG=NULL</code></td><td>No model is selected.</td><td>Pick a model (lesson 3).</td></tr>
+<tr><td><code>CTX=TIMEOUT</code></td><td>Excel was too slow to hand over the saved sign-in.</td><td>Open the pane again and recalculate. If it stays, restart Excel.</td></tr>
+<tr><td><code>FETCH=FAIL</code></td><td>The server was never reached.</td><td>Check your network. Ask your administrator if the PC trusts the server's certificate.</td></tr>
+<tr><td>The cell shows <code>#NAME?</code></td><td>Excel does not know the function.</td><td>See lesson 22.</td></tr>
+</tbody></table></div>
+<p><strong>Good to know.</strong> The line holds no password and no private data. It is safe to send to support.</p>
+<h2 id="5-one-number-in-a-cell">5. One number in a cell</h2>
+<p><strong>What you will learn.</strong> How to show a Tessallite measure in a cell with <code>TESSALLITE.VALUE</code>.</p>
+<p><strong>Why it is useful.</strong> A formula fits anywhere: in a title, in a small table you drew yourself, in a sentence. It needs no PivotTable and no connection set up in the workbook.</p>
+<p><strong>The idea.</strong> The formula names the model and the measure. Excel hands the question to the add-in, the add-in asks Tessallite, and the answer comes back into the cell. The answer is for you: it follows your persona and your row security.</p>
+<p><strong>Before you start.</strong> Be signed in with <code>modely</code> selected.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Click cell <code>B1</code>.</li>
+<li>Type <code>=TESSALLITE.VALUE("modely","base_amount")</code> and press <strong>Enter</strong>.</li>
+<li>Click cell <code>B2</code>.</li>
+<li>Type <code>=TESSALLITE.VALUE("modely","transaction_count")</code> and press <strong>Enter</strong>.</li>
+</ol>
+<p><strong>What you should see.</strong> For a moment each cell shows <code>#GETTING_DATA</code> or <code>#BUSY!</code>. Then <code>B1</code> shows the total base amount and <code>B2</code> shows the number of transactions. They are the same totals that a PivotTable on <code>modely</code> shows.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-addin-lesson-one-number.png" alt="A small table: the base amount and the transaction count in column B, and beside each the TESSALLITE.VALUE formula that produced it."></figure>
+<p><strong>If it does not look right.</strong> If the cell says <strong>Unknown column</strong>, the measure name is spelled differently in the model; copy the technical name from the pane's measure list. If the cell says <strong>Not signed in</strong> or <strong>No model selected</strong>, do lessons 2 and 3.</p>
+<p><strong>Good to know.</strong> The results are real numbers, not text. You can add them, chart them and use them in other formulas. Give the cell any number format you like.</p>
+<h2 id="6-a-number-for-one-slice">6. A number for one slice</h2>
+<p><strong>What you will learn.</strong> How to get a measure for one member only, for example the base amount of card payments read by chip.</p>
+<p><strong>Why it is useful.</strong> You can build a small schedule by hand: names in one column and a live number beside each.</p>
+<p><strong>The idea.</strong> There are two ways. <code>TESSALLITE.VALUE</code> accepts extra pairs: a field name, then the member you want. You can give up to four pairs. <code>TESSALLITE.MEMBERVALUE</code> does the same for exactly one field and one member.</p>
+<p><strong>Before you start.</strong> Be signed in with <code>modely</code> selected.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>In cell <code>B3</code>, type <code>=TESSALLITE.MEMBERVALUE("modely","base_amount","card_entry_mode_name","Chip")</code> and press <strong>Enter</strong>.</li>
+<li>In cell <code>B4</code>, type <code>=TESSALLITE.VALUE("modely","base_amount","card_entry_mode_name","Chip")</code> and press <strong>Enter</strong>.</li>
+<li>In cell <code>A6</code>, type <code>Chip</code>. In cell <code>B6</code>, type <code>=TESSALLITE.MEMBERVALUE("modely","base_amount","card_entry_mode_name",A6)</code> and press <strong>Enter</strong>.</li>
+</ol>
+<p><strong>What you should see.</strong> <code>B3</code>, <code>B4</code> and <code>B6</code> show the same number. It is smaller than the total in <code>B1</code>, because it counts only the Chip payments.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-addin-lesson-one-slice.png" alt="The base amount of all payments, then the same smaller number three times for Chip payments: from MEMBERVALUE, from VALUE with a field and a member, and from MEMBERVALUE with the member taken from cell A6. Each formula is shown beside its result."></figure>
+<p><strong>If it does not look right.</strong> If the cell shows no number, or a number you do not expect, check the member name. Member names must be typed exactly as they appear in the data, including capital letters.</p>
+<p><strong>Good to know.</strong> In step 3 the member comes from a cell. Type another member in <code>A6</code> and the number changes. This is how a hand-built schedule fills itself.</p>
+<h2 id="7-a-kpi-in-cells-value-goal-and-status">7. A KPI in cells: value, goal and status</h2>
+<p><strong>What you will learn.</strong> How to show the three parts of a KPI with <code>TESSALLITE.KPI</code>.</p>
+<p><strong>Why it is useful.</strong> You can put the number, its target and a traffic light on your own sheet.</p>
+<p><strong>The idea.</strong> A KPI has a value (the number now), a goal (the target) and a status. The status is <code>1</code> for good, <code>0</code> for in the middle and <code>-1</code> for poor. It is a number on purpose, so Excel can turn it into an icon.</p>
+<p><strong>Before you start.</strong> Be signed in with <code>modely</code> selected.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>In cell <code>B8</code>, type <code>=TESSALLITE.KPI("modely","Average Transaction Value","value")</code> and press <strong>Enter</strong>.</li>
+<li>In cell <code>B9</code>, type the same formula with <code>"goal"</code> in place of <code>"value"</code>.</li>
+<li>In cell <code>B10</code>, type the same formula with <code>"status"</code>.</li>
+<li>To show the status as an icon, click <code>B10</code>, then <strong>Home</strong>, <strong>Conditional Formatting</strong>, <strong>Icon Sets</strong>, and pick a set of three traffic lights.</li>
+</ol>
+<p><strong>What you should see.</strong> Three numbers: the KPI value, its goal (2,000 in this model) and its status (<code>1</code>, <code>0</code> or <code>-1</code>).</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-addin-lesson-kpi.png" alt="The value, the goal of 2000 and the status 1 of the KPI Average Transaction Value, each with its TESSALLITE.KPI formula beside it."></figure>
+<p><strong>If it does not look right.</strong> If the cell says the KPI is not found, check the name. A KPI is found by its name, exactly as the <strong>KPIs</strong> tab shows it. If a modeller renamed the KPI, change the name in your formula.</p>
+<p><strong>Good to know.</strong> The status is the same one the <strong>KPIs</strong> tab shows and the same one a PivotTable KPI shows. A KPI value can stay the same for up to 60 seconds, because the add-in remembers it for a short time. Lesson 21 shows how to ask for fresh values.</p>
+<h2 id="8-a-named-list-in-cells">8. A named list in cells</h2>
+
+<p><strong>What you will learn.</strong> How to fill a column with the members of a named list, using <code>TESSALLITE.LISTBYID</code>.</p>
+
+<p><strong>Why it is useful.</strong> A list such as &quot;top countries&quot; stays up to date in your sheet without you typing the names.</p>
+
+<p><strong>The idea.</strong> One formula returns many values. Excel puts the first in the cell with the formula and the others in the cells below. Excel calls this a spill. The formula finds the list by its ID, a long code that never changes even when the list is renamed.</p>
+
+<p><strong>Before you start.</strong> Be signed in with <code>modely</code> selected. Ask your modeller for the ID of the named list.</p>
+
+<p><strong>Steps</strong></p>
+
+<ol>
+<li>Click cell <code>D1</code>. Make sure the cells below it are empty.</li>
+
+<li>Type <code>=TESSALLITE.LISTBYID(&quot;</code> then the ID, then <code>&quot;)</code> and press <strong>Enter</strong>.</li>
+
+</ol>
+
+<p><strong>What you should see.</strong> The members of the list, one in each cell, going down from <code>D1</code>. They are text. In this model the list <code>TopRegionsByValue</code> gives five city codes.</p>
+
+<p>The checked list spilled all five text members <strong>PAR, CAI, NYC, BER, BHM</strong>. Saving, closing Excel completely, reopening and recalculating preserved the formula and complete spill. Your current list membership may change with data and access.</p>
+
+<p><img class="screencap" src="../assets/screencaps/excel-addin-lesson-named-list.png" alt="Cell A2 holds a TESSALLITE.LISTBYID formula and the five members PAR, CAI, NYC, BER and BHM fill the cells A2 to A6. Cell B2 shows the formula as text."/></p>
+
+<p><strong>If it does not look right.</strong> If the cell shows <code>#SPILL!</code>, something is in the way below the formula. Clear those cells. On an old Excel without spilling, only the first member is shown.</p>
+
+<p><strong>If the cell shows <code>#CALC!</code>.</strong> The list is truly empty: nothing in the data matches it today. No member is added just to fill the cell.</p>
+<p><strong>If the cell shows <code>#N/A</code> with a reason.</strong> The list could not be read. Read the cell's message. For example:</p>
+
+<ul>
+
+<li>The list was saved without its definition. The definition is the part that says which field, which measure and how many. Ask your modeller to open the list in the list editor of the web application, fill in the definition and save it, then save and deploy the model. The modeller can find such a list in <strong>Model Health</strong>, under the alerts, with its name.</li>
+
+<li>The list is an advanced list. The modeller typed it as an expression, and the add-in cannot work out an expression. Use the list in a PivotTable instead, or use <strong>Insert as CUBESET</strong> (lesson 17).</li>
+
+</ul>
+
+<p><strong>Good to know.</strong> There are three more functions that find a KPI by its ID: <code>TESSALLITE.KPIVALUE</code>, <code>TESSALLITE.KPIGOAL</code> and <code>TESSALLITE.KPISTATUS</code>. They return the same numbers as lesson 7.</p>
+<h2 id="9-a-formula-that-names-another-model">9. A formula that names another model</h2>
+<p><strong>What you will learn.</strong> What happens when a formula names a model that is not the one selected in the pane.</p>
+<p><strong>Why it is useful.</strong> You will know that a strange <code>#VALUE!</code> here is protection, not a fault.</p>
+<p><strong>The idea.</strong> The add-in works with one model at a time. A formula that names a different model must never show a number from the wrong model. So it shows an error.</p>
+<p><strong>Before you start.</strong> Be signed in with <code>modely</code> selected.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>In cell <code>B12</code>, type <code>=TESSALLITE.VALUE("modelx","base_amount")</code> and press <strong>Enter</strong>. This names the model <code>modelx</code> on purpose.</li>
+</ol>
+<p><strong>What you should see.</strong> <code>B12</code> shows <code>#VALUE!</code>. The other cells keep their numbers.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-addin-lesson-another-model.png" alt="Two formulas: the one that names modely shows a number, the one that names modelx shows #VALUE!."></figure>
+<p><strong>If it does not look right.</strong> If you did want the number from <code>modelx</code>, select <code>modelx</code> in the pane (lesson 3) and refresh (lesson 21). Then the <code>modely</code> formulas show the error and the <code>modelx</code> formula shows a number.</p>
+<p><strong>Good to know.</strong> One workbook can hold formulas for several models. Only the formulas of the model selected at that moment show numbers.</p>
+<h2 id="10-save-close-and-open-again">10. Save, close and open again</h2>
+
+<p><strong>What you will learn.</strong> What is kept when you save a workbook that holds Tessallite formulas.</p>
+
+<p><strong>Why it is useful.</strong> You build a sheet once and use it every week.</p>
+
+<p><strong>The idea.</strong> Excel saves the formulas and their last calculated values. Recalculation asks the add-in for current numbers; a cached value alone does not prove the saved formula still works.</p>
+
+<p><strong>Before you start.</strong> Have the formulas of lessons 4 to 6 on the sheet.</p>
+
+<p><strong>Steps</strong></p>
+
+<ol>
+<li>Click <strong>File</strong>, then <strong>Save As</strong>. Choose a folder, type a name and click <strong>Save</strong>.</li>
+
+<li>Close Excel completely.</li>
+
+<li>Open the workbook again.</li>
+
+<li>Press <strong>Ctrl+Alt+F9</strong>. This makes Excel work out every formula again.</li>
+
+</ol>
+
+<p><strong>What you should see.</strong> The cells still hold their formulas. After a moment they show the same numbers as before you saved. <code>A1</code> shows the health line again.</p>
+
+<p><strong>If it does not look right.</strong> If every Tessallite cell shows <code>#NAME?</code>, see lesson 22. If the cells say <strong>Session expired</strong>, open the pane and sign in again.</p>
+
+<p><strong>Good to know.</strong> You do not have to open the pane for the formulas to work. The add-in&#x27;s formula part starts by itself when the workbook opens. On some versions of Excel it does not start by itself, and every Tessallite cell shows <code>#NAME?</code> until you insert the add-in again (lesson 22).</p>
+<h2 id="11-open-a-workbook-that-someone-made-earlier">11. Open a workbook that someone made earlier</h2>
+<p><strong>What you will learn.</strong> That a workbook with Tessallite formulas, made on another day, works when you open it in a new Excel.</p>
+<p><strong>Why it is useful.</strong> A colleague can send you a workbook, and it shows numbers for you.</p>
+<p><strong>The idea.</strong> The workbook remembers that it uses the Tessallite add-in. When it opens, Excel loads the add-in for it. The numbers are worked out for the person who opens it, with that person's sign-in and persona.</p>
+<p><strong>Before you start.</strong> The add-in is in your Excel and you signed in at least once (lessons 1 to 3). Excel is closed.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Open the workbook by double-clicking it.</li>
+<li>Wait until the cells stop showing <code>#GETTING_DATA</code>.</li>
+<li>If a cell still shows an old number, press <strong>Ctrl+Alt+F9</strong>.</li>
+</ol>
+<p><strong>What you should see.</strong> The formulas are still in the cells and show numbers. You did not open the pane.</p>
+<p><strong>If it does not look right.</strong> If the numbers differ from your colleague's, that can be correct: you may have a different persona or different row security. If every cell shows <code>#VALUE!</code>, check which model is selected in the pane (lesson 9).</p>
+<p><strong>Good to know.</strong> The workbook holds no password. Each person signs in with their own account.</p>
+<h2 id="12-build-a-table-in-the-pane">12. Build a table in the pane</h2>
+<p><strong>What you will learn.</strong> How to make a table on the sheet by picking fields in the <strong>Analyse</strong> tab.</p>
+<p><strong>Why it is useful.</strong> You get a grouped table without writing a formula and without setting up a PivotTable.</p>
+<p><strong>The idea.</strong> The <strong>Analyse</strong> tab has four boxes, called zones: <strong>Values</strong>, <strong>Rows</strong>, <strong>Columns</strong> and <strong>Filters</strong>. The picture in lesson 3 shows them. You put measures in <strong>Values</strong> and fields in <strong>Rows</strong>. The add-in asks Tessallite for that grouping and writes the answer to the sheet.</p>
+<p><strong>Before you start.</strong> Be signed in with <code>modely</code> selected. Click an empty cell where the table should start.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Click the <strong>Analyse</strong> tab.</li>
+<li>Open the section <strong>Measures</strong> and find <strong>base amount</strong>. Use the small button on its row to add it to <strong>Values</strong>.</li>
+<li>Open the section <strong>Dimensions</strong>. It is the list of fields. Find <strong>account type</strong>. Use the small button on its row to add it to <strong>Rows</strong>.</li>
+<li>Click the <strong>Table</strong> button in the toolbar.</li>
+</ol>
+<p><strong>What you should see.</strong> A table on the sheet with one row for each account type and its base amount. The headings are the friendly names. Under the table is a small grey line that starts with <strong>Source: Tessallite</strong> and tells when the numbers were fetched and for which persona.</p>
+<p><strong>If it does not look right.</strong> If the buttons are greyed out, <strong>Values</strong> is empty: add at least one measure. If Excel asks whether to overwrite existing content, something is already in the cells the table needs. Say yes only if you meant to replace it.</p>
+<p><strong>Good to know.</strong> A field in <strong>Columns</strong> makes a cross-tab: its members go across the top. A very wide cross-tab is refused with a message that gives its size. Move the field to <strong>Rows</strong> to get the same numbers as a tall table. The <strong>Chart</strong> button draws a chart of the same result.</p>
+<h3 id="compare-with-last-year">Compare with last year</h3>
+<p>A time variant is a measure such as <strong>Amount prior year</strong>. Before using it, ask the model owner to:</p>
+<ol><li>Set the base measure's <strong>Default date dimension</strong> to the date the amount belongs to.</li><li>Create a time hierarchy on that date with a <strong>Year</strong> level, then create the <strong>Prior year</strong> variant of the base measure.</li><li><strong>Save</strong> and <strong>Deploy</strong> the model. See <a href="../modelling/configure-time-variants.html">Configure Time Variants</a>.</li></ol>
+<p>In Excel, open <strong>Measures</strong> and expand the base measure to find its variants. Searching for a variant also finds it under its base measure when that base is available to you. Add the base measure and its prior-year variant to <strong>Values</strong>. Add <strong>Year</strong> from that date's hierarchy to <strong>Rows</strong>, then click <strong>Table</strong>.</p>
+<p>Each row shows that year's amount beside the previous year's amount. An empty comparison cell means there is no matching earlier value; it does not mean zero. A year from a different date cannot choose the comparison period. Use a period of the variant's own date.</p>
+<hr>
+<h2 id="13-filter-a-report-in-the-pane">13. Filter a report in the pane</h2>
+<p><strong>What you will learn.</strong> How to keep only some rows before the table is made.</p>
+<p><strong>Why it is useful.</strong> You can ask for one country, one channel, or the amounts above a limit.</p>
+<p><strong>The idea.</strong> A field in the <strong>Filters</strong> zone becomes a small chip. Click the chip to choose how to compare and what to compare with.</p>
+<p><strong>Before you start.</strong> Have the report of lesson 12 in the zones.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Add the field <strong>country code</strong> to <strong>Filters</strong>.</li>
+<li>Click the chip that appears.</li>
+<li>Under <strong>Operator</strong>, choose <strong>Equals</strong>.</li>
+<li>Type <code>DE</code>.</li>
+<li>Click <strong>Apply</strong>.</li>
+<li>Click <strong>Table</strong>.</li>
+</ol>
+<p><strong>What you should see.</strong> The same table as in lesson 12, with smaller numbers: only the transactions of that country are counted. The grey line under the table names the filter.</p>
+<p><strong>If it does not look right.</strong> <strong>Greater Than</strong> and <strong>Less Than</strong> require exactly one comparison value. If the add-in rejects your filter, enter one value and try again.</p>
+<p><strong>Good to know.</strong> The operators are <strong>Equals</strong>, <strong>Not Equals</strong>, <strong>Contains</strong>, <strong>Greater Than</strong>, <strong>Less Than</strong>, <strong>Date Range</strong> and <strong>In Set</strong>. <strong>Equals</strong> matches one value, including any commas in it. Use <strong>In Set</strong> to match any of several comma-separated values. Put a value that contains commas in double quotes. A measure can also be a filter, for example a total above 10,000. A field filter picks rows before they are added up. A measure filter tests the totals after they are added up.</p>
+<h2 id="14-a-local-pivottable-from-the-pane">14. A local PivotTable from the pane</h2>
+<p><strong>What you will learn.</strong> How to get an ordinary Excel PivotTable from the pane, and what the add-in puts in your workbook to make it.</p>
+<p><strong>Why it is useful.</strong> You can drag fields around in Excel's own PivotTable, without a connection to set up.</p>
+<p><strong>The idea.</strong> The add-in asks Tessallite for the grouped rows once. It writes them to a hidden sheet as an Excel table. Then it builds a PivotTable over that table. "Local" means the PivotTable reads from the hidden sheet in your workbook, not from the server.</p>
+<p><strong>Before you start.</strong> Have <strong>base amount</strong> in <strong>Values</strong> and <strong>account type</strong> in <strong>Rows</strong>, as in lesson 12.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Click the <strong>Pivot</strong> button in the toolbar.</li>
+<li>Look at the PivotTable that appears on the sheet.</li>
+<li>Right-click any sheet tab and click <strong>Unhide</strong>. Look at the list, then click <strong>Cancel</strong>.</li>
+</ol>
+<p><strong>What you should see.</strong> A PivotTable with the account types and the base amount of each. The base amount is a sum, not a count. In the list of hidden sheets there is a sheet named <strong>Pivot Data</strong>. It holds a table whose name starts with <code>_tsl_data_</code>, with a column <strong>account type</strong> and a column <strong>base amount</strong>. Every cell in the base amount column is a number.</p>
+<p><strong>If it does not look right.</strong> If the add-in refuses and names a measure, that measure cannot be added up again by Excel: an average, a balance, a time comparison or a calculated measure. Use the <strong>Table</strong> button for those. If the result is only part of the rows, the PivotTable is refused, because a part would look like the whole.</p>
+<p><strong>Good to know.</strong> The sheet is hidden so nobody sorts or edits the rows by accident. Hidden is not locked: anyone who can edit the workbook can unhide it. Do not share the workbook with people who should not see those rows.</p>
+<h2 id="15-live-formula-or-fixed-number">15. Live formula or fixed number</h2>
+<p><strong>What you will learn.</strong> How the <strong>Live</strong> tick box changes what a single-value insert writes.</p>
+<p><strong>Why it is useful.</strong> Sometimes you want a number that updates. Sometimes you want a number that stays as it was on that day.</p>
+<p><strong>The idea.</strong> With <strong>Live</strong> ticked, the add-in writes a <code>TESSALLITE.VALUE</code> or <code>TESSALLITE.KPI</code> formula. Without the tick, it fetches the number once and writes it as a plain number.</p>
+<p><strong>Before you start.</strong> Be on the <strong>Analyse</strong> tab. Click an empty cell.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Make sure <strong>Live</strong> in the toolbar is ticked.</li>
+<li>On the row of the measure <strong>base amount</strong>, click the button <strong>Insert as formula</strong>. It looks like a sigma sign.</li>
+<li>Click another empty cell.</li>
+<li>Clear the <strong>Live</strong> tick.</li>
+<li>Click the same button again.</li>
+</ol>
+<p><strong>What you should see.</strong> The first cell holds a formula that starts with <code>=TESSALLITE.VALUE(</code>. The second cell holds only a number. Both show the same amount now.</p>
+<p><strong>If it does not look right.</strong> If nothing is written in step 5 and a message talks about permissions, your row security gives you no rows for that measure. The add-in does not write a zero in that case, because a zero would look like a real answer.</p>
+<p><strong>Good to know.</strong> The tick box also controls whether Report Builder inserts a KPI scorecard as formulas or as fixed values. Tables, charts and PivotTables are not affected.</p>
+<h2 id="16-kpi-cards">16. KPI cards</h2>
+<p><strong>What you will learn.</strong> How to see every KPI of the model and put one on the sheet.</p>
+<p><strong>Why it is useful.</strong> You get the number, the goal and the status of a KPI with one click.</p>
+<p><strong>The idea.</strong> The <strong>KPIs</strong> tab shows one card for each KPI in the model, with its value now, its status and its trend.</p>
+<p><strong>Before you start.</strong> Be signed in with <code>modely</code> selected. Click an empty cell.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Click the <strong>KPIs</strong> tab.</li>
+<li>Find the card <strong>Average Transaction Value</strong>.</li>
+<li>Click <strong>Insert Table</strong> on the card.</li>
+<li>Click another empty cell, then click <strong>Insert Chart</strong> on the card.</li>
+</ol>
+<p><strong>What you should see.</strong> After step 3: a small table with the KPI name, value, goal, status and trend. After step 4: a column chart that compares the value with the goal.</p>
+<p><strong>If it does not look right.</strong> If the tab says there are no KPIs, the model has none, or your persona does not include their measures. If a KPI that was just made is missing, it is not deployed yet.</p>
+<p><strong>Good to know.</strong> A button on the tab inserts all KPIs as one scorecard table.</p>
+<h2 id="17-use-a-named-list-in-a-report">17. Use a named list in a report</h2>
+<p><strong>What you will learn.</strong> The two ways to use a saved named list in the pane.</p>
+<p><strong>Why it is useful.</strong> You can limit a report to "top five countries" without picking them by hand.</p>
+<p><strong>The idea.</strong> Add the list to a zone, and the table shows only the members of the list. A list that someone typed by hand always has the same members. A list with a rule, such as "the five biggest countries", is worked out again each time you refresh the table. If a country grows into the top five, it appears by itself. <strong>Insert as CUBESET</strong> writes Excel formulas with the members instead of a table.</p>
+<p><strong>Before you start.</strong> Be on the <strong>Analyse</strong> tab. The model must have a named list.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Open the <strong>named lists</strong> section of the library.</li>
+<li>Add a list to the <strong>Rows</strong> zone, add a measure to <strong>Values</strong>, and click <strong>Table</strong>.</li>
+</ol>
+<p><strong>What you should see.</strong> A table with one row for each member of the list.</p>
+<p><strong>If it does not look right.</strong> The add-in can refuse to put a list in a zone, for example because the list has too many members or a blank one. The message says why. Use <strong>Insert as CUBESET</strong> for that list.</p>
+<p><strong>Good to know.</strong> <strong>Insert as CUBESET</strong> writes Excel cube formulas. They need a workbook connection named <code>Tessallite</code>; see <a href="../integrations/named-list-mdx-composition.html">Named-list MDX composition</a>.</p>
+<h2 id="18-ask-a-question-in-plain-words">18. Ask a question in plain words</h2>
+<p><strong>What you will learn.</strong> How to ask the Tessallite agent a question and put the answer on the sheet.</p>
+<p><strong>Why it is useful.</strong> You do not need to know which fields to pick. You ask, and you get an answer with the numbers behind it.</p>
+<p><strong>The idea.</strong> The <strong>Ask</strong> tab sends your question to the Tessallite agent. The agent builds a query on the selected model, runs it for your persona, and writes a sentence about the result. The numbers come from Tessallite; the agent does not make numbers up.</p>
+<p><strong>Before you start.</strong> Be signed in with a model selected that is enabled for the agent.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Click the <strong>Ask</strong> tab.</li>
+<li>Type a question, for example <code>What is the base amount for each account type?</code> and send it.</li>
+<li>Wait while the answer is written.</li>
+<li>Click <strong>Insert Table</strong> to put the result on the sheet.</li>
+</ol>
+<p><strong>What you should see.</strong> A sentence, the result as a table or a chart, and a notice that says <strong>Complete</strong>, <strong>Preview</strong> or <strong>Partial</strong>. After step 4 the table is on the sheet with the field names of the model as headings.</p>
+<p><strong>If it does not look right.</strong> If the answer says the model is not enabled for the agent, pick another model or ask your modeller. If the add-in refuses to insert, the answer has a calculation or a condition it cannot repeat exactly; nothing is inserted, so you never get a table that misses part of the answer. Ask again in a new chat.</p>
+<p><strong>Good to know.</strong> <strong>Complete</strong> means the whole answer is there. <strong>Preview</strong> means the answer is whole but the pane shows only some rows. <strong>Partial</strong> means a limit left some rows out. Click <strong>Stop</strong> to cancel an answer that is still being written. The pop-out button opens the answer in a bigger window, where you can save or copy it.</p>
+<h2 id="19-see-the-rows-behind-a-number">19. See the rows behind a number</h2>
+<p><strong>What you will learn.</strong> How to open the detail rows behind a cell of a table the add-in inserted.</p>
+<p><strong>Why it is useful.</strong> When a number looks odd, the rows behind it explain it.</p>
+<p><strong>The idea.</strong> A table inserted by the add-in remembers which measure and which fields it was made from. So the add-in can ask Tessallite for the single transactions behind one cell.</p>
+<p><strong>Before you start.</strong> Have a table from lesson 12 on the sheet, with no field in <strong>Columns</strong>.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Click a number in the table.</li>
+<li>Click <strong>Drill through selected cell</strong> at the top of the pane.</li>
+<li>Choose the detail columns you want.</li>
+<li>Insert the rows.</li>
+</ol>
+<p><strong>What you should see.</strong> The transactions behind the number, one row each, written to the sheet. You see only rows your row security allows.</p>
+<p><strong>If it does not look right.</strong> If the add-in says to select a cell in an inserted table, you clicked a cell that the add-in did not write. If it says drill-through is unavailable on a cross-tab table, insert the same report without a field in <strong>Columns</strong>. If it says <strong>Access denied</strong>, your persona may not drill through that measure.</p>
+<p><strong>Good to know.</strong> The modeller chooses which detail columns are offered.</p>
+<h2 id="20-change-the-persona">20. Change the persona</h2>
+<p><strong>What you will learn.</strong> How to look at the model as another persona, if you have more than one.</p>
+<p><strong>Why it is useful.</strong> You can check what another group of people sees.</p>
+<p><strong>The idea.</strong> A persona decides the measures, the fields, the ready-made filters and the rows you get. When you change it, every answer is worked out again for the new persona.</p>
+<p><strong>Before you start.</strong> Be signed in. You need more than one persona.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Click the project and model title at the top of the pane.</li>
+<li>Choose another persona.</li>
+<li>Refresh the workbook (lesson 21).</li>
+</ol>
+<p><strong>What you should see.</strong> The bottom of the pane shows the new persona. The lists on the <strong>Analyse</strong> tab may get shorter or longer. Formulas may show other numbers.</p>
+<p><strong>If it does not look right.</strong> If a formula now shows an error, the new persona does not include that measure. That is the persona doing its job.</p>
+<p><strong>Good to know.</strong> Changing the persona clears the values the add-in remembered, so no number from the old persona stays on screen after the refresh.</p>
+<h2 id="21-refresh-the-numbers">21. Refresh the numbers</h2>
+<p><strong>What you will learn.</strong> How to bring every Tessallite number in the workbook up to date.</p>
+<p><strong>Why it is useful.</strong> You keep the workbook and get new numbers every day, without building anything again.</p>
+<p><strong>The idea.</strong> There are two refresh actions in the <strong>Refresh</strong> menu of the <strong>Analyse</strong> toolbar. <strong>Refresh</strong> forgets the remembered values and makes Excel work out every <code>TESSALLITE.</code> formula again. <strong>Refresh sheet data</strong> runs the tables on the current sheet again.</p>
+<p><strong>Before you start.</strong> Have formulas and an inserted table on the sheet.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>On the <strong>Analyse</strong> tab, open the <strong>Refresh</strong> menu.</li>
+<li>Click <strong>Refresh</strong>. Wait for the cells to update.</li>
+<li>Open the menu again and click <strong>Refresh sheet data</strong>.</li>
+</ol>
+<p><strong>What you should see.</strong> The formulas show their newest values. The table is rewritten, and the grey line under it shows the new time.</p>
+<p><strong>If it does not look right.</strong> If a table was skipped, click <strong>Show details</strong> to see why. The usual reason is that the table needs more rows and your own notes are in the cells below it. Tessallite never overwrites them. Move the notes and refresh again. If your access no longer allows any row of a table, the table is left as it was and listed as skipped; it is not filled with zeros.</p>
+<p><strong>Good to know.</strong> The add-in always asks for the newest data. It has no setting for an older date.</p>
+<h2 id="22-what-the-messages-mean">22. What the messages mean</h2>
+<p><strong>What you will learn.</strong> What each message or special cell value means, and what to do.</p>
+<p><strong>Why it is useful.</strong> A message is the add-in telling you why it did not show a number. It never shows a number that could mislead you.</p>
+<div class="table-wrapper"><table><thead><tr><th>What you see</th><th>What it means</th><th>What to do</th></tr></thead><tbody>
+<tr><td><code>#NAME?</code> in every <code>TESSALLITE.</code> formula</td><td>Excel has not loaded the add-in's functions in this session. This often happens after the Tessallite server was restarted while Excel was open.</td><td>Insert the add-in again: <strong>Home</strong>, <strong>Add-ins</strong>, <strong>More Add-ins</strong>, <strong>SHARED FOLDER</strong>, <strong>Tessallite</strong>, <strong>Add</strong>. Then press <strong>Ctrl+Alt+F9</strong>.</td></tr>
+<tr><td>The pane shows "Formulas may not be active"</td><td>The same as above, noticed by the pane.</td><td>The same.</td></tr>
+<tr><td><code>#GETTING_DATA</code> or <code>#BUSY!</code></td><td>The answer is on its way.</td><td>Wait.</td></tr>
+<tr><td><code>#CALC!</code> in a <code>TESSALLITE.LISTBYID</code> formula</td><td>The list is truly empty. Nothing in the data matches it today.</td><td>Check the list's conditions if you expected members.</td></tr>
+<tr><td><code>#N/A</code> with a reason in a <code>TESSALLITE.LISTBYID</code> formula</td><td>The list could not be read. The message says why.</td><td>Without a definition: ask the modeller to complete and save it, then save and deploy the model. Advanced list: use it in a PivotTable or use <strong>Insert as CUBESET</strong> (lessons 8 and 17).</td></tr>
+<tr><td><code>#VALUE!</code> in one formula that names another model</td><td>The formula names a model that is not selected in the pane.</td><td>Select that model, then refresh (lessons 9 and 21).</td></tr>
+<tr><td><code>#VALUE!</code> in every formula a few seconds after typing</td><td>The formula part of the add-in cannot reach the server, or does not trust its certificate.</td><td>Type <code>=TESSALLITE.DIAG()</code> (lesson 4) and send the line to your administrator.</td></tr>
+<tr><td>"Not signed in"</td><td>The add-in has no sign-in.</td><td>Open the pane and sign in (lesson 2).</td></tr>
+<tr><td>"No model selected"</td><td>No model is chosen in the pane.</td><td>Pick a model (lesson 3).</td></tr>
+<tr><td>"Session expired"</td><td>Your sign-in ran out.</td><td>Open the pane and sign in again.</td></tr>
+<tr><td>"Excel could not read the Tessallite session context"</td><td>Excel was too slow to hand over the saved sign-in.</td><td>Open the pane again and recalculate. If it stays, restart Excel.</td></tr>
+<tr><td>"Unknown column: ..."</td><td>The model has no measure with that name.</td><td>Copy the technical name from the pane's measure list.</td></tr>
+<tr><td>"Row-level security: your permissions grant you access to no rows for this query"</td><td>You are not allowed to see any row behind this number.</td><td>Ask your administrator if you need access. This is not a zero.</td></tr>
+<tr><td>"Time-comparison measure '...' needs a date field on the report"</td><td>A prior-year or prior-month measure was asked for with no period.</td><td>Build the report in the <strong>Analyse</strong> tab with a year or month of the measure's date in <strong>Rows</strong>.</td></tr>
+<tr><td>"Published model unavailable"</td><td>The published version of the model could not be read.</td><td>Ask your modeller to deploy the model again.</td></tr>
+<tr><td><code>#N/A</code></td><td>The measure or the KPI part is not available for that cell.</td><td>Check the names in the formula.</td></tr>
+<tr><td>The pane is blank, or its icons are black</td><td>The add-in page did not load over a trusted <code>https</code> connection.</td><td>Ask your administrator to run the PC setup of lesson 1.</td></tr>
+<tr><td>"Connection lost. Checking again every 30 seconds."</td><td>The server cannot be reached now.</td><td>Wait. The banner goes away when the server is back.</td></tr>
+</tbody></table></div>
+<p><strong>Good to know.</strong> If the add-in half-works after it was added and removed many times, its saved files in Excel may be mixed up. Close Excel, ask your administrator to clear the add-in cache, start Excel, insert the add-in again and sign in again.</p>
+<h2 id="23-change-models-while-a-formula-is-waiting">23. Change models while a formula is waiting</h2>
+
+<p><strong>What you will learn.</strong> What happens to an unfinished formula when you select another model.</p>
+
+<p><strong>Why it is useful.</strong> A late answer from the previous model must not appear as an answer for the current model.</p>
+
+<p><strong>The idea.</strong> The selected model and persona belong to the current session. A formula that explicitly names the old model becomes a wrong-model formula after the selection changes.</p>
+
+<p><strong>Before you start.</strong> Have access to the models <strong>Model L</strong> (<code>modell</code>) and <code>modely</code>, and keep the pane open. This check needs a real request that is still waiting; a request that already finished does not test a late response.</p>
+
+<p><strong>Steps</strong></p>
+
+<ol>
+<li>Select <strong>Model L</strong> in the pane.</li>
+
+<li>In a spare cell, enter <code>=TESSALLITE.VALUE(&quot;modell&quot;,&quot;transaction_count&quot;,&quot;country_code&quot;,&quot;US&quot;,&quot;payment_status&quot;,&quot;FAILED&quot;)</code>.</li>
+
+<li>While that cell still shows <code>#BUSY!</code> or <code>#GETTING_DATA</code>, select <code>modely</code> in the pane. Keep its normal permitted persona selected.</li>
+
+<li>Wait for the old request to settle.</li>
+
+<li>In another cell, enter <code>=TESSALLITE.VALUE(&quot;modely&quot;,&quot;transaction_count&quot;)</code>. Refresh the named-list formula from lesson8 as well.</li>
+
+</ol>
+
+<p><strong>What you should see.</strong> The old <code>modell</code> formula settles to <code>#VALUE!</code> because it names a different model. It must not leave a Model L number looking like a current modely result. The modely formula returns a number and its named list works again. The observed modely count was 100,000; compare with your current permitted view instead of assuming that count never changes.</p>
+
+<p><strong>If it does not look right.</strong> If the first formula completed before you changed models, you tested an ordinary completed-model switch. If a formula is meant to show the new model, change its model argument too. Use lesson22 for a session-expired or registration error.</p>
+
+<p><strong>Good to know.</strong> This check passed with a real pending Model L request and a modely selection in the production add-in. It does not certify a separate persona-only pending-request race or every pane workflow.</p>
+<h2 id="checks-completed-on-10-october-2026">Checks completed on 10 October 2026</h2>
+
+<p>The production add-in in Office 2021 passed all 22 custom-function steps, 15 saved-workbook steps and 8 cold-open steps, with no inapplicable steps. The checks verified native numeric values against independent source calculations, the complete five-member text spill, wrong-model errors, preserved formulas and fresh-process recalculation. Existing model/persona selections were also checked. Lesson 23 adds the actual pending model-switch check; its earlier attempt finished before the switch and did not qualify.</p>
+
+<p>These successful runs update the earlier save/reopen limitation below. They do not prove the local PivotTable builder or every pane lesson. Native XMLA CUBE and PivotTable checks are in <a href="excel-scenarios-step-by-step.html">Step-by-step Excel Scenarios</a>; native BI checks are in <a href="power-bi-scenarios-step-by-step.html">Step-by-step Power BI Scenarios</a>.</p>
+<h2 id="lessons-not-run-for-this-page">Lessons not run for this page</h2>
+
+<p>The following record describes the original 9 October walkthrough and its unsuccessful fresh-process attempt. Keep it as history; the dated checks above supersede the formula/save/reopen/cold-open rows only.</p>
+
+<p>The formulas of lessons 4 to 9 were run in real Excel on the PC used to write this page, in the Excel window where a person had added the add-in, signed in and picked <code>modely</code>. Their pictures show the real results. In those pictures each formula was typed by the test tool, with a column beside it that shows the formula as text. The other parts were not run. They are written from the add-in itself, from its help page and from the automated tests.</p>
+
+<div class="table-wrapper"><table><thead><tr><th>Lessons</th><th>What was not run</th><th>Why</th></tr>
+</thead><tbody><tr><td>1, 2</td><td>A picture of the steps.</td><td>The steps were done by a person. The test tool cannot click in Excel&#x27;s add-in window or in the pane.</td></tr>
+<tr><td>10, 11</td><td>Saving, closing and opening again.</td><td>The test tool worked in a workbook that a person had open, and it never saves or closes such a workbook. In an Excel that the test tool starts by itself, every Tessallite formula shows <code>#NAME?</code>, because Excel loads the add-in&#x27;s functions only in the window where a person added the add-in.</td></tr>
+<tr><td>12 to 21</td><td>Everything in the pane.</td><td>The pane is a web page inside Excel. The test tool can photograph it but cannot click in it. These lessons share one picture: the one in lesson 3, which shows the pane as a person left it.</td></tr>
+<tr><td>14</td><td>The local PivotTable test.</td><td>The test checks a workbook that a person saves once from the pane. That workbook does not exist on the PC yet.</td></tr>
+</tbody></table></div>
+<h2 id="lesson-and-test-reference">Lesson and test reference</h2>
+
+<p>This table is for engineers. It maps lessons to the automated real-Excel scenario files that check them, in <code>tessallite/tests/excel-xmla/scenarios/</code>. Lessons that are not listed have no real-Excel scenario.</p>
+
+<div class="table-wrapper"><table><thead><tr><th>Lesson</th><th>Scenario files</th></tr>
+</thead><tbody><tr><td>4, 5, 6, 7, 8, 9</td><td><code>30-addin-01-custom-functions</code></td></tr>
+<tr><td>10</td><td><code>30-addin-02-save-reopen</code></td></tr>
+<tr><td>11</td><td><code>30-addin-03-cold-open</code></td></tr>
+<tr><td>14</td><td><code>30-addin-04-report-builder-pivot</code></td></tr>
+<tr><td>23</td><td>Actual production pane model switch while a Model L formula was pending; native request timing and settled cells checked separately</td></tr>
+</tbody></table></div>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="excel-scenarios-step-by-step.html">Step-by-step Excel Scenarios</a></li>
+<li><a href="../integrations/excel-add-in.html">Tessallite Excel Add-in</a></li>
+<li><a href="build-a-report-with-the-excel-add-in.html">Build a Report with the Excel Add-in</a></li>
+<li><a href="excel-formulas-that-stay-live.html">Excel Formulas That Stay Live</a></li>
+<li><a href="../integrations/excel-pivottable-features.html">Excel PivotTable Features</a></li>
+<li><a href="../troubleshooting/excel-connection-problems.html">Excel Connection Problems</a></li>
+</ul>
+<nav class="page-nav"><a href="excel-scenarios-step-by-step.html" class="page-nav-btn prev">&larr; Step-by-step Excel Scenarios</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="build-a-power-bi-report.html" class="page-nav-btn next">Build a Power BI Report &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

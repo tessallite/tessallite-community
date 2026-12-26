@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Source Statistics — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Modelling</span> / <span>Source Statistics</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">modeller</span><span class="updated">Updated 2026-12-15</span></div>
+    <h1>Source Statistics</h1>
+    <p>Optimizer history, source statistics, predictive previews and lifecycle diagnostics require model authoring access. Read-only model viewers see an access notice; failed reads show an error rather than an empty history.</p>
+<h2>What this covers</h2>
+    <p>The <strong>Source Statistics</strong> panel shows table and column profiling data collected from model sources. Tessallite uses these statistics to explain data shape, identify low-cardinality dimensions, and feed optimiser decisions for aggregates and query routing.</p>
+    <p>Reading source statistics requires modeller access to the model. Viewers, model viewers and embedded dashboards cannot read the profiles, which can contain values from every source column.</p>
+    <p>This page is for the Source Statistics drawer, not predictive aggregates. Predictive aggregates are recommendations; source statistics are the measured facts those recommendations can use.</p>
+    <h2>What the panel shows</h2>
+    <div class="table-wrapper"><table><thead><tr><th>Area</th><th>Meaning</th></tr></thead><tbody><tr><td>Source selector</td><td>Chooses the model source whose table statistics are displayed.</td></tr><tr><td>Recompute</td><td>A tenant administrator can run the profiler again for the selected source.</td></tr><tr><td>Table rows and bytes</td><td>Approximate size signals used for modelling and optimisation decisions.</td></tr><tr><td>Column null rate</td><td>Share of profiled rows where the column is null.</td></tr><tr><td>Distinct values</td><td>Cardinality estimate for filtering, grouping, and aggregate grain choices.</td></tr><tr><td>Refresh cadence</td><td>A tenant administrator sets the collection schedule for each table.</td></tr></tbody></table></div>
+<p>Modellers can inspect the profiles. Only tenant administrators see <strong>Recompute</strong> and the table refresh cadence controls. If you need fresh figures or a different schedule, ask a tenant administrator.</p>
+<h3>Refresh statistics as a tenant administrator</h3>
+<p>Select the source. Tessallite enables the refresh controls once it confirms that the source supports statistics. A source can support queries without supporting statistics. If the capability check fails, the controls stay disabled.</p>
+<p>Choose <strong>Recompute</strong> to profile the source. Use the default sample for routine checks, a larger sample to investigate skew or a full scan where permitted. For recurring collection, set the cadence on the table to daily, weekly or monthly. Choose <strong>Manual</strong> to stop scheduled collection.</p>
+<p>Manual recomputes use the low-cardinality preference saved in this browser when it has a positive value. Otherwise the profiler uses its default. A lower threshold makes fewer columns qualify as low-cardinality.</p>
+<h2>How to read the output</h2>
+<p>A refresh reports failures next to the affected table, column, or join. The previous successful values stay visible until a probe succeeds. A failed first refresh can still show a catalogue estimate. Only a prior successful observation is labelled as retained. If either probe fails, the distinct percentage is available only when the column has its own recorded row count. A partial sample gives a lower bound (≥). PostgreSQL catalogue counts are estimates (≈). The optimizer can use them to estimate aggregate size, but only measured counts establish that a column has few distinct values. Spark statistics require the Spark SQL Thrift Server.</p>
+    <p>High distinct counts are useful for identifiers but usually poor aggregate grains. Low distinct counts are often good dimension candidates, especially for status, channel, geography, product family, and calendar attributes.</p>
+    <p>A high null percentage does not automatically make a column unusable. It means analysts need to understand whether null is meaningful, missing, or caused by incomplete source modelling.</p>
+    <h2>Worked example — select a grouping column</h2>
+<p>As a tenant administrator, recompute statistics for the sales source. As a modeller, open the resulting profile and compare its <strong>Order ID</strong> and <strong>Channel</strong> distinct counts. A channel with four values is a more useful starting point for a small summary than a unique order ID. If a distinct count is labelled as a sample, use it as a lower bound on the whole table.</p>
+<h2>Related</h2>
+    <ul><li><a href="table-auto-analysis.html">Table Auto-Analysis</a></li><li><a href="use-the-ai-optimiser.html">Use the AI Optimiser</a></li><li><a href="configure-aggregates.html">Configure Aggregates</a></li></ul>
+    <nav class="page-nav"><a href="add-tables-to-a-model.html" class="page-nav-btn prev">&larr; Add Tables to a Model</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="table-auto-analysis.html" class="page-nav-btn next">Table Auto-Analysis &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

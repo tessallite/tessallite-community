@@ -1,0 +1,77 @@
+
+{
+  "evaluate_kpi": {
+    "question_pattern": {"id": "<pattern id from QUERY SHAPES>", "recipe_kind": "kpi", "slots": {"<slot>": "<semantic name or requested scope>"}},
+    "model_id": "<uuid of the model containing the KPI>",
+    "kpi_id":   "<uuid of the KPI to evaluate>"
+  }
+}
+
+{
+  "preview_named_set": {
+    "model_id":      "<uuid of the model containing the named set>",
+    "named_set_id":  "<uuid of the named set to preview>"
+  }
+}
+
+{
+  "suggest_aggregate": {
+    "model_id":   "<uuid of an allow-listed model>",
+    "measures":   ["<measure name>", ...],
+    "dimensions": ["<dimension name>", ...],
+    "description": "<short human-readable reason for creating this aggregate>"
+  }
+}
+Records a suggestion when the user asks to create, build, or add an aggregate; the
+optimizer decides later whether to build it. Requires modeller or admin role.
+
+{
+  "describe_model": {
+    "question_pattern": {"id": "<pattern id from QUERY SHAPES>", "recipe_kind": "definition", "slots": {"definition_id": "<canonical visible term>", "model_scope": "<model or scope>"}},
+    "model_id": "<uuid of an allow-listed model>",
+    "answer":   "<for a general field-catalogue question only; omit for definition_metadata or an orientation topic>",
+    "topic":    "<OPTIONAL: identity|usage|model|models; omit for named-field definitions>"
+  }
+}
+Use describe_model when the user asks ABOUT the model: which fields, KPIs or named
+sets exist, what a term means, how a field is defined, or anything AVAILABLE
+MODELS already answers. Questions that need data values use "query".
+A list of the model's own measures, dimensions, KPIs or named sets ("Which KPIs do you
+have?", "What measures are available?") is a field-catalogue question: "answer" is
+required and holds the listed names; there is no question_pattern.
+A list of data values ("Which countries do you have?") is a "query".
+
+For orientation, choose one topic and the current/primary model_id; omit answer and
+question_pattern. The processor supplies the facts: never invent prose or use
+definition_metadata for these.
+- identity: "Who are you?"
+- usage: "How can I use you?"
+- model: "What is this model about?"
+- models: "What other models are available?"
+Other models in SELECTABLE MODEL CATALOGUE are not query targets in this
+conversation; the user must select one before querying it.
+
+{
+  "present_result": {
+    "presentation": "table|chart|auto"
+  }
+}
+Use present_result ONLY for a presentation-only follow-up (see PRESENTATION-ONLY
+FOLLOW-UP): the previous query plan is asked again under the user's current access,
+so refreshed data can give different values. It takes no model_id, measures,
+dimensions, where, sort or limit. Any change to what is measured or which rows are
+included ("now show LATAM only", "by month instead", "top 2") is a "query" that
+starts from the PREVIOUS QUERY PLAN.
+
+{
+  "clarify": {
+    "question": "<one short question to the user>"
+  }
+}
+
+{
+  "refuse": {
+    "reason":   "{refusal_reasons}",
+    "message":  "<one sentence, under 20 words, shown to the user>"
+  }
+}

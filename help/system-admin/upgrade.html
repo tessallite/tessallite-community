@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upgrade — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>System Admin</span> / <span>Upgrade</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">system-admin</span><span class="updated">Updated 2026-12-13</span></div>
+    <h1>Upgrade</h1>
+<h2>What this covers</h2>
+<p>How to upgrade a running Tessallite installation to a new version for both local (Docker Compose) and GCP deployments. Includes database backup, image update, health verification, and rollback procedure.</p>
+<blockquote><strong>Warning:</strong> Always back up the internal PostgreSQL database before upgrading. A new version may apply schema migrations that cannot be reversed automatically.</blockquote>
+<h2>Local upgrade</h2>
+<h3>Community bundle</h3>
+<p>Each release unpacks into its own <code>tessallite-community-&lt;version&gt;</code> folder. The new folder has no <code>.env</code> until you carry the current one into it. The <code>.env</code> holds the database password and the key that decrypts stored source credentials, so the installer refuses to start against the existing database without it.</p>
+<ol>
+<li>In the current bundle folder, stop the stack with <code>./uninstall.sh</code> (type <code>YES</code>, keep the volumes) so that no service writes, the scheduler and optimizer included, then run <code>ENV_FILE=.env ./backup_restore.sh backup-volume ./pre-upgrade.tgz</code>. The helper backs up the bundled PostgreSQL only. If <code>.env</code> sets <code>RUNTIME_*_DATABASE_URL</code> to another PostgreSQL server, the installer also migrates that runtime database: back it up now, while the stack is still stopped, with your own PostgreSQL tools, and make sure nothing else writes to it. The two backups then hold the same moment, which a rollback needs; if the old stack is started again before the upgrade, take both again. Keep a copy of the backups, <code>.env</code> and the files <code>.env</code> names (licence, XMLA publication archives, certificates) securely outside the bundle.</li>
+<li>Verify the new signed release archive, unpack it beside the current folder, and in the new folder run <code>python3 installation_files.py carry ../tessallite-community-OLD</code>. It copies <code>.env</code> and every host file <code>.env</code> names: the licence (<code>LICENSE_FILE_HOST</code>), the gateway certificates and the Kerberos keytab (<code>KRB5_KTNAME</code>). A relative path is copied to the same place in the new folder with its permissions, owner and access list; an absolute path is checked and used in place, and a file named by several settings is copied once. A relative path with a <code>..</code> step, such as <code>./extra/../license.json</code>, stops the upgrade before any files are copied. The message identifies the setting, its current value and the previous installation’s <code>.env</code> file. Edit that setting in the previous <code>.env</code> to point to the intended file without <code>..</code> steps. Use an absolute path for a file outside the bundle. Quote the path if it contains spaces or <code>#</code>, then rerun the carry command. Run it as root or as the files&#x27; owner: it checks everything before copying and refuses when it cannot give a copy its owner or access list, or when a file already in the new folder differs in content, permissions, owner or access list. To keep a generated JDBC pair during upgrade or rollback, name both files in the previous <code>.env</code> as described in the bundle README under JDBC transport. Run the transfer and installer as the owner of <code>.jdbc</code>. The directory must have mode <code>0700</code> and neither it nor the files may be symbolic links. Replace any exposed pair and update client trust. It never overwrites a file and prints no secret values. When the runtime database is on another server, add <code>--runtime-backup-taken</code> to confirm its backup from step 1, taken while the stack was stopped. Set <code>SEED_DEMO_TENANT=false</code> in the new <code>.env</code> unless you intend to reseed the built-in demo tenant.</li>
+<li>Run <code>./install.sh</code> from the new folder. It starts the updated services, runs system, runtime, and tenant migrations, and verifies that the deployment serves requests.</li>
+<li>Run <code>./healthcheck.sh</code>. If a check fails, follow <a href="../troubleshooting/service-not-starting.html">Service Not Starting</a>. Keep the previous folder and the backups until the upgraded installation has been checked.</li>
+</ol>
+<h3>Developer source checkout</h3>
+<p>Update the checkout to the desired revision. Save open work and close Excel, then run <code>bash deploy/fast-rebuild-deploy/fast-deploy.sh</code> from the repository root, or <code>deploy\fast-rebuild-deploy\fast-deploy.bat</code> on Windows. The script runs migrations and the post-deployment smoke check.</p>
+<h2>GCP upgrade</h2>
+<p>Deploy the new release with the procedure in <a href="deploy-gcp.html">Deploy on GCP</a> and the GCP deployment guide, <code>deploy/gcp/README.md</code>. Before upgrading, take the database backup that guide's "Backup and retention" section describes.</p>
+<h2>Rollback</h2>
+<p>If a service fails after upgrade:</p>
+<ul>
+<li>
+<p><strong>Community:</strong> Migrations only move forward, so the previous release cannot run on an upgraded database. Recover into a separate installation with its own Compose project and leave the failed one and its data untouched until the recovered one passes its checks. Changes made since the step 1 backup are lost. The previous release has no <code>installation_files.py</code>, so the commands below run the one in the new folder. The examples keep <code>tessallite-community-OLD</code> (the previous installation) and <code>tessallite-community-NEW</code> (the failed upgrade) side by side.</p>
+<ol>
+<li>To keep the failed state for investigation, stop all application services and external writers. Leave only PostgreSQL running. The logical dump copies databases separately, so writes during the dump can leave them inconsistent. Back up any external runtime database separately while writers remain stopped. In the new folder run <code>ENV_FILE=.env ./backup_restore.sh backup-logical ./failed-upgrade.sql.gz</code>. If its PostgreSQL does not start, run <code>./uninstall.sh</code> (type <code>YES</code>, keep the volumes), then <code>ENV_FILE=.env ./backup_restore.sh backup-volume ./failed-upgrade.tgz</code>.</li>
+<li>In the folder that holds both bundle folders, unpack the verified archive of the previous release into a new <code>recovery</code> folder, then run <code>python3 tessallite-community-NEW/installation_files.py carry tessallite-community-OLD --into recovery/tessallite-community-OLD --project tessallite-community-recovery</code> (add <code>--runtime-backup-taken</code> when the runtime database is on another server). The archive itself is not changed. The command refuses a recovery folder that is the previous or the new folder or already has a <code>.env</code>, and a project name that belongs to the previous or the failed installation or that Docker already knows. It copies the same files as an upgrade and sets <code>COMPOSE_PROJECT_NAME</code> and <code>SEED_DEMO_TENANT=false</code> in the recovery <code>.env</code>. A setting in the previous <code>.env</code> that refers to either of them stops the command before any copy; write that setting there without the reference. The passwords and <code>CREDENTIAL_ENCRYPTION_KEY</code> stay those of the previous installation. In the recovery <code>.env</code>, set host ports that are free while the failed installation runs (<code>FRONTEND_HOST_PORT</code>, <code>JDBC_HOST_PORT</code>, <code>XMLA_HOST_PORT</code>, <code>MODEL_SERVICE_HOST_PORT</code>). If the runtime database is on another server, restore its step 1 backup into a new database there, keeping its three roles, and point the three <code>RUNTIME_*_DATABASE_URL</code> settings in the recovery <code>.env</code> at it, never at the database the failed upgrade migrated.</li>
+<li>The installer, <code>uninstall.sh</code> and <code>backup_restore.sh</code> prefer an exported <code>COMPOSE_PROJECT_NAME</code>, other <code>COMPOSE_*</code> variable, <code>*_HOST_PORT</code> or <code>ENV_FILE</code> to <code>.env</code>, so a shell that still exports the original values would act on the failed installation. In the recovery folder, define <code>check() { python3 ../../tessallite-community-NEW/installation_files.py check-recovery ../../tessallite-community-OLD . ; }</code> and put <code>check &amp;&amp;</code> before every command: it refuses, and nothing runs, while the shell exports one of those variables or the recovery <code>.env</code> no longer selects the recovery project. Run <code>check &amp;&amp; ./install.sh</code>, then <code>check &amp;&amp; ./uninstall.sh</code> (type <code>YES</code>, keep the volumes), then <code>check &amp;&amp; ENV_FILE=.env ./backup_restore.sh restore-volume ../../tessallite-community-OLD/pre-upgrade.tgz</code>, then <code>check &amp;&amp; ./install.sh</code> and <code>check &amp;&amp; ./healthcheck.sh</code>. If the restore or a check fails, only the recovery installation is affected: run <code>check &amp;&amp; ./uninstall.sh --volumes</code> in the recovery folder, delete the recovery folder and start again from step 2. Once the recovery installation is checked, remove the <code>&lt;volume&gt;_pre_restore_&lt;time&gt;</code> volume the restore kept.</li>
+<li>When the recovery installation passes, sign in and run a known query on its ports. Then stop the failed installation with <code>./uninstall.sh</code> in the new folder, keeping its volumes for investigation. To serve on the original ports, set them back in the recovery <code>.env</code> and run <code>check &amp;&amp; ./install.sh</code> again there. Run later day-2 commands from the recovery folder.</li>
+</ol>
+</li>
+<li>
+<p><strong>GCP:</strong> Follow "Operator image rollback" in the GCP deployment guide, <code>deploy/gcp/README.md</code>. Migrations only move forward, so rolling images back across an incompatible schema change needs a compatible database first. Restoring a hosted database is a separate operation: it names its target database, runs only on an environment designated for resets, and starts only after a backup of the current database has been taken and a test restore of that backup has succeeded. Use the operator-controlled reset that guide describes.</p>
+</li>
+</ul>
+<h2>Which installations can be upgraded</h2>
+<p>Each release can read the databases of recent releases and knows the steps that bring them up to date. A database from a much older release is like a book in an old language: the new release cannot read it, so it leaves it unchanged and refuses to start with it.</p>
+<p>You then see: <code>This release cannot upgrade this database</code>. Your data is still there. Choose one of these:</p>
+<ul>
+<li>Keep using the release that made the database.</li>
+<li>Install the new release with a new, empty database. In the old release, <a href="../modelling/export-and-import-a-project.html">export each project</a>, then import the files into the new installation. The new release may refuse a file from an old release; it then names the part it cannot read.</li>
+</ul>
+<p>Releases before 2.0 cannot be upgraded to 2.0 or later.</p>
+<h2>Related</h2>
+<ul><li><a href="teardown.html">Teardown</a></li><li><a href="deploy-local.html">Deploy Locally</a></li><li><a href="deploy-gcp.html">Deploy on GCP</a></li><li><a href="../integrations/jdbc-connection-guide.html">JDBC Connection Guide</a></li></ul>
+<nav class="page-nav"><a href="teardown.html" class="page-nav-btn prev">&larr; Teardown</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="monitoring-stack.html" class="page-nav-btn next">Monitoring Stack &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

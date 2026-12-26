@@ -1,0 +1,1 @@
+{"verdict": "fail", "reasoning": "The answer swapped two numbers.", "metrics": {"accuracy": 0.2}, "repairable": true, "security_failure": false}

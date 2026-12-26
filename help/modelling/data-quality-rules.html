@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Quality Rules — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Modelling</span> / <span>Data Quality Rules</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">modeller</span><span class="updated">Updated 2026-10-31</span></div>
+    <h1>Data Quality Rules</h1>
+<h2>What this covers</h2>
+<p>A data quality rule checks the results of a model query when you add the rule. The check runs once as the model's Technical persona. Failed or incomplete checks appear in Model Health. Rules do not scan source tables, run after refreshes or run again from a manual check button.</p>
+<h2>Add a rule</h2>
+<p>Modellers can open <strong>Data Quality</strong>, choose <strong>Add Rule</strong>, and select a target type, a field from the current model, and a rule type. The rule list shows the field by name. Columns are shown with their table name. The target identifies a dimension, measure or column of the Technical model view. A column target must back exactly one direct model dimension. Choose the dimension explicitly when several dimensions use that column. Physical-only columns cannot be checked. The model and field must be deployed for their query to be evaluated.</p>
+<p>An existing rule stays in the list while its field name loads. The field cell shows a loading error if the catalogue request fails.</p>
+<p>The Technical persona's own field visibility, filters and row-security settings apply through the normal model query. An unpublished rename or formula edit does not replace the deployed field being checked. A deployment that cannot match the check's captured version produces an incomplete check instead of a different answer.</p>
+<p>A measure is checked at its ordinary model query grain: without grouping, it is one total. It is never replaced with a formula over individual source rows. A range failure on that total contributes one violation. Dimension and column checks use values returned by their model query. Use custom SQL to state a different model query or grouping.</p>
+<h2>Rule types</h2>
+<div class="table-wrapper"><table><thead><tr><th>Rule type</th><th>Check of model query results</th><th>Configuration</th></tr></thead><tbody><tr><td><code>not_null</code></td><td>Count NULL values</td><td>None</td></tr><tr><td><code>unique</code></td><td>Count distinct values occurring more than once</td><td>None</td></tr><tr><td><code>range</code></td><td>Count values outside the supplied bounds</td><td><code>{ "min": 0, "max": 100 }</code>; either bound may be omitted</td></tr><tr><td><code>regex</code></td><td>Count text values that do not match the pattern</td><td><code>{ "pattern": "^[A-Z]{3}$" }</code></td></tr><tr><td><code>custom_sql</code></td><td>Run your model query and read its violation count</td><td><code>{ "sql": "..." }</code></td></tr></tbody></table></div>
+<p>Calculated fields and attribute-backed fields use their normal model expressions, including <code>CASE</code>, <code>NULLIF</code>, <code>COALESCE</code>, <code>LEAST</code> and <code>GREATEST</code>. No separate formula language is needed. A uniqueness rule on a single measure total has no duplicate values; group a custom query explicitly if you want to compare several results.</p>
+<p>Range bounds must be finite numbers, and the minimum cannot exceed the maximum. Tessallite preserves exact BIGINT and decimal thresholds even when they require numeric text to retain every digit. Invalid configuration or an ID outside the model is refused before the rule is saved.</p>
+<h2>Custom SQL</h2>
+<p>Use canonical PostgreSQL SQL and the model's field names. Tessallite translates the query for the source. Return exactly one row and one column containing a nonnegative integer: <code>0</code> means no violations.</p>
+<p>For example, checking the ordinary <code>Profit</code> total of a model named <code>sales</code>:</p>
+<pre><code class="language-sql">SELECT COUNT(*) AS violations
+FROM (SELECT &quot;Profit&quot; AS value FROM sales GROUP BY ()) AS checked
+WHERE value &lt; 0
+</code></pre>
+<p>Two placeholders save typing the names: the check replaces <code>{{model}}</code> with this model's name and <code>{{field}}</code> with the rule's target field, both quoted. The same check written with them:</p>
+<pre><code class="language-sql">SELECT COUNT(*) AS violations
+FROM (SELECT {{field}} AS value FROM {{model}} GROUP BY ()) AS checked
+WHERE value &lt; 0
+</code></pre>
+<p>Inside string literals, quoted identifiers and comments, the check preserves the original text. Outside them, any other <code>{{name}}</code> is refused when the rule is saved.</p>
+<p>Queries use the Technical model surface. Physical source or aggregate table names, session state and write statements are not a separate execution option.</p>
+<h2>Results and Model Health</h2>
+<p>The new rule stores its check time and violation count. Positive counts create violation history and a Model Health issue, including for an informational rule. If the check could not run, the rule list and Model Health show <strong>Could not run</strong> with the reason. A count withheld by access rules is shown as <strong>Result unavailable</strong>. A passing check records zero violations and creates no health issue. An error loading the rule list or its violation history is shown in the affected panel.</p>
+<p>Severity controls the health issue's level. <strong>Report failures as errors</strong> escalates a failed check to error severity. It does not add a query-blocking policy. Disabling a rule hides its active health issue; enabling it restores the recorded finding without running another check.</p>
+<p>Only adding a rule executes a check. Renaming it or changing severity does not. Editing a condition clears its current result and marks it as unchecked in Model Health. To run that condition, or check again after repairing a model/query, delete the rule and add the corrected rule. Clearing violation history retains the saved check result and its health finding. Deleting a rule resolves its health issue.</p>
+<p>A model that is not deployed, a missing Technical persona, an unavailable field or a query error creates an incomplete-check health issue when the rule is added. Deploying or refreshing later does not silently rerun the check.</p>
+<h2>Related</h2>
+<ul><li><a href="view-diagnostics.html">View diagnostics</a></li><li><a href="configure-aggregates.html">Configure aggregates</a></li></ul>
+<nav class="page-nav"><a href="parameterized-filters.html" class="page-nav-btn prev">&larr; Parameterized Filters</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="usage-downstream-assets.html" class="page-nav-btn next">Usage &amp; Downstream Assets &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

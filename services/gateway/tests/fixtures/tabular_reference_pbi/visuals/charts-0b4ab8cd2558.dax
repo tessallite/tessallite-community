@@ -1,0 +1,12 @@
+DEFINE
+	VAR __DS0Core = 
+		SUMMARIZECOLUMNS('modely'[merchant_category], "base_amount", 'modely'[base_amount])
+
+	VAR __DS0BodyLimited = 
+		TOPN(1002, __DS0Core, [base_amount], 0, 'modely'[merchant_category], 1)
+
+EVALUATE
+	__DS0BodyLimited
+
+ORDER BY
+	[base_amount] DESC, 'modely'[merchant_category]

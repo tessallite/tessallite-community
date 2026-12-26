@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Query Log — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Admin</span> / <span>Query Log</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">tenant-admin</span><span class="updated">Updated 2026-05-18</span></div>
+    <h1>Query Log</h1>
+<h2>What this covers</h2>
+<p>The query log records every SQL, DAX, and MDX query that flows through the Tessallite gateway and query-router. This page explains what information is captured, how to filter and search the log, how to export it as CSV, and how to configure retention.</p>
+<h2>Why query logging matters</h2>
+<p>The query log serves three audiences:</p>
+<ul><li><strong>Administrators</strong> need to know which users are running queries, how often, and whether those queries are hitting aggregates or falling through to the source database.</li><li><strong>Modellers</strong> use their own query activity to identify slow queries and discuss acceleration with the tenant administrator.</li><li><strong>Security teams</strong> need a record of which data was accessed, by whom, and whether row-level security rules were applied.</li></ul>
+<p>Without a query log, diagnosing a slow PivotTable refresh or an unexpected data access means searching raw service logs. The query log gives each user a filterable view appropriate to their access.</p>
+<h2>What is captured</h2>
+<div class="table-wrapper"><table><thead><tr><th>Field</th><th>Description</th></tr></thead><tbody><tr><td>Timestamp</td><td>When the query was received.</td></tr><tr><td>User identity</td><td>The effective security identity, including a simulated identity when an administrator uses simulate-as.</td></tr><tr><td>Actor identity</td><td>The authenticated caller, recorded separately in the API and CSV export. Query activity belongs to this caller.</td></tr><tr><td>Protocol</td><td><code>jdbc</code>, <code>xmla</code>, <code>rest</code>, or <code>internal</code>.</td></tr><tr><td>Raw query</td><td>The original SQL, DAX, or MDX text.</td></tr><tr><td>Route type</td><td>How the query was served: <code>source</code> (direct to database), <code>aggregate</code> (hit a pre-built aggregate), <code>pocket</code> (hit a pocket table), <code>named_query</code> (a materialised Named Query table), or <code>composite</code> (an answer combined across fact groups or models). A combined answer is logged as its own line plus one line per part, each part with its own route.</td></tr><tr><td>Served</td><td>Shown in Diagnostics: <strong>Hit</strong> (a ready table served it), <strong>Miss</strong> (the source served it), <strong>Cache</strong> (re-served from the short-term cache). A combined answer is <strong>Hit</strong> when every part was served without the source, <strong>Partial</strong> when some were, and <strong>Miss</strong> when none were. An unrecognised outcome appears as Unknown. Combined-answer lines are left out of Model Health and usage statistics, which count their parts.</td></tr><tr><td>Status</td><td><code>success</code> or <code>error</code>.</td></tr><tr><td>Error type</td><td>If the query failed: <code>timeout</code>, <code>result_too_large</code>, <code>parse_error</code>, <code>auth_error</code>, etc.</td></tr><tr><td>Execution time</td><td>Wall-clock milliseconds from receive to response.</td></tr><tr><td>Rows returned</td><td>Number of result rows.</td></tr><tr><td>Rewritten query</td><td>If the query-router rewrote the SQL (e.g., to target an aggregate), the rewritten version.</td></tr><tr><td>Query fingerprint</td><td>A normalised hash of the query structure, used to group similar queries.</td></tr></tbody></table></div>
+<h2>The internal execution log</h2>
+<p>Besides the query log, the query service keeps an internal execution log in the <code>tessallite_runtime</code> database: one record for each answered query, used by the system for its own bookkeeping. It is written on a best-effort basis. An answer is returned whether or not its record could be written, so the log can never stop a query.</p>
+<p>There is no screen and no API for reading these records. To see what ran, who ran it and how it was served, use the query log on this page. Query-log retention and CSV export do not touch the internal log; its records are removed after 30 days by default.</p>
+<h2>Accessing the query log</h2>
+<p>Open any model in the Explorer. The Diagnostics panel appears in the lower section. Select the <strong>Query Log</strong> tab.</p>
+<p>The query log is scoped to the current project. Users with project access see only their own query activity, including the original query, route, status and timings. The user filter narrows this activity; it never grants access to another user’s records. MCP query history uses the same access rules. Simulate-as activity belongs to the administrator who submitted it, including failed queries. Activity belongs to the original account even if a new account is created with the same email. Records that lack verified account ownership, including older records that stored only an email, are available only to tenant administrators.</p>
+<p>Tenant administrators can see all users’ activity in the project and its full diagnostics. For other users, rewritten source SQL, applied row-security rules, detailed errors and aggregate or pocket IDs are withheld. CSV export, stored route traces and miss logs require tenant administrator access.</p>
+<h2>Filtering</h2>
+<p>All selected filters apply together.</p>
+<div class="table-wrapper"><table><thead><tr><th>Filter</th><th>Behaviour</th></tr></thead><tbody><tr><td><strong>From / To</strong></td><td>Date-time range. Only queries within this window are shown.</td></tr><tr><td><strong>User</strong></td><td>Partial text match against the user identity field.</td></tr><tr><td><strong>Client</strong></td><td>Choose Unlabelled JDBC or XMLA to see wire queries with no recorded client kind. The same filter applies to CSV exports.</td></tr><tr><td><strong>Status</strong></td><td>Dropdown: All, Success, Error.</td></tr><tr><td><strong>Route</strong></td><td>Dropdown: All, Source, Aggregate, Pocket.</td></tr><tr><td><strong>Error type</strong></td><td>Available via the API: exact match against the error type field.</td></tr><tr><td><strong>Model</strong></td><td>Available via the API: filter to a single model within the project.</td></tr></tbody></table></div>
+<p>Type a date range and press Enter or click away to apply. Text filters apply as you type with a short debounce.</p>
+<h2>Viewing query details</h2>
+<p>Click any row to open the detail dialog. Available details depend on your access:</p>
+<ul><li>Status, route type, protocol, execution time, and rows returned as badges.</li><li>The user identity (if present).</li><li>The full original query text.</li><li>The rewritten query (if the query-router rewrote it).</li><li>Error type and error detail (for failed queries).</li><li>Aggregate or pocket ID (if the query hit a cached result).</li><li>The query fingerprint.</li></ul>
+<h2>Field surface</h2>
+<p>The <strong>Field surface</strong> tab in Diagnostics lists the measures, dimensions and hierarchies that the persona and fact group selected in the Model Builder header can use on the deployed model, as the model service binds them. Fields hidden from that persona are not listed; their count is shown instead. Deploy the model first.</p>
+<h2>CSV export</h2>
+<p>Tenant administrators can click the download icon in the toolbar to export the current filtered view as a CSV file. The table shows 100 matches per page. From and To use local time and include the selected minutes. CSV exports contain up to the newest 50,000 matching rows across all pages. The page and the last CSV line indicate when older results were omitted. Narrow the date range to retrieve them. The columns are listed below.</p>
+<p><code>created_at</code>, <code>user_identity</code>, <code>protocol</code>, <code>raw_query</code>, <code>route_type</code>, <code>status</code>, <code>error_type</code>, <code>execution_ms</code>, <code>rows_returned</code>, <code>query_fingerprint</code></p>
+<p>Use the filters to narrow the export before downloading. For large tenants with millions of queries, apply a date range to keep the export manageable.</p>
+<h2>Retention</h2>
+<p>The <code>query_log.retention_days</code> tenant setting controls how long query logs are kept:</p>
+<ul><li>Default: <strong>90 days</strong>.</li><li>Minimum: <strong>30 days</strong>.</li><li>Set to <strong>0</strong> for indefinite retention (logs are never auto-deleted).</li></ul>
+<p>A daily scheduler job (<code>query_log_purge</code>) deletes query log entries and their associated route log entries older than the retention threshold. The job runs once per day per tenant at 05:30 UTC.</p>
+<p>In <strong>System Admin → Workspaces</strong>, open <strong>Audit and query log settings</strong> for the workspace and save <strong>Query log retention</strong>. Only a system administrator can change it. The next daily cleanup uses the saved period.</p>
+<h2>API reference</h2>
+<div class="table-wrapper"><table><thead><tr><th>Method</th><th>Endpoint</th><th>Purpose</th></tr></thead><tbody><tr><td>GET</td><td><code>/api/v1/projects/{project_id}/logs/queries</code></td><td>List query logs (paginated). Params: <code>model_id</code>, <code>status</code>, <code>error_type</code>, <code>route_type</code>, <code>user_identity</code>, <code>date_from</code>, <code>date_to</code>, <code>page</code>, <code>page_size</code>.</td></tr><tr><td>GET</td><td><code>/api/v1/projects/{project_id}/logs/queries/export</code></td><td>CSV download with the same filter parameters.</td></tr><tr><td>GET</td><td><code>/api/v1/projects/{project_id}/logs/misses</code></td><td>List query miss logs (cache misses tracked by the optimizer).</td></tr></tbody></table></div>
+<p>All endpoints require authentication and project membership.</p>
+<h2>Best practices</h2>
+<ul><li><strong>Review the hit/miss ratio regularly.</strong> A high miss rate means queries are bypassing aggregates and hitting the source database directly. Use the route filter to isolate misses and check whether the optimizer has candidates queued.</li><li><strong>Export before retention purges.</strong> If you need query logs for capacity planning or billing, schedule a periodic CSV export. The query log is not a permanent archive.</li><li><strong>Use the user filter for access reviews.</strong> Filter by a specific user to see what data they queried and when.</li><li><strong>Set retention to match your needs.</strong> 90 days is sufficient for most operational use. Extend to 365 for compliance-heavy environments.</li></ul>
+<h2>Related</h2>
+<ul><li><a href="audit-log.html">Audit Log</a> — platform action audit trail (separate from query execution logs)</li><li><a href="workspace-settings.html">Workspace Settings</a></li></ul>
+<nav class="page-nav"><a href="audit-log.html" class="page-nav-btn prev">&larr; Audit Log</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="alert-configuration.html" class="page-nav-btn next">Alert Configuration &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

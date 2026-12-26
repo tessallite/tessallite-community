@@ -1,0 +1,1 @@
+Screenshot of the Sources & Targets panel in the Model Builder after "Add tables" was chosen. Below the tables that the model already has, a schema filter, an exact table name field and a Scan button are shown, followed by the list of tables found in the source, each with a check box. Dimensions: 1280x800px.

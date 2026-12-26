@@ -1,0 +1,7 @@
+DEFINE
+VAR __A = SUMMARIZECOLUMNS('modely'[account_type], "x", 'modely'[base_amount])
+VAR __B = SELECTCOLUMNS(FILTER(SUMMARIZECOLUMNS('modely'[account_type], 'modely'[auth_method], "base_amount", 'modely'[base_amount]), 'modely'[auth_method] <> "BIO"), "'modely'[account_type]", 'modely'[account_type], "'modely'[auth_method]", 'modely'[auth_method], "base_amount", [base_amount])
+VAR __S = TOPN(2, SUMMARIZE(__B, 'modely'[auth_method]), 'modely'[auth_method], 1)
+EVALUATE NATURALLEFTOUTERJOIN(__A, SUBSTITUTEWITHINDEX(__B, "ColumnIndex", __S, 'modely'[auth_method], ASC))
+EVALUATE SUBSTITUTEWITHINDEX(__B, "ColumnIndex", __S, 'modely'[auth_method], DESC)
+EVALUATE __S

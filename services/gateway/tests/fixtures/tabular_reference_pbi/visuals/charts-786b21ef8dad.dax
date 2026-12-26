@@ -1,0 +1,12 @@
+DEFINE
+	VAR __DS0Core = 
+		SUMMARIZECOLUMNS('modely'[customer_segment], "base_amount", 'modely'[base_amount])
+
+	VAR __DS0BodyLimited = 
+		TOPN(1002, __DS0Core, 'modely'[customer_segment], 1)
+
+EVALUATE
+	__DS0BodyLimited
+
+ORDER BY
+	'modely'[customer_segment]

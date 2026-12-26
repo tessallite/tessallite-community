@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Known Limitations — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Concepts</span> / <span>Known Limitations</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">All users</span></div>
+    <h1>Known Limitations</h1>
+<h2 id="what-this-covers">What this covers</h2>
+<p>These are the current limits to check when a result comes from a stored aggregate or pocket, when you model data, or when you connect a client. Each section links to the feature it affects.</p>
+<p>For example, a source may return a very large whole-number total while the database storing its aggregate raises an overflow error. A connection warning may flag the risk; check the route and use the source when you need to investigate such an extreme total.</p>
+<h2 id="data-types-and-numbers-on-another-connection">Data types and numbers on another connection</h2>
+<p>See <a href="../modelling/configure-aggregates.html">Configure aggregates</a>, <a href="../modelling/configure-pocket-tables.html">Configure pocket tables</a>, <a href="aggregates.html">Aggregates</a>, and <a href="../modelling/add-a-data-source.html#measured-behaviour">Measured behaviour</a>.</p>
+<p>When an aggregate is stored on another connection, Tessallite chooses a physical type for each stored statistic. SUM, MIN and MAX follow the source column: an exact decimal keeps its scale where the storing database can represent it, a floating-point column stays floating point, and an integer stays whole. SUM of an integer uses a widened exact decimal type; MIN and MAX use a whole-number type. If the source numeric type is unknown, these statistics use an exact decimal with nine decimal places. In the table, <code>s</code> is the source column's decimal scale; BigQuery chooses <code>p</code> from its available NUMERIC or BIGNUMERIC range. A build cannot use an exact type that would lose a required decimal place.</p>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>Storing database</th>
+<th>Exact SUM/MIN/MAX and integer SUM</th>
+<th>Integer MIN/MAX</th>
+<th>Floating SUM/MIN/MAX</th>
+<th>AVG</th>
+<th>COUNT and COUNT(DISTINCT)</th>
+<th>Percentile</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PostgreSQL</td>
+<td><code>NUMERIC(38,s)</code></td>
+<td><code>BIGINT</code></td>
+<td><code>DOUBLE PRECISION</code></td>
+<td><code>DOUBLE PRECISION</code></td>
+<td><code>BIGINT</code></td>
+<td><code>DOUBLE PRECISION</code></td>
+</tr>
+<tr>
+<td>Redshift</td>
+<td><code>DECIMAL(38,s)</code></td>
+<td><code>BIGINT</code></td>
+<td><code>DOUBLE PRECISION</code></td>
+<td><code>DOUBLE PRECISION</code></td>
+<td><code>BIGINT</code></td>
+<td><code>DOUBLE PRECISION</code></td>
+</tr>
+<tr>
+<td>BigQuery</td>
+<td><code>NUMERIC(p,s)</code> or <code>BIGNUMERIC(p,s)</code></td>
+<td><code>INT64</code></td>
+<td><code>FLOAT64</code></td>
+<td><code>FLOAT64</code></td>
+<td><code>INT64</code></td>
+<td><code>FLOAT64</code></td>
+</tr>
+<tr>
+<td>Snowflake</td>
+<td><code>NUMBER(38,s)</code></td>
+<td><code>BIGINT</code></td>
+<td><code>FLOAT</code></td>
+<td><code>FLOAT</code></td>
+<td><code>NUMBER</code></td>
+<td><code>FLOAT</code></td>
+</tr>
+<tr>
+<td>Spark and Databricks</td>
+<td><code>DECIMAL(38,s)</code></td>
+<td><code>BIGINT</code></td>
+<td><code>DOUBLE</code></td>
+<td><code>DOUBLE</code></td>
+<td><code>BIGINT</code></td>
+<td><code>DOUBLE</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>These are stored types, not a promise that every percentile query can use an aggregate. <a href="../modelling/configure-aggregates.html">Configure aggregates</a> explains which statistics can answer at a matching grain.</p>
+<p>For aggregates and pockets, exact numbers stored and rolled up in exact types must equal the source exactly. A floating-point value, or a value accumulated in a different order or type, counts as equal when it agrees with the source to 12 significant digits. AVG of a whole-number measure read from an aggregate is floating point and agrees with the source to 12 significant digits, with one exception on BigQuery, Databricks and Spark: these databases round each whole number to floating point as they add it up, while an aggregate keeps the exact SUM and COUNT and divides once. For values larger than 2^53 (about 9 quadrillion) that partly cancel, the two answers can differ; for example, the source can return 0.0 where the aggregate returns 0.5. Values within that range are unaffected. At the aggregate's own grain Tessallite can read its AVG column; at a coarser grain it divides the stored SUM by the stored COUNT rather than averaging averages. On Redshift, an aggregate cannot return the source's exact average of a whole-number or decimal measure: dividing a stored total by its count cannot keep the source's decimal places within Redshift's 38 digits. Such averages are answered from the source, and the route reason names the measured difference. A pocket table on Redshift still answers them.</p>
+<p>A narrower stored type can overflow when the source does not. The reverse can also happen: the source may raise an error on SUM overflow while the storing database widens and returns a number. These extreme-value differences are a known limitation. Tessallite probes sums beyond 32-bit and 64-bit whole-number ranges and shows a connection warning when a 64-bit sum raises an overflow error. An overflow probe that fails for another reason does not produce the general behaviour-check warning, because overflow is not compared. Tessallite never compares overflow between connections to decide whether an aggregate or pocket can answer. Other measured differences can still send a query to the source; the route reason explains why.</p>
+<p><strong>Dates and times.</strong> A date or time column stored in an aggregate or pocket on another connection keeps its kind: a date stays a date, a timestamp without a time zone stays a clock time, and a timestamp with a time zone stays a point in time. The storing database writes it in its own type:</p>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>Storing database</th>
+<th>Date</th>
+<th>Timestamp without time zone</th>
+<th>Timestamp with time zone</th>
+<th>Time of day</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PostgreSQL</td>
+<td><code>DATE</code></td>
+<td><code>TIMESTAMP</code></td>
+<td><code>TIMESTAMPTZ</code></td>
+<td><code>TIME</code></td>
+</tr>
+<tr>
+<td>Redshift</td>
+<td><code>DATE</code></td>
+<td><code>TIMESTAMP</code></td>
+<td><code>TIMESTAMPTZ</code></td>
+<td><code>TIME</code></td>
+</tr>
+<tr>
+<td>BigQuery</td>
+<td><code>DATE</code></td>
+<td><code>DATETIME</code></td>
+<td><code>TIMESTAMP</code></td>
+<td><code>TIME</code></td>
+</tr>
+<tr>
+<td>Snowflake</td>
+<td><code>DATE</code></td>
+<td><code>TIMESTAMP_NTZ</code></td>
+<td><code>TIMESTAMPTZ</code></td>
+<td><code>TIME</code></td>
+</tr>
+<tr>
+<td>SQL Server</td>
+<td><code>DATE</code></td>
+<td><code>DATETIME2</code></td>
+<td><code>DATETIMEOFFSET</code></td>
+<td><code>TIME</code></td>
+</tr>
+<tr>
+<td>Spark and Databricks</td>
+<td><code>DATE</code></td>
+<td><code>TIMESTAMP_NTZ</code></td>
+<td><code>TIMESTAMP</code></td>
+<td><code>TIMESTAMP</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>These are different representations of the same value. Three differences can show: for the supported timestamp and time types, database drivers return fractional seconds to microseconds, and a copy on another connection stores those values to microseconds. A copy built on the same connection may retain finer digits inside its table, even though its returned values still pass through the driver. When a source holds finer values (Snowflake nanoseconds or SQL Server 100-nanosecond steps), a query that groups, counts or filters on values differing only below a microsecond can give a different result from a copy that holds them as one value. Optional preview timestamp types with more than six fractional digits (for example Databricks <code>TIMESTAMP_NTZ(7)</code> to <code>TIMESTAMP_NTZ(9)</code>) are not supported for copies: their driver returns nanoseconds, so a copy on another connection can hold a different value. Spark and Databricks have no time-of-day type, so a time of day is stored as a timestamp and carries a date part. Each database displays a timestamp with a time zone in its own format.</p>
+<p><strong>Expressions in a query.</strong> When an aggregate or pocket on another connection answers a query, the storing database evaluates the query's own expressions with its own types:</p>
+<ul>
+<li>An explicit cast follows the storing database's type. <code>CAST(x AS REAL)</code> is a 4-byte value on PostgreSQL and Redshift but an 8-byte value on BigQuery and Snowflake, so digits after about the seventh can differ.</li>
+<li>A plain decimal number such as <code>1.1</code> is an exact decimal on PostgreSQL and a floating-point number on BigQuery. In ordinary use the results agree to 12 significant digits; subtracting two nearly equal, very large numbers can give a different answer.</li>
+<li>Time-of-query functions such as <code>NOW()</code> and <code>CURRENT_DATE</code> are evaluated in the time zone set on the connection that answers. When a source and the connection that stores its copies use the same time zone, the values agree and only their representation differs. Set both connections to the same time zone.</li>
+<li>Functions that return a new value on every run, such as <code>RANDOM()</code>, are not compared between connections: the source itself returns a different value each time.</li>
+</ul>
+<p><strong>Whole numbers that are too big, on Snowflake.</strong> PostgreSQL stops with "out of range" when a whole number does not fit its type. Snowflake keeps every whole number in one very large type, so it returns the larger number instead. For example, <code>CAST(40000 AS SMALLINT)</code> is an error on PostgreSQL and 40000 on Snowflake. The number is correct; only the error is missing. This applies to conversions, to changing the sign and to adding, subtracting and multiplying. Comparisons with <code>ANY</code> and <code>ALL</code> report the error on both. If you need a limit, write it as a condition, such as <code>amount &lt;= 32767</code>. See <a href="exact-numbers.html">Exact Numbers from Every Route</a>.</p>
+<p><strong>Ratios, rounding and text on Redshift.</strong> Redshift has its own rules for stored data:</p>
+<ul>
+<li>Dividing one decimal total by another can keep only four decimals. A ratio of 0.83472 is returned as 0.8347, and a ratio of 0.00014 as 0.0001. This is Redshift's own arithmetic and applies in every tool. For very small ratios, use a <code>DOUBLE PRECISION</code> column for the measure above the line; the result then has about 15 digits.</li>
+<li>It ignores spaces at the end of a text, so <code>East</code> and <code>East</code> followed by a space are one group. PostgreSQL and most other databases keep them apart.</li>
+<li>It rounds halves of floating-point numbers, and converts halves to whole numbers, differently from PostgreSQL.</li>
+</ul>
+<p>When the source is Redshift and the aggregate or pocket is on another type of database, or the other way round, the source answers every query that groups, filters or sorts by text, divides, rounds or converts to a whole number. Copies stored on Redshift for a Redshift source are not affected, except averages, which the source always answers.</p>
+<p>Measured behaviour is kept with each connection. After an upgrade that changes how Tessallite measures or rolls up a value, test the connection again: this refreshes its measured behaviour, so operations the new version supports can be answered from aggregates. Until then the source answers those queries with the correct result.</p>
+<h2 id="pocket-tables">Pocket tables</h2>
+<p>See <a href="../modelling/configure-pocket-tables.html">Configure pocket tables</a>.</p>
+<ul>
+<li><strong>A query uses one pocket.</strong> A query whose rows span two pockets is answered from the source.</li>
+<li><strong>No <code>OR</code> in a pocket filter.</strong> Conditions use <code>AND</code>; use a literal <code>IN (...)</code> list for values of one column. Queries with unsupported <code>OR</code> shapes use the source.</li>
+<li><strong>No predicate subqueries.</strong> <code>col IN (SELECT ...)</code> is refused; write a literal list.</li>
+<li><strong>No set operations.</strong> One SELECT copies each matching model row once and retains repeated rows. <code>UNION</code> and overlapping <code>UNION ALL</code> slices cannot build a pocket.</li>
+<li><strong>Size can change.</strong> The pre-build row measurement and byte estimate describe the current source. Refresh checks actual rows and storage again before admission.</li>
+<li><strong>Serving still needs proof.</strong> Persona binding, CLS, RLS, population, version, freshness and connection behaviour gates apply to merged, relaxed and whole-model pockets.</li>
+<li><strong>Demand and hits are separate.</strong> Demand is eligible source traffic in the optimizer window; a hit is a query a pocket actually served.</li>
+</ul>
+<h2 id="measure-query-panel">Measure Query Panel</h2>
+<p>See <a href="../modelling/measure-query-panel.html">Measure Query Panel</a>.</p>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Current behaviour or limitation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Multiple measures per view</td>
+<td>Add several measures; reorder and remove each independently.</td>
+</tr>
+<tr>
+<td>Same measure under multiple aggregate functions</td>
+<td>Add a measure more than once, each with its own function (SUM, AVG, MAX…).</td>
+</tr>
+<tr>
+<td>Built-in Record Count column</td>
+<td><code>COUNT(*)</code> per cell is additive in totals.</td>
+</tr>
+<tr>
+<td>Multi-row and multi-column dimensions</td>
+<td>Cross-tab layout is supported.</td>
+</tr>
+<tr>
+<td>In-grid row hierarchy drill-down</td>
+<td>Walk a hierarchy on rows (Year → Month → Day) with a hover hint and breadcrumb; the query re-runs on each step.</td>
+</tr>
+<tr>
+<td>Global slicers</td>
+<td>Global slicers work; saved slicer presets are unavailable.</td>
+</tr>
+<tr>
+<td>Subtotals and grand totals</td>
+<td>Totals work; alternate total functions such as averages or medians of subtotals are unavailable.</td>
+</tr>
+<tr>
+<td>Time variants (YTD, YoY and others)</td>
+<td>Built-in variants work. Custom user-defined variant formulas are unavailable; use a calculated measure.</td>
+</tr>
+<tr>
+<td>Excel (XLSX), CSV and JSON export</td>
+<td>All three formats export every measure, the totals and the current sort.</td>
+</tr>
+<tr>
+<td>Saved views</td>
+<td>Save a pivot layout, including its stable sort target and direction, and reload it later or copy a shareable link.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="model-lineage">Model lineage</h2>
+<p>See <a href="../modelling/view-model-lineage.html">View Model Lineage</a>.</p>
+<ul>
+<li>The lineage view is read-only. All changes to the model are made in the Canvas view.</li>
+<li>The graph reflects only the saved model state. Unsaved Canvas changes do not appear.</li>
+<li>Query patterns (which BI queries matched which aggregates) are visible in the Optimizer panel, not in the lineage view.</li>
+<li>Auto-created aggregates from the Optimizer appear in the lineage graph alongside manually configured ones. There is no visual distinction in the lineage view between the two origins; check the Aggregates list in the Toolbelt to see the origin label.</li>
+</ul>
+<h2 id="time-variants-partial-and-sparse-windows">Time variants: partial and sparse windows</h2>
+<p>See <a href="../modelling/configure-time-variants.html">Configure Time Variants</a>.</p>
+<p>Rolling windows count calendar periods. The visible values come from the persona model with its default filters and row security. A report filter on the period still allows earlier periods to contribute.</p>
+<h3 id="the-start-of-a-series">The start of a series</h3>
+<p>A trailing or moving window uses up to N members, including the current member. At the start of the series it uses the members available so far: a moving average with N = 6 averages one member at the first period and three at the third. Its name does not indicate that an early window is partial.</p>
+<h3 id="gaps-in-an-existing-series">Gaps in an existing series</h3>
+<p>A gap has the same effect whether it affects one product or the whole report.</p>
+<ul>
+<li>A three-month trailing sum at April covers February, March and April. If March is missing, it adds February and April. January stays outside the window.</li>
+<li>The corresponding moving average averages the available non-NULL monthly values. With no values in the window, both measures are empty.</li>
+<li><code>lag</code> and <code>pct_change</code> use the preceding model member. If that member is missing in the output group, the comparison is empty. <code>pct_change</code> is also empty when the preceding value is zero or NULL.</li>
+</ul>
+<p>For a custom hierarchy, publish a supported calendar before using a rolling window. A calendar alone does not supply zero values.</p>
+<h2 id="canvas-undo-and-redo">Canvas undo and redo</h2>
+<p>See <a href="../modelling/canvas-undo-redo.html">Canvas Undo/Redo</a>.</p>
+<ul>
+<li>Only content edits recorded by their owning panels are replayable. A scoped step with missing or unavailable declared targets is refused with a reason; undo/redo never changes your grants.</li>
+<li>The stack has a fixed maximum depth. Very long editing sessions may lose the earliest steps.</li>
+<li>The history stack clears on reload or when you switch to a different model (the <em>results</em> of your undos are kept; see <a href="../modelling/canvas-undo-redo.html">Canvas Undo/Redo</a>).</li>
+</ul>
+<h2 id="dbt-import">dbt import</h2>
+<p>See <a href="../modelling/import-from-dbt.html">Import from dbt</a>.</p>
+<ul>
+<li>The importer maps structure and definitions, not data. You still bind a live connection to query.</li>
+<li>Complex metric types (ratio, derived, cumulative) generate warnings and may need to be re-expressed as calculated measures or time variants.</li>
+<li>dbt tests and freshness checks are not imported; use <a href="../modelling/data-quality-rules.html">Data Quality Rules</a> for equivalent validation in Tessallite.</li>
+</ul>
+<h2 id="data-preview">Data preview</h2>
+<p>See <a href="../modelling/data-preview.html">Data Preview</a>.</p>
+<ul>
+<li><strong>Reads source rows for modelling checks.</strong> Each page load issues a limited preview query through Tessallite's source preview path. This is not cached and not aggregate-routed.</li>
+<li><strong>Large tables may be slow.</strong> On BigQuery or Spark sources, even a <code>LIMIT 100</code> query has a minimum latency due to job startup overhead.</li>
+<li><strong>No filtering or sorting.</strong> The preview shows raw data in source order. For filtered or sorted views, use the Measure Query Panel.</li>
+<li><strong>Row security not applied.</strong> The preview shows source rows regardless of persona or row security rules. It is a modeller tool, not an end-user view.</li>
+<li><strong>Modeller role required.</strong> Because the preview reads the physical table with no persona, column security or row security applied, it is restricted to the modeller role and above. A viewer is not offered the Preview Data button and a viewer's request is rejected.</li>
+</ul>
+<h2 id="personas">Personas</h2>
+<p>See <a href="../modelling/configure-personas.html">Configure Personas</a>.</p>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>Limitation</th>
+<th>Impact</th>
+<th>Workaround</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Audience-role matching is union-based.</strong></td>
+<td>A user carrying multiple roles sees every persona that any of their roles advertises.</td>
+<td>Keep role strings narrow; avoid multi-audience superuser JWTs.</td>
+</tr>
+<tr>
+<td><strong>Per-connection binding ships via catalog name.</strong></td>
+<td>Each persona is a separate virtual catalog (<code>&lt;tenant&gt;__&lt;project&gt;__&lt;model&gt;__&lt;persona&gt;</code>). External BI tools (Excel, Power BI, JDBC clients) pick a persona by connecting to the matching catalog, not by sending a header.</td>
+<td>Point each audience's connection string at the persona catalog intended for it.</td>
+</tr>
+<tr>
+<td><strong>Hidden (<code>is_hidden</code>) applies to everyone.</strong></td>
+<td>A hidden measure is refused for every caller except the built-in Technical persona.</td>
+<td>Use a persona allow-list or a data-tag restriction when the intent is "this audience must not read it" but others may.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="drill-through">Drill-through</h2>
+<p>See <a href="../modelling/drill-through.html">Drill-through</a>.</p>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>Limitation</th>
+<th>Impact</th>
+<th>Workaround</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No multi-fact joins in drill</td>
+<td>The drilled rows come from a single source fact (possibly with the override + join-path expansion documented in <a href="../modelling/curate-drill-through.html">Curate drill-through</a>)</td>
+<td>Drill each measure separately for cross-fact investigations</td>
+</tr>
+<tr>
+<td>Per-page limit ≤ 10 000</td>
+<td>Very large drills are paginated, not one-shot</td>
+<td>Use the page-aware API, or export the underlying pivot via CSV</td>
+</tr>
+<tr>
+<td>Drill reflects the <strong>deployed</strong> model</td>
+<td>Drill picks its dimensions and detail columns from the deployed version of the model. An edit you have not deployed yet (a renamed dimension, a re-ordered hierarchy level, a changed drill-through set) is not reflected, and a drill that references a not-yet-deployed object returns a binding error rather than a partial result</td>
+<td>Deploy the model, then drill</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="row-security">Row security</h2>
+<p>See <a href="../modelling/configure-row-security.html">Configure Row Security</a>.</p>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>Limitation</th>
+<th>Impact</th>
+<th>Workaround</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Every scanned table must expose the security dimension column.</strong> The Router ANDs the predicate (referenced by the path's last segment, e.g. <code>region.region_code</code> → <code>region_code</code>) into the WHERE of every SELECT that reads a physical table.</td>
+<td>If a scanned scope does not expose that column, the source database rejects the query with "column does not exist" — it fails <strong>closed</strong>, never returning unfiltered rows. Query shapes the Router cannot safely constrain are rejected with a <code>row_security_unsupported_shape</code> error.</td>
+<td>Ensure the fact table exposes the security column, or rewrite the query as a plain SELECT (or a UNION of plain SELECTs) over the model.</td>
+</tr>
+<tr>
+<td><strong>Aggregate and pocket fast paths are used under row security only when they can be proved safe.</strong> An aggregate needs every security column in its grouping; a pocket needs to be a straight row-preserving copy whose recorded materialised columns include every security column, matched exactly (including upper/lower case).</td>
+<td>A filtered audience gets the fast answer when the proof holds and the source-speed answer when it does not — never a wrong or unfiltered one. A pocket that drops or renames the security column, or whose column record is missing or out of date, quietly routes to source.</td>
+<td>If a filtered audience is slower than you expect, check that the security dimension column is actually materialised in the aggregate's grain or the pocket's copy, spelled identically. A per-audience pre-filtered pocket is still a good option when the general artifact cannot carry the column.</td>
+</tr>
+<tr>
+<td><strong>Decimal and floating-point row-security columns use the source when a copy is on a different connection.</strong></td>
+<td>A query under a row-security rule on such a column is answered from the source when the aggregate or pocket is stored on a different connection. This includes decimals with no decimal places, such as NUMERIC(10,0) or Snowflake NUMBER(38,0).</td>
+<td>Integer-typed security columns (such as INT and BIGINT) can be answered from the copy when its stored type holds every source value.</td>
+</tr>
+<tr>
+<td><strong>Each table must be classified correctly as a fact table or a dimension table.</strong> Row security trusts the classification. A dimension table is treated as holding one row per key (one row per customer, per region), so joining it never repeats your fact rows.</td>
+<td>If a table that holds several rows per key (for example a second table of transactions or balances) is classified as a dimension, a filtered user's totals can be counted more than once. Tessallite cannot detect this when the join has no declared cardinality and no key information.</td>
+<td>Classify every table that holds measures over many rows as a <strong>fact</strong> table, or declare the join's cardinality (for example many-to-one). Checking the classification is the modeller's job.</td>
+</tr>
+<tr>
+<td><strong>A number in a rule must compare exactly with its security column.</strong> On a numeric security column, a rule value is compared as a number of the column's own type: a whole number for an integer column, the column's precision and scale for a decimal column, the column's width for a floating-point column. A value that does not fit, for example 1.5 for an integer column or 1.234 for a column with two decimal places, is refused when the rule is compiled.</td>
+<td>A rule on a decimal column whose precision and scale are not recorded is refused with "the security column's decimal precision and scale are unknown; sync the table's columns so they are recorded". This affects older models on Snowflake (bare NUMBER or DECIMAL), SQL Server (bare DECIMAL or NUMERIC), and Redshift, Databricks or Spark decimals recorded without a size. On a PostgreSQL <code>money</code> column the rule value is converted to money the way PostgreSQL converts a query parameter: the server's money setting decides the decimal places, and a value with more decimals is rounded. On a server with two decimals, a rule value of 1.255 becomes 1.26 and selects the 1.26 rows. Such rules are answered from the source, never from a copy stored in another database. Queries for the affected users fail; they never return unfiltered rows.</td>
+<td>Open the table in the model and sync its columns, which records the precision and scale. A PostgreSQL <code>money</code> column as a security key is not advised; use a numeric column. If you keep one, write rule values with no more decimals than the server's money setting; whole amounts are always safe. PostgreSQL decimals without a declared size, BigQuery NUMERIC and BIGNUMERIC, and SQL Server <code>money</code> keep working without a sync.</td>
+</tr>
+<tr>
+<td><strong>Roles are strings carried on the JWT.</strong> No central role registry today.</td>
+<td>Typos in <code>applies_to_roles</code> silently match nothing.</td>
+<td>Keep a canonical list of role strings in the team's runbook and use Simulate as user to check each rule.</td>
+</tr>
+<tr>
+<td><strong>One security dimension per rule.</strong> A rule filters on exactly one <code>dimension_path</code>.</td>
+<td>Compound restrictions need more than one rule.</td>
+<td>Author a wildcard (AND floor) plus named grants (OR entitlements), or a single <code>and(...)</code> DSL expression. Named grants for a multi-role user union; they do not intersect.</td>
+</tr>
+<tr>
+<td><strong>Embed sessions apply row-security rules only when the embed token carries a security subject.</strong> When you mint an embed token you can set an <code>rls</code> subject — a role, a set of groups, and/or a set of claims — for the end user the token represents. That subject drives <code>role_predicate</code> / <code>idp_group</code> / <code>saml_claim</code> / <code>oidc_scope</code> rules exactly like an ordinary sign-in does. If you leave the subject off, the embedded view carries no role/group/claim.</td>
+<td>On a model that has row-security rules, an embed token <strong>without</strong> a matching subject is denied every row (it fails closed) — it never sees the unrestricted set.</td>
+<td>Set the <code>rls</code> subject on the embed token to the role/groups/claims the end user should be filtered by. Embed persona default filters still apply as an additional layer.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="web-browsers">Web browsers</h2>
+<p>The web application supports current Chrome, Edge and Firefox, and Safari 16.4 or later. Safari 16.4 shipped with macOS Ventura 13.3 and iOS 16.4.</p>
+<ul>
+<li>On an older Safari, such as an iPad that has not been updated past iOS 16.3, parts of the application can fail to load. For example, the Builder canvas or formatted text may not appear.</li>
+<li>Update Safari, or use another supported browser.</li>
+</ul>
+<h2 id="bi-tool-compatibility">BI tool compatibility</h2>
+<p>See <a href="../integrations/bi-compatibility.html">BI Tool Compatibility Matrix</a>.</p>
+<ul>
+<li>JDBC clients see a flat relational view. Hierarchies and measure formatting defined in the semantic model are not exposed over the PostgreSQL wire protocol.</li>
+<li>XMLA connections require models to be deployed (published). JDBC connections also require deployment.</li>
+<li>MDX <code>Descendants(set, level)</code> is unavailable on a report axis or slicer. Use your client's hierarchy expand or drill action (<code>DrilldownMember</code>) to display the next level. An unsupported selection returns an explanation before a data query runs.</li>
+<li>An MDX set that filters or ranks (<code>Filter</code>, <code>TopCount</code>, <code>BottomCount</code>) cannot also name the total of the same field, for example <code>Filter({[Region].[Region].[All]}, [Measures].[Sales] &gt; 500)</code>. The message names the level to write instead: <code>[Region].[Region].[Region].Members</code>. Ask for the total in a separate statement.</li>
+<li>In MDX and in cube formulas, <code>.Members</code> of a field that is not a hierarchy means the members of the field without the total. For example, <code>TopCount([Region].[Region].Members, 5, [Measures].[Sales])</code> returns five regions. Other OLAP servers can count the total as one of the five. To show the total beside the full list, name it: <code>{[Region].[Region].[All], [Region].[Region].[Region].Members}</code>. Beside a filtered or ranked list, ask for the total in a separate statement or cell. Two or more <code>.Members</code> lists crossed with <code>CrossJoin</code> do include their totals, because Excel shows them as subtotals.</li>
+<li>Concurrent connection limits depend on the gateway configuration and deployment scale.</li>
+<li>A metadata statement that the gateway answers itself (a table or column listing) is stopped after 10 seconds by default, and may return at most as many rows as the JDBC portal row buffer cap and as many bytes as the query byte ceiling allow. In such statements, regular-expression matches (<code>~</code>, <code>~*</code>) do not support back-references or look-around. The cursors a JDBC connection keeps open inside a transaction share those two limits; a result that does not fit beside them is refused until a cursor is closed or the transaction ends.</li>
+<li>Direct Data Studio live-product validation is still pending recorded evidence. The optional generated-LookML relation surface is default-off and rejects unsupported symmetric-aggregate window shapes instead of executing uncertain results.</li>
+</ul>
+<h2 id="filters-with-many-members">Filters with many members</h2>
+<p>A filter can select up to 1,000 members of one field. A filter that selects more is refused. Tessallite tells you how many you selected and never leaves members out by itself.</p>
+<p><em>Example:</em> a shop has 12,000 products. A filter that names 1,001 of them is refused. A filter on 20 product groups works, and so does a condition such as "price greater than 10". A report without a filter works too, and lists all 12,000 products.</p>
+<ul>
+<li><strong>What to do.</strong> Filter on a higher level, use a condition such as a range, or remove the filter to see everything.</li>
+<li><strong>Where it applies.</strong> PivotTables and cube formulas in Excel, the Excel add-in and the <a href="../integrations/headless-api.html">Headless REST API</a>.</li>
+<li><strong>Unticking one member in a PivotTable.</strong> Excel does not send the member you left out. It sends every member that is still ticked. <em>Example:</em> you untick 1 of 12,000 products, so Excel names the other 11,999, and the filter is refused. Filter on the product group instead, or use a <strong>Label Filter</strong> or a <strong>Value Filter</strong>. If you tick <strong>(Select All)</strong> again, Excel names no members, and the report works.</li>
+<li><strong>Leaving out a few members of a large field.</strong> Tell Excel to name the members you leave out. Put the field on <strong>Rows</strong> or <strong>Columns</strong>. Right-click one of its members and choose <strong>Field Settings</strong>. Tick <strong>Include new items in manual filter</strong>, click <strong>OK</strong>, and then untick the members. <em>Example:</em> you untick 1 of 12,000 products. Excel now names only that one product, and the report shows the other 11,999. You can leave out up to 1,000 members this way. New products appear in the report by themselves.</li>
+<li><strong>Saved lists.</strong> A saved list used as a filter counts the same way. The two limits are separate settings: <code>NAMED_LIST_MEMBER_CAP</code> for the list and <code>FILTER_MEMBER_LIMIT</code> for the filter. An administrator who raises the list limit must raise the filter limit too, or a filter by a longer list is refused.</li>
+</ul>
+<h2 id="named-list-parameterisation">Named list parameterisation</h2>
+<p>See <a href="../integrations/named-list-parameterisation.html">Named List Parameterisation</a>.</p>
+<ul>
+<li><strong>No user prompts at refresh.</strong> Unlike parameterised SQL queries in some tools, CUBE formulas do not prompt the user for input. Use cell references (Strategy 3) to achieve the same effect.</li>
+<li><strong>String escaping.</strong> Member keys containing special characters (<code>]</code>, <code>"</code>) must be escaped in the MDX expression. The named list builder handles this automatically; if writing Advanced MDX by hand, double the closing bracket (<code>]]</code>) inside member references.</li>
+<li><strong>Set size.</strong> Very large sets (thousands of members) may cause slow formula evaluation. Use <code>TopCount</code> or <code>Filter</code> to keep sets to a practical size.</li>
+</ul>
+<h2 id="glossary-pdf">Glossary PDF</h2>
+<p>See <a href="../modelling/business-glossary.html">Glossary</a>.</p>
+<ul>
+<li><strong>Some other scripts.</strong> Korean, Thai and Indian scripts are not in the fonts of the PDF. Use the web page or the Excel file.</li>
+</ul>
+<h2 id="agent-stop-button">Agent Stop button</h2>
+<p>See <a href="../agent/agent-stop-button.html">Agent Stop Button</a>.</p>
+<ul>
+<li><strong>Stopping an answer.</strong> Stop asks the service to end the current turn. A model call already in progress may still run and incur charges.</li>
+<li><strong>Partial responses.</strong> The assistant's response will be truncated at whatever point the stream was when you clicked Stop. There is no automatic "resume from where it left off" — send a follow-up message to continue.</li>
+<li><strong>Token billing.</strong> Tokens generated by the LLM before the abort are still billed. The stop button reduces wait time, not cost.</li>
+</ul>
+<h2 id="excel-pivottable-features">Excel PivotTable features</h2>
+<p>See <a href="../integrations/excel-pivottable-features.html">Excel PivotTable Features</a>.</p>
+<ul>
+<li>These features require an XMLA connection. SQL-based tools over JDBC see a flat relational view without PivotTable semantics.</li>
+<li>Calculated measures you create in Excel belong to your workbook: they are not saved to the model and are not shared with other users.</li>
+<li>A Timeline needs a single date field; a Year - Quarter - Month hierarchy cannot be its source.</li>
+<li>An Excel Top or Bottom filter on an inner PivotTable field can rank children of up to 64 parent members by default. If the pivot exceeds the gateway’s configured limit, filter the outer field to fewer members.</li>
+<li><strong>Show Details can list too many rows. This is a limitation of Excel, not of Tessallite.</strong> When you double-click a subtotal, or a number in a report with a Timeline, Excel can leave your filter out of its request. The number in the report is right, but the new sheet also lists rows that you filtered out. Double-click the number of one member instead. See <a href="../integrations/excel-pivottable-features.html#excel-limitation-show-details-can-ignore-your-filter">Excel limitation: Show Details can ignore your filter</a>.</li>
+<li><strong>Show items with no data has a size limit.</strong> With several fields on Rows or on Columns, the report shows every combination of their items, with and without data. When that gives more rows than the result row limit (100,000 by default), Excel shows a message instead of the report. Example: 2,000 customers and 100 products give 200,000 combinations. Filter the fields, use fewer of them, or turn the option off. Beside a grouped or calculated item, only the combinations that have data appear.</li>
+<li>Power BI connects over the same XMLA endpoint but does not support XMLA drill-through natively.</li>
+</ul>
+<nav class="page-nav"><a href="exact-numbers.html" class="page-nav-btn prev">&larr; Exact Numbers from Every Route</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="model-health.html" class="page-nav-btn next">Model Health &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

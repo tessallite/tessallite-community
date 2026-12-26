@@ -1,0 +1,1 @@
+A Power BI column chart of base amount expanded from Country down to City (Expand all down one level), beside a matrix of base amount by country.

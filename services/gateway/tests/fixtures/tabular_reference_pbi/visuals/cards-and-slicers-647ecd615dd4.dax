@@ -1,0 +1,4 @@
+EVALUATE
+	ROW(
+	"transaction_count", 'modely'[transaction_count]
+)

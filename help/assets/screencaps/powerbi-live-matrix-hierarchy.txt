@@ -1,0 +1,1 @@
+Power BI matrices from a user hierarchy (country, then city) by payment method with country subtotals, and customer type by digital flag with two measures and totals.

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deploy on Kubernetes — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>System Admin</span> / <span>Deploy on Kubernetes</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">system-admin</span><span class="updated">Updated 2026-12-21</span></div>
+    <h1>Deploy on Kubernetes (Helm)</h1>
+<p>Both Community and Enterprise include an optional Helm chart. Kubernetes is not currently a supported runtime.</p>
+<p>Use this guide to evaluate the chart in a test cluster. For offline installation on a single server with Docker Compose, see <a href="deploy-local.html">Deploy Locally</a>.</p>
+<h2>What the chart deploys</h2>
+<p>The chart <code>tessallite-community</code> runs the pre-built Community images (it never builds from source). It creates seven service Deployments (model-service, query-router, optimizer, scheduler, agent-service, gateway, frontend); a Postgres StatefulSet with a PersistentVolumeClaim (data survives pod restarts; it uses the cluster's default StorageClass unless you set one); Services (most internal ClusterIP, with the gateway as a LoadBalancer because BI/SQL clients need raw TCP on 5433 for JDBC alongside HTTP/XMLA on 8080); an optional Ingress for the UI; and a default-deny NetworkPolicy.</p>
+<h2>What you must provide</h2>
+<p>The chart has no insecure defaults — it refuses to render if a required value is missing: <code>secrets.postgresPassword</code>, <code>secrets.credentialEncryptionKey</code> (a 44-character urlsafe-base64 Fernet key), <code>secrets.jwtSecretKey</code> (at least 32 characters), <code>secrets.systemAdminPassword</code>, and <code>license.signedDocument</code> (your signed Community licence JSON).</p>
+<h2>Prepare the release images</h2>
+<p>On the administration host, use Bash, standard Unix utilities, Helm 3 and kubectl. Docker loads the offline archive. Secret generation requires OpenSSL and Python 3. Full verification requires host curl even when the cluster has its own curl image. Before loading images, provisioning or installing, run this check in Bash. Stop on any error.</p>
+<pre><code class="language-bash">(
+  for tool in curl bash docker helm kubectl openssl python3 awk base64 cat chmod cut date dirname grep head sed seq sleep tr; do
+    command -v "$tool" &gt;/dev/null || { echo "Missing host command: $tool" &gt;&amp;2; exit 1; }
+  done
+)
+</code></pre>
+<p>Start in the root of a verified offline bundle. Read the actual image prefix and version from its <code>.env.example</code> and compare them with <code>registry</code>, <code>version</code> and the nine <code>images[].tag</code> entries in <code>MANIFEST.json</code>. Stop if they differ. Keep this shell open through cleanup.</p>
+<pre><code>export REGISTRY="$(sed -n 's/^TESSALLITE_REGISTRY=//p' .env.example)"
+export TAG="$(sed -n 's/^TESSALLITE_VERSION=//p' .env.example)"
+printf '%s\n' "${REGISTRY:?}" "${TAG:?}"
+docker load &lt; images/images.tar
+</code></pre>
+<p>For a remote cluster, push the restored images to a registry the nodes can pull from. If you mirror them, retain the service names and version, then set <code>export REGISTRY=registry.example.test/team</code> with your mirror prefix. The script passes <code>REGISTRY</code> and <code>TAG</code> to Helm as <code>global.registry</code> and <code>global.tag</code> for the seven applications. Its registry default is <code>ghcr.io/tessallite</code> even for a bundle built with another prefix.</p>
+<p>Before installing from a mirror, work in a deployment copy of the extracted bundle. In <code>helm/tessallite-community/values.yaml</code>, replace the existing <code>image</code> under <code>postgres</code> with the complete reference printed by <code>printf '%s/postgres:%s\n' "$REGISTRY" "$TAG"</code>. Use the literal output in YAML. This sets both the PostgreSQL StatefulSet and the model-service runtime bootstrap container. The script has no PostgreSQL image flag. For the original registry, keep the bundled value.</p>
+<p>The chart also needs the separate <code>curlimages/curl</code> image used by its startup checks and jobs. The offline archive includes a copy tagged with the bundle's registry prefix and version as <code>curl</code>. Allow the nodes to pull the exact version named in the chart, or push that copy to your registry and run the script with <code>HELPER_IMAGE</code> set to its full reference, including the <code>@sha256:</code> digest your registry reports.</p>
+<h2>Choose one test cluster</h2>
+<p>For an existing test cluster, select its kubectl context and skip both GKE commands. For a local kind cluster, install kind and use the next example instead of pushing images. Run it immediately after loading the archive, with the original registry and unchanged PostgreSQL reference. In the deployment copy of <code>values.yaml</code>, set <code>global.imagePullPolicy</code> to <code>Never</code> and <code>services.gateway.serviceType</code> to <code>NodePort</code>. The pull policy applies only to application images.</p>
+<pre><code>kind create cluster --name tessallite-test
+for service in model-service query-router optimizer scheduler agent-service gateway frontend postgres; do
+  kind load docker-image --name tessallite-test "$REGISTRY/$service:$TAG"
+done
+</code></pre>
+<p>Only for a new, chargeable Google Kubernetes Engine cluster, install and authenticate gcloud. Choose an unused cluster name, replace the example values below and record all three for cleanup. Confirm the project, zone and name before creating the cluster. The script enables the Container API and selects the new cluster.</p>
+<pre><code>export GKE_PROJECT=my-evaluation-project GKE_ZONE=us-west1-a GKE_CLUSTER=tessallite-eval
+bash helm/deploy-kubernetes.sh gke-create
+</code></pre>
+<h2>Install and verify</h2>
+<p>Use a new namespace dedicated to this evaluation. Confirm the current context and check that the namespace is unused before proceeding. Place your signed <code>license.json</code> in the bundle root. The shipped <code>helm/deploy-kubernetes.sh</code> reads its generated <code>helm/k8s-secrets.env</code> and refuses to overwrite it.</p>
+<pre><code>export NAMESPACE=tessallite-eval
+kubectl config current-context
+kubectl get namespaces
+bash helm/deploy-kubernetes.sh secrets
+</code></pre>
+<p>Stop on any error. Review the private file (mode 600) and confirm every value is present, including the 44-character encryption key. Then install and run the full check.</p>
+<pre><code>bash helm/deploy-kubernetes.sh install
+SKIP_FUNCTIONAL_SMOKE=false bash helm/deploy-kubernetes.sh verify
+</code></pre>
+<p>Require a successful exit and <code>FUNCTIONAL GATE: PASS</code>. The script waits up to five minutes for pod readiness and normally runs <code>functional-smoke.sh</code>. With <code>SKIP_FUNCTIONAL_SMOKE=true</code>, a skip message and a successful exit establish readiness only. Functional verification remains outstanding until you run the full check above and see the pass message.</p>
+<p>Use the printed port-forward command and open <code>http://localhost:3000</code> with the default chart settings. The frontend Service speaks HTTP on port 3000. For trusted external HTTPS, configure a TLS terminator. For chart ingress, set <code>ingress.enabled=true</code>, <code>ingress.host</code>, <code>ingress.tls.enabled=true</code> and <code>ingress.tls.secretName</code> in the deployment values before installation. Supply a matching certificate Secret in the namespace and an ingress controller that forwards the original protocol. Use the HTTPS hostname through that controller.</p>
+<h2>Clean up only this evaluation</h2>
+<p>Confirm <code>kubectl config current-context</code> and the dedicated namespace again. Teardown deletes the entire namespace, including unrelated resources in it. Run only after confirming that everything there can be removed.</p>
+<pre><code>NAMESPACE="${NAMESPACE:?}" bash helm/deploy-kubernetes.sh teardown
+</code></pre>
+<p>On an existing cluster, stop here. For a kind cluster you created above, confirm the name and run <code>kind delete cluster --name tessallite-test</code>.</p>
+<p>Only if you created the GKE cluster above, delete it to stop cluster charges. The script retains no creation history and deletes without prompting. Restore all three recorded exports if you changed shells. Inspect the following result and confirm the project, zone and name against your creation record before proceeding.</p>
+<pre><code>gcloud container clusters describe "${GKE_CLUSTER:?}" --project "${GKE_PROJECT:?}" --zone "${GKE_ZONE:?}"
+</code></pre>
+<p>After confirmation, delete only that cluster.</p>
+<pre><code>GKE_PROJECT="${GKE_PROJECT:?}" GKE_ZONE="${GKE_ZONE:?}" GKE_CLUSTER="${GKE_CLUSTER:?}" bash helm/deploy-kubernetes.sh gke-delete
+</code></pre>
+<h2>Common issues</h2>
+<ul>
+<li><strong>A pod is <code>CrashLoopBackOff</code> right after install.</strong> Check its logs with <code>kubectl -n "$NAMESPACE" logs &lt;pod&gt;</code>. The most common cause is a too-short <code>jwtSecretKey</code> (it must be at least 32 characters) or a missing required value.</li>
+<li><strong>The gateway Service stays <code>Pending</code>.</strong> That is expected on a cluster with no load balancer (such as <code>kind</code>). Use a NodePort, or run on a managed cluster.</li>
+<li><strong>Pods can't pull images.</strong> Check the seven application references, the separate PostgreSQL reference and the curl image against the registry or local node inventory.</li>
+</ul>
+<h2>Related</h2>
+<ul><li><a href="deploy-gcp.html">Deploy on GCP</a></li><li><a href="deploy-local.html">Deploy Locally</a></li><li><a href="configure-environment-variables.html">Configure Environment Variables</a></li><li><a href="teardown.html">Teardown</a></li></ul>
+<nav class="page-nav"><a href="deploy-gcp.html" class="page-nav-btn prev">&larr; Deploy on GCP</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="create-a-tenant.html" class="page-nav-btn next">Create a Tenant &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

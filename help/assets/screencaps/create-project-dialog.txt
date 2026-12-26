@@ -1,0 +1,1 @@
+Screenshot of the New project dialog over the project list. It has two fields: the project identifier, with the hint that it takes lowercase letters, digits and hyphens, and an optional display name. The buttons are Cancel and Create. Dimensions: 1280x800px.

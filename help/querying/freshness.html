@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Freshness — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Querying</span> / <span>Freshness</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">analyst</span><span class="updated">Updated 2026-12-24</span></div>
+    <h1>Freshness</h1>
+<h2 id="what-this-covers">What this covers</h2>
+<p>How to ask for data of a given age or of a given moment, why Tessallite sometimes refuses an "as of" question, and why the same question can give two different answers on two different days.</p>
+<h2 id="ask-for-freshness">Ask for freshness</h2>
+<p>A question may state how fresh its answer must be. Through the REST query API (<code>POST /query-router/api/v1/execute</code>) add <code>requested_freshness</code>:</p>
+<table><thead><tr><th>Mode</th><th>Meaning</th></tr></thead><tbody><tr><td><code>{"mode": "CURRENT"}</code> (default)</td><td>The currently eligible answer under the configured refresh and reuse policy. It may use older saved data; it does not force a source read or impose a universal age limit.</td></tr><tr><td><code>{"mode": "MAX_AGE", "max_age_seconds": 3600}</code></td><td>Any saved result refreshed within the last hour may answer.</td></tr><tr><td><code>{"mode": "AS_OF", "as_of": "2026-09-01T00:00:00Z"}</code></td><td>Data exactly as of that moment.</td></tr></tbody></table>
+<p>The same rule decides for every route — the result cache, aggregates, pockets, Named Query results and the source.</p>
+<p>Only this query API accepts <code>requested_freshness</code>. The Excel add-in and the headless (integration) API always run with the default, <code>CURRENT</code>: they cannot ask for a maximum age or for data as of a past moment.</p>
+<p>Use MAX_AGE when you need an explicit age bound. A saved result can be semantically exact for its recorded data and still be older than the source. Different sources do not automatically share a common observation time.</p>
+<h3 id="when-as-of-is-refused">When "as of" is refused</h3>
+<p>A live source query reads the source as it is now, so it cannot answer an <code>AS_OF</code> question. An <code>AS_OF</code> question is answered only by a saved result (aggregate, pocket or Named Query result) that <strong>proves</strong> it holds data as of exactly that moment.</p>
+<p>A full refresh records such a moment when its source can read every table the refresh uses as of one past moment. BigQuery and Snowflake can do this for tables that keep their history; views and external tables cannot. The refresh takes the moment from the source&#x27;s own clock when it starts, reads every table as of that moment, and records it with the new data. A refresh from another source, an incremental refresh, or a refresh that uses a table the source cannot read that way records no moment, and the saved result stops answering <code>AS_OF</code> questions until a later refresh records one.</p>
+<p>When no saved result proves the moment, Tessallite refuses with <code>freshness_unprovable</code> instead of quietly returning today&#x27;s data under yesterday&#x27;s label. Ask for <code>CURRENT</code> when the eligible serving state is acceptable. A refresh timestamp alone never counts as proof.</p>
+<h2 id="why-the-same-question-can-give-a-different-answer">Why the same question can give a different answer</h2>
+<p>Two answers to the same question, asked at different times, can differ for four reasons. None of them is an error.</p>
+<table><thead><tr><th>What changed</th><th>Example</th><th>Where to look</th></tr></thead><tbody><tr><td><strong>The data</strong></td><td>New transactions arrived, or a saved summary was refreshed between the two questions.</td><td>The freshness shown with the answer, and the model's refresh history.</td></tr><tr><td><strong>The model</strong></td><td>A modeller deployed a new version: a measure's formula or a join changed.</td><td>The model's version history.</td></tr><tr><td><strong>Your access</strong></td><td>Your persona or a row-security rule changed, so you now see more or fewer rows.</td><td>The persona shown beside the answer.</td></tr><tr><td><strong>The route</strong></td><td>One answer came from the source and the other from a saved summary of an earlier refresh. Both are exact for the data they hold.</td><td>The route shown with the answer; see <a href="live-vs-aggregate.html">Live vs Aggregate</a>.</td></tr></tbody></table>
+<p><strong>Example.</strong> On Monday, total sales for March is 1,200,000. On Tuesday it is 1,215,000. The model's query log shows Monday's answer came from a summary refreshed on Sunday, and Tuesday's from the source. Fifteen thousand of late March sales were loaded on Monday night. Ask with <code>MAX_AGE</code> to state how old an answer may be.</p>
+<p>The administrator's <a href="../admin/query-log.html">Query Log</a> lists each query with its time, user, route and duration.</p>
+<h2 id="related">Related</h2>
+<ul><li><a href="live-vs-aggregate.html">Live vs Aggregate</a></li><li><a href="../concepts/exact-numbers.html">Exact Numbers from Every Route</a></li><li><a href="../concepts/query-routing.html">Query Routing</a></li></ul>
+<h2>Source update events</h2>
+<p>A saved summary can still answer after a failed refresh. Its freshness indicator shows the time of the last successful refresh and reports the failed attempt.</p>
+<p>A combined answer built from reused working tables also shows when the oldest working table was published. This is shown separately from the underlying data refresh time.</p>
+<p>When a load pipeline reports a source table update, the affected stored results stop serving. For example, after a correction to the orders table, the freshness indicator says <strong>Live after source update</strong> and shows the last successful refresh while Tessallite rebuilds. A comparison can read one part from the source and another from a stored result. The indicator says when only part of the answer was live and pairs each reported invalidation with that stored result’s previous refresh. See <a href="../modelling/report-source-update.html">Report a Source Table Update</a>.</p>
+
+<p><img src="../assets/screencaps/source-update-freshness.png" alt="A query result shows the Live source route, the time of the source update, and the last successful refresh."></p>
+<nav class="page-nav"><a href="live-vs-aggregate.html" class="page-nav-btn prev">&larr; Live vs Aggregate</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="questions-across-fact-groups.html" class="page-nav-btn next">Questions Across Fact Groups &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

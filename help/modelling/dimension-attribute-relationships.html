@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dimension Attribute Relationships — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Modelling</span> / <span>Dimension Attribute Relationships</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">modeller</span><span class="updated">Updated 2026-10-01</span></div>
+    <h1>Dimension Attribute Relationships</h1>
+<h2>What this covers</h2>
+<p>Earlier releases could answer a query grouped by a name column (for example <code>country_name</code>) from a summary built on its key column (<code>country_code</code>), by swapping one column for the other inside the query. Tessallite called this a <em>relabel</em>, and it relied on a declared, proven one-to-one <strong>attribute relationship</strong> between the two columns.</p>
+<p>That routing feature was retired on 2026-10-01, and the declarations themselves were removed from the product the same day. This page explains what changed and how to get the same results today.</p>
+<h2>What changed</h2>
+<p>Tessallite no longer swaps a name for a key, or a key for a name, when it answers a query. A key column and a name column are both ordinary dimensions:</p>
+<ul><li>A query grouped by <code>country_name</code> is answered like any other query: from an aggregate whose grain includes <code>country_name</code>, or from the source.</li><li>A query grouped by <code>country_code</code> is answered from an aggregate whose grain includes <code>country_code</code>, or from the source.</li></ul>
+<p>The numbers are always correct. The only difference from before is speed: a summary built only on <code>country_code</code> no longer serves a query grouped by <code>country_name</code>.</p>
+<h2>Declarations were removed</h2>
+<p>The <strong>Attribute relationships</strong> section of the <strong>Edit dimension</strong> dialog, the <strong>Relationship health</strong> section of Model Health, and the related settings are gone. Upgrading removes any existing declarations:</p>
+<ul><li>A dimension that was added as &quot;detail of [owning dimension]&quot; is kept as an ordinary dimension. Reports that group by it keep working.</li><li>An aggregate that the optimiser enriched with a detail column is rebuilt without it on its next refresh. The numbers do not change.</li><li>A project export or model snapshot written before the removal still imports and deploys. Its attribute relationships are ignored.</li></ul>
+<h2>How to make name-grouped queries fast</h2>
+<p>Build, or let the optimiser build, an aggregate at the grain the analysts actually use. If reports group by <code>country_name</code>, an aggregate whose grain includes <code>country_name</code> serves them directly. See <a href="configure-aggregates.html">Configure Aggregates</a>.</p>
+<h2>How to show a name next to a key</h2>
+<p>Showing a friendly name beside a key is a <strong>hierarchy</strong> feature. Define a hierarchy level whose key attribute is the code, and pick the name as that level&#x27;s <strong>Display Attribute</strong>. Excel and other XMLA clients then show the name as the member caption, while the code stays the member&#x27;s identity. See <a href="define-hierarchies.html">Define Hierarchies</a>.</p>
+<p>A flat dimension always shows its own values; the former flat-dimension <strong>Display column</strong> field was removed. To see the name in a report, add the name dimension itself.</p>
+<h2>Related</h2>
+<ul><li><a href="define-dimensions.html">Define Dimensions</a></li><li><a href="define-hierarchies.html">Define Hierarchies</a></li><li><a href="dimension-aliases.html">Dimension Aliases</a></li><li><a href="../concepts/dimensions-and-measures.html">Dimensions and Measures</a></li><li><a href="../concepts/query-routing.html">Query Routing</a></li><li><a href="configure-aggregates.html">Configure Aggregates</a></li></ul>
+<nav class="page-nav"><a href="dimension-aliases.html" class="page-nav-btn prev">&larr; Dimension Aliases</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="business-glossary.html" class="page-nav-btn next">Business Glossary &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

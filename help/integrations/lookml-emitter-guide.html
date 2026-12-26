@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LookML Emitter - Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header"><a href="../index.html" class="logo">Tessallite Help</a><nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Integrations</span> / <span>LookML Emitter</span></nav></header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">modeller</span><span class="updated">Updated 2026-12-12</span></div>
+    <h1>LookML Emitter</h1>
+    <p>Tessallite generates a Git-backed LookML adapter project from a deployed semantic model for testing in a separate Looker instance. Data Studio direct connections use their own JDBC setup.</p>
+    <h2>Generate</h2>
+    <p>In the web application, open <strong>Export</strong> and select <strong>LookML (.zip)</strong>. Choose a deployed model and enter the connection name configured in the target Looker instance.</p>
+    <pre><code>POST /api/v1/projects/{project_id}/models/{model_id}/export/lookml
+{"connection": "tessallite_gateway"}</code></pre>
+    <p>For offline generation and drift checking, save the model's deployed version and run the CLI on it. LookML always describes the deployed version, which is what Looker queries through the gateway, never unsaved or undeployed edits. Either file works:</p>
+    <ul>
+      <li>the deployed version, read with <code>GET /api/v1/projects/{project_id}/models/{model_id}/versions/{deployed_version_id}</code> (pass the project id as <code>--project</code>);</li>
+      <li>an export of the whole project (pass its id or slug as <code>--project</code>).</li>
+    </ul>
+    <pre><code>tessallite/scripts/tessallite-lookml-export \
+  --snapshot-file deployed-version.json \
+  --project &lt;project-id&gt; \
+  --model &lt;model-id-or-slug&gt; \
+  --out generated/lookml \
+  --connection tessallite_gateway</code></pre>
+    <p>The CLI refuses the single-model export file (<code>GET .../snapshot-export</code>), because it holds the draft. It also refuses a version that is not the deployed one and a model that has never been deployed. Deploy the model first, then save its deployed version.</p>
+    <p>Output contains table view files, a model file with one explore per fact table and its declared joins, and <code>manifest.lkml</code> with model identity, deployed version, and drift hash.</p>
+    <p>Example: Sales and Returns are fact tables that both use Product. The project has a <code>sales</code> explore and a <code>returns</code> explore, each joined to <code>product</code>. Neither explore joins the other fact table, so sales are never repeated once per return line. An explore joins only the tables in its fact's fact group: if Product Detail is in the Returns group only, the <code>returns</code> explore joins it through <code>product</code> and the <code>sales</code> explore does not, because Tessallite cannot answer a sales measure by a Product Detail field.</p>
+    <h2>Run in a test environment</h2>
+    <p>Generated views query testing-only adapter relations named <code>public.&lt;model_slug&gt;__&lt;table_alias&gt;</code>. The gateway leaves them off by default (<code>LOOKER_GATEWAY_ENABLED=false</code>). Enable <code>LOOKER_GATEWAY_ENABLED=true</code> only on a test gateway and use a single dedicated account with privileged access. The connection uses that account's access for every query, without per-user persona narrowing.</p>
+    <p>Store the test account's password or token only in Looker's connection settings. Never include it in the generated LookML project or the deployed Tessallite package, including its release bundle and container images.</p>
+    <p>The adapter omits fields the modeller explicitly hid. Keys hidden automatically for joins retain their hidden display setting in relationship metadata. If a relationship uses an explicitly hidden key, generation stops and names the relationship and key. If a dimension or measure uses an explicitly hidden column, generation stops and names the field. Unhide the required key or column before exporting. A viewer connecting to the same gateway sees only the ordinary persona-scoped model relations.</p>
+    <h2>Check drift</h2>
+    <p>Re-export after model changes and add <code>--check</code>. A non-zero exit means checked-in generated output no longer matches the Tessallite snapshot.</p>
+    <p>When a table leaves the model, its old view file stays in the output folder. The command writes the new files, names each file that the model no longer produces, and ends with a non-zero result. Delete the named files, or move your own files out of the <code>models</code> and <code>views</code> folders.</p>
+    <h2>Limits</h2>
+    <p>A count measure keeps its Tessallite meaning: it counts the rows where its column is not empty, for example orders with an email address, not all orders. The export includes a count measure only when it belongs to a fact table. A count measure on any other table is left out and named in the warnings, because Looker repeats that table's rows once per matching fact row and would count them more than once.</p>
+    <p>Count and distinct count require a published dimension for the counted column. If it is missing, the exporter skips the measure and names it in a warning. The web download checks deployed measures against recorded source changes. The offline command can only report invalidations recorded in its input file.</p>
+    <p>Some model items have no LookML equivalent. They are left out, the rest of the model is exported, and <code>warnings.json</code> in the download (or the CLI's warning lines) names each one:</p>
+    <ul>
+      <li>calculated, time-variant and semi-additive measures;</li>
+      <li>a measure whose aggregation LookML cannot express, such as a median;</li>
+      <li>an invalid dimension or measure, for example one whose source column was removed;</li>
+      <li>dimensions backed by an expression;</li>
+      <li>a direct link between two fact tables, because one explore cannot keep each fact's grain;</li>
+      <li>a join to a table outside the explore's fact group, because that group cannot answer the table's fields.</li>
+    </ul>
+    <p>The emitter does not generate persistent derived tables, arbitrary Liquid SQL, or composite primary keys. Hand edits are customer-owned drift.</p>
+    <nav class="page-nav"><a href="looker-cloud-core-connection-guide.html" class="page-nav-btn prev">&larr; Looker Cloud Core - Not Required</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="excel-xmla-connection-guide.html" class="page-nav-btn next">Excel XMLA Connection Guide &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help - <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

@@ -1,0 +1,1 @@
+A Power BI KPI of base amount against net amount as its goal, trended by year, and a numeric range slicer on year (2024 to 2026).

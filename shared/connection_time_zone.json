@@ -1,0 +1,7 @@
+{
+  "_comment": "Constitution 4.18: how each connection type applies the optional connection time zone to a session it opens. 'statement' runs right after the session opens ({zone} is a validated IANA name); 'connect_param' is passed when the session is opened. A type not listed cannot set a session time zone and refuses the setting.",
+  "postgresql": {"statement": "SET TIME ZONE '{zone}'"},
+  "redshift": {"statement": "SET TIME ZONE '{zone}'"},
+  "hadoop_spark": {"statement": "SET TIME ZONE '{zone}'"},
+  "snowflake": {"connect_param": "timezone"}
+}

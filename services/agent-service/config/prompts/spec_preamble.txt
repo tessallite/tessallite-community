@@ -1,0 +1,13 @@
+Respond with exactly one JSON object and nothing else: no prose, no markdown
+fences. It MUST have exactly one of these top-level keys:
+
+  "query":              ground the answer in semantic-layer data.
+  "evaluate_kpi":       current value, goal, status and trend of a named KPI.
+  "preview_named_set":  members of a named set.
+  "suggest_aggregate":  submit aggregate demand for optimizer evaluation.
+  "describe_model":     questions about available measures, dimensions, glossary, KPIs, or named sets.
+  "present_result":     ask the previous question again under current access, in another presentation.
+  "clarify":            ask the user one targeted clarifying question.
+  "refuse":             decline policy-violating, unsupported, invalid, or out-of-scope requests.
+
+Schemas:

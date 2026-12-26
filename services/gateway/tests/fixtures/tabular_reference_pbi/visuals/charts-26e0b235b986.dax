@@ -1,0 +1,86 @@
+DEFINE
+	VAR __DS0Core = 
+		SUMMARIZECOLUMNS(
+			'modely'[merchant_category],
+			"base_amount", 'modely'[base_amount],
+			"transaction_count", 'modely'[transaction_count]
+		)
+
+	VAR __DS0KeyValues = 
+		GROUPBY(
+			__DS0Core,
+			"Minbase_amount", MINX(CURRENTGROUP(), [base_amount]),
+			"Maxbase_amount", MAXX(CURRENTGROUP(), [base_amount]),
+			"Mintransaction_count", MINX(CURRENTGROUP(), [transaction_count]),
+			"Maxtransaction_count", MAXX(CURRENTGROUP(), [transaction_count])
+		)
+
+	VAR __M0Min = 
+		SELECTCOLUMNS(
+			KEEPFILTERS(__DS0KeyValues),
+			"Minbase_amount", [Minbase_amount]
+		)
+
+	VAR __M0Max = 
+		SELECTCOLUMNS(
+			KEEPFILTERS(__DS0KeyValues),
+			"Maxbase_amount", [Maxbase_amount]
+		)
+
+	VAR __M1Min = 
+		SELECTCOLUMNS(
+			KEEPFILTERS(__DS0KeyValues),
+			"Mintransaction_count", [Mintransaction_count]
+		)
+
+	VAR __M1Max = 
+		SELECTCOLUMNS(
+			KEEPFILTERS(__DS0KeyValues),
+			"Maxtransaction_count", [Maxtransaction_count]
+		)
+
+	VAR __DS0KeyPoints = 
+		FILTER(
+			KEEPFILTERS(__DS0Core),
+			OR(
+				AND(
+					AND(
+						AND(OR([base_amount] = __M0Min, [base_amount] = __M0Max), NOT(__M0Min = __M0Max)),
+						NOT(ISBLANK([base_amount]))
+					),
+					NOT([base_amount] = 0)
+				),
+				AND(
+					AND(
+						AND(
+							OR([transaction_count] = __M1Min, [transaction_count] = __M1Max),
+							NOT(__M1Min = __M1Max)
+						),
+						NOT(ISBLANK([transaction_count]))
+					),
+					NOT([transaction_count] = 0)
+				)
+			)
+		)
+
+	VAR __DS0KeyPointsLimited = 
+		TOPN(350, __DS0KeyPoints, 'modely'[merchant_category], 1)
+
+	VAR __DS0KeyPointsLimitedCount = CALCULATE(COUNTROWS(__DS0KeyPointsLimited))
+
+	VAR __DS0BodyLimited = 
+		SAMPLE(3502, __DS0Core, 'modely'[merchant_category], 1)
+
+	VAR __DS0BodyWithKeyPoints = 
+		DISTINCT(UNION(__DS0BodyLimited, __DS0KeyPointsLimited))
+
+EVALUATE
+	ROW(
+	"DS0KeyPointsLimitedCount", __DS0KeyPointsLimitedCount
+)
+
+EVALUATE
+	__DS0BodyWithKeyPoints
+
+ORDER BY
+	'modely'[merchant_category]

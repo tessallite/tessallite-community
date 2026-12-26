@@ -1,0 +1,63 @@
+DEFINE
+	VAR __DS0Core = 
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('modely'[country_code], "IsGrandTotalRowTotal", 'modely'[city_name], "IsDM1Total"),
+			ROLLUPADDISSUBTOTAL('modely'[payment_method], "IsGrandTotalColumnTotal"),
+			"base_amount", 'modely'[base_amount]
+		)
+
+	VAR __DS0PrimaryWindowed = 
+		TOPN(
+			102,
+			SUMMARIZE(
+				__DS0Core,
+				'modely'[country_code],
+				[IsGrandTotalRowTotal],
+				'modely'[city_name],
+				[IsDM1Total]
+			),
+			[IsGrandTotalRowTotal],
+			0,
+			'modely'[country_code],
+			1,
+			[IsDM1Total],
+			0,
+			'modely'[city_name],
+			1
+		)
+
+	VAR __DS0SecondaryBase = 
+		SUMMARIZE(__DS0Core, 'modely'[payment_method], [IsGrandTotalColumnTotal])
+
+	VAR __DS0Secondary = 
+		TOPN(102, __DS0SecondaryBase, [IsGrandTotalColumnTotal], 1, 'modely'[payment_method], 1)
+
+	VAR __DS0BodyLimited = 
+		NATURALLEFTOUTERJOIN(
+			__DS0PrimaryWindowed,
+			SUBSTITUTEWITHINDEX(
+				__DS0Core,
+				"ColumnIndex",
+				__DS0Secondary,
+				[IsGrandTotalColumnTotal],
+				ASC,
+				'modely'[payment_method],
+				ASC
+			)
+		)
+
+EVALUATE
+	__DS0Secondary
+
+ORDER BY
+	[IsGrandTotalColumnTotal], 'modely'[payment_method]
+
+EVALUATE
+	__DS0BodyLimited
+
+ORDER BY
+	[IsGrandTotalRowTotal] DESC,
+	'modely'[country_code],
+	[IsDM1Total] DESC,
+	'modely'[city_name],
+	[ColumnIndex]

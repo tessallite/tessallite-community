@@ -1,0 +1,48 @@
+{
+  "year_part_time_series_by_category": {
+    "shape": "multi_series_time",
+    "required_constraints": [
+      "stable_temporal_key",
+      "series_limit"
+    ],
+    "data_quality_checks": [
+      "time_series",
+      "multi_series"
+    ],
+    "fallback": "table",
+    "narration_fact_contract": "multi_series_time",
+    "renderer_binding": {
+      "chart": "multi_line"
+    }
+  },
+  "distribution_existing_bucket": {
+    "shape": "distribution",
+    "required_constraints": [
+      "bucket_axis_exists"
+    ],
+    "data_quality_checks": [
+      "bucket_order"
+    ],
+    "fallback": "table",
+    "narration_fact_contract": "distribution",
+    "renderer_binding": {
+      "chart": "bar"
+    }
+  },
+  "time_series_by_category": {
+    "shape": "multi_series_time",
+    "required_constraints": [
+      "stable_temporal_key",
+      "series_limit"
+    ],
+    "data_quality_checks": [
+      "time_series",
+      "multi_series"
+    ],
+    "fallback": "table",
+    "narration_fact_contract": "multi_series_time",
+    "renderer_binding": {
+      "chart": "multi_line"
+    }
+  }
+}

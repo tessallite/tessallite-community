@@ -1,0 +1,5 @@
+EVALUATE
+	ROW(
+		"base_amount", 'modely'[base_amount],
+		"max_base_amount", 'modely'[max_base_amount]
+	)

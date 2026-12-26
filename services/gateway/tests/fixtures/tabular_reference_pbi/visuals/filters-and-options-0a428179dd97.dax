@@ -1,0 +1,38 @@
+DEFINE
+	VAR __DS0FilterTable = 
+		TREATAS({"INDIVIDUAL"}, 'modely'[customer_type])
+
+	VAR __DS0FilterTable2 = 
+		TREATAS({"SALE",
+			"REFUND"}, 'modely'[event_type])
+
+	VAR __ValueFilterDM1 = 
+		FILTER(
+			KEEPFILTERS(
+				SUMMARIZECOLUMNS(
+					'modely'[merchant_category],
+					__DS0FilterTable,
+					__DS0FilterTable2,
+					"base_amount", 'modely'[base_amount]
+				)
+			),
+			[base_amount] > 100000
+		)
+
+	VAR __DS0Core = 
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('modely'[merchant_category], "IsGrandTotalRowTotal"),
+			__DS0FilterTable,
+			__DS0FilterTable2,
+			__ValueFilterDM1,
+			"base_amount", 'modely'[base_amount]
+		)
+
+	VAR __DS0PrimaryWindowed = 
+		TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'modely'[merchant_category], 1)
+
+EVALUATE
+	__DS0PrimaryWindowed
+
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'modely'[merchant_category]

@@ -1,0 +1,7 @@
+{
+  "tenant": "acme-demo",
+  "project": "project1",
+  "model": "modely",
+  "fact": "demo_data.payment_transaction",
+  "calendar": "demo_data.calendar"
+}

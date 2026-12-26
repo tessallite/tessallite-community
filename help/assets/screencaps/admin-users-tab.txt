@@ -1,0 +1,1 @@
+Screenshot of Tenant settings with the Users tab open. A table lists two users with the columns Email, Username, Role, Source, Personas and Active. Each row has buttons to edit the user, reset the password and delete the user. A "New user" button is above the table. Dimensions: 1280x800px.

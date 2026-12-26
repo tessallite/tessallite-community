@@ -1,0 +1,17 @@
+DEFINE
+	VAR __DS0Core = 
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('modely'[customer_segment], "IsGrandTotalRowTotal"),
+			"avg_base_amount", 'modely'[avg_base_amount],
+			"max_base_amount", 'modely'[max_base_amount],
+			"risk_score", 'modely'[risk_score]
+		)
+
+	VAR __DS0PrimaryWindowed = 
+		TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'modely'[customer_segment], 1)
+
+EVALUATE
+	__DS0PrimaryWindowed
+
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'modely'[customer_segment]

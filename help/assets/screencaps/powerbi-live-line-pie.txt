@@ -1,0 +1,1 @@
+A Power BI line chart of base amount by year and quarter from a date hierarchy, and a pie chart of base amount by customer segment with values and shares.

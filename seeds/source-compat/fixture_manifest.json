@@ -1,0 +1,297 @@
+{
+  "schema_version": 1,
+  "fixture_version": 2,
+  "encoding": "utf-8",
+  "null_token": "\\N",
+  "timestamp_timezone": "UTC",
+  "row_digest_format": "ordered-column-arrays-json-v1",
+  "tables": {
+    "customers": {
+      "file": "data/customers.csv",
+      "file_sha256": "b0249a4f2bff9e925a7de546194669a7d9d08c5aa2c9a48c0c2096ae191b62a5",
+      "row_count": 7,
+      "primary_key": [
+        "customer_id"
+      ],
+      "columns": [
+        {
+          "name": "customer_id",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "customer_name",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "region_code",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "country_code",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "org_key",
+          "type": "text",
+          "nullable": false
+        }
+      ],
+      "foreign_keys": [],
+      "null_counts": {
+        "customer_id": 0,
+        "customer_name": 1,
+        "region_code": 1,
+        "country_code": 0,
+        "org_key": 0
+      },
+      "row_sha256": "6cb61dac49e3f6ac41f87d1722155b7759177ed38c3f9baefffcb42543a58ea3"
+    },
+    "products": {
+      "file": "data/products.csv",
+      "file_sha256": "df5ce8fda3504f1d1188c275a3ef2fc327bdb089f5ad045d7c4a2e4fd1c28ec1",
+      "row_count": 4,
+      "primary_key": [
+        "product_id"
+      ],
+      "columns": [
+        {
+          "name": "product_id",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "product_name",
+          "type": "text",
+          "nullable": false
+        }
+      ],
+      "foreign_keys": [],
+      "null_counts": {
+        "product_id": 0,
+        "product_name": 0
+      },
+      "row_sha256": "01ed869de3d81f20f443b27b943ed4b3bfd594721de9946615f2d2e68be16b4b"
+    },
+    "orders": {
+      "file": "data/orders.csv",
+      "file_sha256": "c88dfbe2471445f2e7ed5547a8127dd492211a095e4b90f8bfa78fef35cd965d",
+      "row_count": 12,
+      "primary_key": [
+        "order_id"
+      ],
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "customer_id",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "order_date",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "sales_amount",
+          "type": "decimal",
+          "nullable": false,
+          "precision": 18,
+          "scale": 2
+        },
+        {
+          "name": "units",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "discount_amount",
+          "type": "decimal",
+          "nullable": true,
+          "precision": 18,
+          "scale": 2
+        },
+        {
+          "name": "org_key",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "loaded_at",
+          "type": "timestamp_utc",
+          "nullable": false
+        },
+        {
+          "name": "Order",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "internal_cost",
+          "type": "decimal",
+          "nullable": false,
+          "precision": 18,
+          "scale": 2
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "customer_id"
+          ],
+          "table": "customers",
+          "target_columns": [
+            "customer_id"
+          ]
+        }
+      ],
+      "null_counts": {
+        "order_id": 0,
+        "customer_id": 0,
+        "order_date": 0,
+        "sales_amount": 0,
+        "units": 0,
+        "discount_amount": 3,
+        "org_key": 0,
+        "loaded_at": 0,
+        "Order": 0,
+        "internal_cost": 0
+      },
+      "row_sha256": "2a81ccbbecb606c41a8c9dabbf6a8c5ea34caca5215b0af46b944e580ccb6ce1"
+    },
+    "order_lines": {
+      "file": "data/order_lines.csv",
+      "file_sha256": "10ba64e0212a44b7211a3710acbdf88ca1bb89819f44c0a4ed5b8c5d14ea9230",
+      "row_count": 14,
+      "primary_key": [
+        "line_id"
+      ],
+      "columns": [
+        {
+          "name": "line_id",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "order_id",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "product_id",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "line_qty",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "line_amount",
+          "type": "decimal",
+          "nullable": false,
+          "precision": 18,
+          "scale": 2
+        },
+        {
+          "name": "line_org_key",
+          "type": "text",
+          "nullable": false
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "order_id"
+          ],
+          "table": "orders",
+          "target_columns": [
+            "order_id"
+          ]
+        },
+        {
+          "columns": [
+            "product_id"
+          ],
+          "table": "products",
+          "target_columns": [
+            "product_id"
+          ]
+        }
+      ],
+      "null_counts": {
+        "line_id": 0,
+        "order_id": 0,
+        "product_id": 0,
+        "line_qty": 0,
+        "line_amount": 0,
+        "line_org_key": 0
+      },
+      "row_sha256": "5573b7fc12834670f7f75840c0bc2f47fb2c63597b504c0a7c264af331e8f08f"
+    },
+    "daily_balances": {
+      "file": "data/daily_balances.csv",
+      "file_sha256": "11e78af485fe61797aff8de129ac39d88bad7088516b46aa63dabde34627cef8",
+      "row_count": 8,
+      "primary_key": [
+        "balance_id"
+      ],
+      "columns": [
+        {
+          "name": "balance_id",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "customer_id",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "balance_date",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "balance_amount",
+          "type": "decimal",
+          "nullable": false,
+          "precision": 18,
+          "scale": 2
+        },
+        {
+          "name": "org_key",
+          "type": "text",
+          "nullable": false
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "customer_id"
+          ],
+          "table": "customers",
+          "target_columns": [
+            "customer_id"
+          ]
+        }
+      ],
+      "null_counts": {
+        "balance_id": 0,
+        "customer_id": 0,
+        "balance_date": 0,
+        "balance_amount": 0,
+        "org_key": 0
+      },
+      "row_sha256": "62237229f65f2f8d262d87f7db0a848a874484e4f7de7cf6a9b918e3ad413c57"
+    }
+  }
+}

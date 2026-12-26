@@ -1,0 +1,45 @@
+[project]
+name = "agent-service"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.136.1",
+    "prometheus-client>=0.20.0",
+    "uvicorn[standard]>=0.29.0",
+    "sqlalchemy[asyncio]>=2.0.30,<2.1",
+    "asyncpg>=0.29.0",
+    "alembic>=1.13.0",
+    "pydantic>=2.7.0",
+    "pydantic-settings>=2.3.0",
+    "python-jose[cryptography]>=3.3.0",
+    "passlib[bcrypt]>=1.7.4",
+    "cryptography>=42.0.0",
+    "httpx>=0.27.0",
+    "python-multipart>=0.0.9",
+    "google-genai>=1.0.0",
+    "anthropic>=0.28.0",
+    "openai>=1.30.0",
+    "PyJWT>=2.8.0",
+    "sqlglot==30.8.0",
+]
+
+[dependency-groups]
+dev = [
+    "slowapi>=0.1.9",  # Placement test imports the shared middleware class.
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "httpx>=0.27.0",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+addopts = "-m 'not llm_live'"
+pythonpath = [".", "../../"]
+testpaths = ["tests"]
+markers = [
+    "unit: Unit tests",
+    "integration: Integration tests requiring mocked DB",
+    "e2e: End-to-end tests requiring running services",
+    "llm_live: opt-in canaries calling a configured external language model provider",
+    "executor_surface_real: exercise the real Bug-9897 executor-surface narrowing instead of the conftest passthrough",
+]

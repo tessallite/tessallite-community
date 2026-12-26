@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Report a Source Table Update — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Modelling</span> / <span>Report a Source Table Update</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">modeller</span></div>
+    <h1>Report a Source Table Update</h1>
+<h2>When to send an update</h2>
+<p>Have your load pipeline tell Tessallite when a source table changes. Send the event <strong>after the source commits the load</strong>. An event sent during the load can rebuild a stored result from incomplete data.</p>
+<p>Aggregates, pockets and materialised Named Queries keep serving their stored rows until an invalidation or replacement. A failed or skipped refresh is a refresh outcome. A source update is a separate event that invalidates the stored rows. Tessallite queues a full refresh of the affected stored results across the tenant&#x27;s models that use the connection. A rebuild that started before the latest event cannot clear the invalidation.</p>
+<p>For example, a daily load corrects an order from last month. Send an event for the whole orders table. Tessallite rebuilds the stored results that depend on the table, including results whose normal incremental window would have missed that correction.</p>
+<h2>Give the pipeline a token</h2>
+<ol><li>As a tenant administrator, open the account menu and choose <strong>Personal Access Tokens</strong>. Use the <strong>Source update tokens</strong> section and enter the pipeline name.</li><li>Generate a token and copy it into the pipeline&#x27;s secrets manager immediately. Tessallite shows the token once.</li><li>Give each tenant its own token. Keep the token out of version control, build logs and command traces.</li><li>To rotate a token, generate a replacement, deploy it to the pipeline and verify a successful event. Revoke the old token in the same section. Issuing, revoking and using a token appear in the tenant audit log.</li></ol>
+<p>The source update token grants permission to send source updates for that tenant only.</p>
+
+<p><img src="../assets/screencaps/source-update-token-controls.png" alt="The Personal Access Tokens page shows the Source update tokens section with a pipeline name field and a Generate Token button."></p>
+<h2>Call the API after the load commits</h2>
+<p>Use the API URL of your Tessallite installation, your tenant slug, the source connection ID and physical table names. Match the names registered in the connection, including schema or dataset where applicable. Use a separate call for each connection. A single call accepts up to 100 whole tables.</p>
+<h3>Shell pipeline</h3>
+<p>Set <code>TESSALLITE_URL</code>, <code>TESSALLITE_TENANT</code> and <code>TESSALLITE_SOURCE_CONNECTION</code> in your job configuration. Inject <code>TESSALLITE_SOURCE_UPDATE_TOKEN</code> from the secrets manager. Call this script after the load command has returned successfully.</p>
+<pre><code>#!/usr/bin/env bash
+set -euo pipefail
+
+payload=$(jq -n --arg connection &quot;$TESSALLITE_SOURCE_CONNECTION&quot; \
+  &#x27;{connection_id: $connection, tables: [&quot;sales.orders&quot;, &quot;sales.order_lines&quot;]}&#x27;)
+
+curl --fail-with-body --silent --show-error \
+  --request POST &quot;${TESSALLITE_URL}/api/v1/source-updates/${TESSALLITE_TENANT}&quot; \
+  --header &quot;Authorization: Bearer ${TESSALLITE_SOURCE_UPDATE_TOKEN}&quot; \
+  --header &quot;Content-Type: application/json&quot; \
+  --data &quot;$payload&quot;
+</code></pre>
+<h3>Scheduler task</h3>
+<p>In Airflow, save the shell example as <code>report_source_update.sh</code>. Put a <code>BashOperator</code> after the task that commits the load. Set the secret in the worker environment.</p>
+<pre><code>from airflow.providers.standard.operators.bash import BashOperator
+
+report_orders = BashOperator(
+    task_id=&quot;report_orders_update&quot;,
+    bash_command=&quot;bash /opt/pipelines/report_source_update.sh&quot;,
+)
+load_orders &gt;&gt; report_orders
+</code></pre>
+<h3>dbt run</h3>
+<p>In the job that runs dbt, call the same script after the selected models build successfully. Match the table names in the script to the physical relations written by dbt.</p>
+<pre><code>dbt build --select orders order_lines &amp;&amp; bash /opt/pipelines/report_source_update.sh
+</code></pre>
+<h2>What users see</h2>
+<p>HTTP 202 means Tessallite has queued the rebuild. The response counts the affected models and stored results. Queries that fall back to the source report <strong>Live after source update</strong> and show the last successful refresh, when known. If another load commits while a rebuild runs, report that load too. Tessallite keeps serving from the source until a new full refresh succeeds.</p>
+<p>A source update applies to a whole table. Send <code>sales.orders</code> for a one-day partition load as well as for a full reload.</p>
+<nav class="page-nav"><a href="run-a-refresh.html" class="page-nav-btn prev">&larr; Run a Refresh</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="manage-aggregate-schedules.html" class="page-nav-btn next">Manage Aggregate Schedules &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

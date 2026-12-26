@@ -1,0 +1,22 @@
+DEFINE
+	VAR __SQDS0Core = 
+		SUMMARIZECOLUMNS('modely'[merchant_category], "transaction_count", 'modely'[transaction_count])
+
+	VAR __SQDS0BodyLimited = 
+		TOPN(3, __SQDS0Core, [transaction_count], 0)
+
+	VAR __DS0Core = 
+		SUMMARIZECOLUMNS(
+			'modely'[merchant_category],
+			__SQDS0BodyLimited,
+			"transaction_count", 'modely'[transaction_count]
+		)
+
+	VAR __DS0PrimaryWindowed = 
+		TOPN(1001, __DS0Core, [transaction_count], 0, 'modely'[merchant_category], 1)
+
+EVALUATE
+	__DS0PrimaryWindowed
+
+ORDER BY
+	[transaction_count] DESC, 'modely'[merchant_category]

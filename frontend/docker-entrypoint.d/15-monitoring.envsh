@@ -1,0 +1,6 @@
+#!/bin/sh
+# Only the Compose deployment opts into its shared monitoring bridge.
+if [ "${NGINX_MONITORING_CIDR:-}" = compose ]; then
+    bridge=$(ip -4 route show dev eth0 | awk '$1 ~ /^[0-9.]+\/[0-9]+$/ {print $1; exit}')
+    export NGINX_MONITORING_CIDR="${bridge:-127.0.0.1}"
+fi

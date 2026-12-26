@@ -1,0 +1,5 @@
+EVALUATE
+	ROW(
+		"base_amount", 'modely'[base_amount],
+		"net_amount", 'modely'[net_amount]
+	)

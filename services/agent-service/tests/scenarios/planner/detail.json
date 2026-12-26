@@ -1,0 +1,1 @@
+{"query": {"model_id": "{model_id}", "measures": [], "dimensions": ["city"], "sort": [], "limit": 100, "where": [], "having": []}}

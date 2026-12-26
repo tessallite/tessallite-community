@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Webhooks — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Admin</span> / <span>Webhooks</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">tenant-admin</span><span class="updated">Updated 2026-12-13</span></div>
+    <h1>Webhooks</h1>
+<h2>What this covers</h2>
+<p>Tessallite can push notifications to external systems when significant events occur — a model is deployed, a user is created, or a setting changes. This page explains the webhook system: which events are available, how to create and manage endpoints, how to verify payload signatures, and how to handle delivery failures.</p>
+<p>For access grants, administrator repairs, and revocations, Tessallite queues the event only after the binding change commits. If the binding commit fails, no access event is queued.</p>
+<h2>When to use webhooks</h2>
+<p>Webhooks are the right tool when an external system needs to react to something that happened inside Tessallite:</p>
+<ul><li><strong>CI/CD pipelines</strong> that trigger downstream processing when a model is published.</li><li><strong>Audit systems</strong> that ingest structured events from all platforms.</li><li><strong>Notification channels</strong> (Slack, Teams, PagerDuty) that alert on destructive actions.</li><li><strong>Data catalogs</strong> that sync model metadata when it changes.</li></ul>
+<p>Webhooks are not the right tool for polling or querying state. Use the REST API for that.</p>
+<h2>Event types</h2>
+<div class="table-wrapper"><table><thead><tr><th>Event</th><th>Fired when</th></tr></thead><tbody><tr><td><code>model.published</code></td><td>A model is deployed to a version.</td></tr><tr><td><code>model.undeployed</code></td><td>A model&#x27;s deploy pointer is cleared.</td></tr><tr><td><code>model.reverted</code></td><td>A model is reverted to an earlier version.</td></tr><tr><td><code>model.deleted</code></td><td>A model is permanently deleted.</td></tr><tr><td><code>user.created</code></td><td>A new user account is created (local, JIT, or SSO).</td></tr><tr><td><code>user.deleted</code></td><td>A user account is deleted.</td></tr><tr><td><code>settings.changed</code></td><td>A tenant, project, or model setting is saved.</td></tr><tr><td><code>schema_drift.detected</code></td><td>The scheduler detects that a source's schema has drifted from the model.</td></tr><tr><td><code>refresh.completed</code></td><td>An aggregate refresh (scheduled or manual) finishes successfully.</td></tr><tr><td><code>refresh.failed</code></td><td>An aggregate refresh ends in error.</td></tr><tr><td><code>refresh.sla_breach</code></td><td>An aggregate's freshness exceeds its configured SLA threshold.</td></tr><tr><td><code>refresh.sla_recovered</code></td><td>An aggregate that had breached its SLA returns to freshness.</td></tr></tbody></table></div>
+<p>The <code>refresh.*</code> family is the most useful for orchestration: subscribe to <code>refresh.completed</code> to trigger a downstream job only after data is fresh, and to <code>refresh.failed</code> / <code>refresh.sla_breach</code> to alert when it is not. The authoritative list of event names lives in <code>shared/webhooks/event_types.py</code>; a subscription can name specific events or use the wildcard <code>*</code> to receive all of them.</p>
+<p>There is also a <code>test.ping</code> event. It is <strong>not</strong> a real platform event — it is sent only when you click <strong>Send test</strong> on an endpoint, so you can confirm connectivity and signature verification without waiting for something to happen.</p>
+<p>Each event carries an event type, an event-specific payload and a Unix timestamp in seconds.</p>
+<p>An orchestrator can request one completion notification for a whole model rebuild batch. It reports how many aggregates were rebuilt, failed, or skipped because another refresh was already running. The destination must be a registered webhook endpoint with a valid signing secret. This optional notification uses the same signed delivery and retry rules as other webhooks.</p>
+<h2>Creating an endpoint</h2>
+<ol><li>Navigate to <em>Admin &gt; Webhooks</em>.</li><li>Click <strong>New Endpoint</strong>.</li><li>Fill in:</li></ol>
+<ul><li><strong>Name</strong> — a descriptive label (e.g., &quot;Slack model alerts&quot;).</li><li><strong>URL</strong> — the HTTPS endpoint that will receive POST requests.</li><li><strong>Event filters</strong> — tick the event types this endpoint should receive, or select all.</li></ul>
+<ol><li>Click <strong>Save</strong>.</li></ol>
+<p>Tessallite generates an HMAC-SHA256 signing secret for the endpoint. The secret is shown once on creation and can be rotated later. Copy it before selecting Done. Closing the dialog requires that explicit action. Confirm deletion before removing an endpoint or discarding a failed delivery.</p>
+<h2>Payload format and signature verification</h2>
+<p>Each delivery is a <code>POST</code> request with a JSON body:</p>
+<pre><code>{
+  &quot;event_type&quot;: &quot;model.published&quot;,
+  &quot;payload&quot;: {
+    &quot;model_id&quot;: &quot;550e8400-e29b-41d4-a716-446655440000&quot;,
+    &quot;model_name&quot;: &quot;Sales Model&quot;,
+    &quot;version_id&quot;: &quot;63c84500-3a2c-4b59-b819-57fe4dcacdae&quot;,
+    &quot;actor&quot;: &quot;admin@example.com&quot;
+  },
+  &quot;emitted_at&quot;: 1716000000
+}</code></pre>
+<p>The request includes an <code>X-Tessallite-Signature</code> header:</p>
+<pre><code>t=1746105000,v1=5d41402abc4b2a76b9719d911017c592...</code></pre>
+<p>To verify:</p>
+<ol><li>Extract the <code>t</code> (timestamp) and <code>v1</code> (signature) values from the header.</li><li>Compute <code>HMAC-SHA256(signing_secret, t + &quot;.&quot; + raw_request_body)</code>.</li><li>Compare the hex digest to <code>v1</code>. If they match, the payload is authentic and untampered.</li></ol>
+<p>When Tessallite queues an event, it measures the complete serialized JSON body, including <code>event_type</code>, <code>payload</code> and <code>emitted_at</code>. If the body exceeds 65,536 bytes (64 KiB), Tessallite records the delivery in the dead-letter queue (DLQ) without sending or truncating it.</p>
+<h2>Delivery and retry</h2>
+<p>Tessallite makes the first delivery attempt as soon as the event is recorded, without holding up the action that caused it. If that attempt has a retryable failure, the delivery stays <strong>pending</strong> and is retried in the background, up to three more times:</p>
+<div class="table-wrapper"><table><thead><tr><th>Attempt</th><th>Earliest time after the previous failure</th></tr></thead><tbody><tr><td>1st</td><td>immediate</td></tr><tr><td>2nd</td><td>10 seconds</td></tr><tr><td>3rd</td><td>60 seconds</td></tr><tr><td>4th (final)</td><td>300 seconds</td></tr></tbody></table></div>
+<p>A delivery is considered successful when the endpoint returns an HTTP 2xx status code. HTTP 4xx responses other than 408 and 429 go straight to the DLQ. Timeouts, 408, 429 and server errors can be retried.</p>
+<p>After all retries are exhausted, the delivery moves to the <strong>dead-letter queue</strong> (DLQ).</p>
+<h3>When retries are sent</h3>
+<p>The times in the table are minimum delays after each failure. They do not guarantee delivery at those times.</p>
+<p>The scheduler checks pending deliveries at startup and daily at 01:10 UTC by default. A retry becomes eligible after the minimum delay and waits for a sweep that processes it. With daily sweeps, a retry can take about a day and three failed retries can take about three days.</p>
+<p>If your receivers must get a missed event quickly, a system administrator can run the sweep more often with the <code>scheduler.webhook_drain_hour</code> and <code>scheduler.webhook_drain_minute</code> settings in <strong>System Admin &rarr; Configuration</strong>. Each holds one cron field. Hour <code>*</code> with minute <code>*</code> runs the sweep every minute, so even a 10-second delay can extend to the next minute; hour <code>*</code> with a fixed minute runs it once an hour. The change takes effect when the scheduler service restarts.</p>
+<p>Three things follow for the people who receive your webhooks:</p>
+<ul>
+<li>Build receivers to accept an event that arrives late. An event that could not be delivered at once may arrive a day later.</li>
+<li>Do not treat webhooks as a complete record. An event is saved for delivery just after the change it reports, so a stop or a database failure at that moment can lose the event while the change stays. When every change must be accounted for, read the REST API or the audit log.</li>
+<li>Do not use a webhook as the only signal for something urgent unless the retry sweep is scheduled to match.</li>
+</ul>
+<p>Tessallite never sends an unsigned payload. A missing or placeholder signing secret is a terminal refusal and is written directly to the DLQ without an HTTP request. If the saved secret or the saved destination address cannot be decrypted, the payload is still withheld, but the delivery remains <strong>pending</strong> and follows the same bounded backoff schedule. If that retry budget is exhausted, restore the credential and use <strong>Retry</strong> from the DLQ. A <strong>Test delivery</strong> is a one-shot request: a decryption error records a failed test result and does not schedule an automatic retry.</p>
+<h2>Managing endpoints</h2>
+<p>The <em>Admin &gt; Webhooks</em> page provides:</p>
+<ul><li><strong>Endpoint list</strong> — name, URL (domain only, path masked), subscribed event types, active/inactive toggle, and last delivery status.</li><li><strong>Active toggle</strong> — disable an endpoint without deleting it. Disabled endpoints stop receiving deliveries immediately.</li><li><strong>Edit</strong> &mdash; change the name, URL, or event filters. The URL field starts empty, with the current address (domain only) shown below it: the full address is never shown again after you save it, because it often carries a token. Leave the field empty to keep the current address. <strong>Changing the URL replaces the signing secret.</strong> A secret is a key cut for one particular door: if the endpoint now points somewhere else, whoever runs the old address must not still be holding a working key. Tessallite therefore cuts a new one whenever you save a different URL &mdash; and shows it to you straight away, in the same one-time dialog you saw when you created the endpoint. Copy it before you close that dialog and give it to the new receiver: until the new receiver has it, it cannot verify the signature and will reject every delivery. If you close the dialog without copying the value, press <em>Rotate secret</em> to cut another one. Changing only the name or the event filters never touches the secret, and no dialog appears. Deliveries that were already waiting in the queue when you saved are not redirected: each one remembers the address it was queued for, so it still goes to the old receiver. The new address applies to events raised from now on.</li><li><strong>Delete</strong> — permanently remove the endpoint and all its delivery history, including events still waiting for a retry or in the dead-letter queue. The audit log records how many undelivered events were discarded.</li><li><strong>Test delivery</strong> — send a synthetic <code>test.ping</code> event to verify connectivity and signature handling. A chip next to the button reports the outcome: success with the response code, or failure with the server&#8217;s reason (or the request error if the endpoint could not be reached at all). Clicking Test again clears the previous outcome the moment the new request starts, so a stale result is never left showing during a fresh test.</li><li><strong>Rotate secret</strong> — generate a new signing secret. <strong>Requires confirmation</strong>, since every event raised after the rotation is signed with the new secret and the old one cannot be recovered: the confirmation dialog names this consequence before you commit. Deliveries already queued when you rotate keep the secret they were queued with, so a receiver still holding the old secret accepts those and rejects everything newer. The new secret is shown once so you can copy it to your receiving system. A delivery in the dead-letter queue that you <strong>Retry</strong> is re-signed with the current secret.</li></ul>
+<p>Saving a different endpoint URL invalidates its previous test outcome. A result from a test still running against the old URL is not shown for the new receiver. Use <strong>Test delivery</strong> again to verify the new URL after configuring its secret.</p>
+<h3>Delivery history</h3>
+<p>Click an endpoint row to open its delivery history drawer. Each entry shows:</p>
+<ul><li>Timestamp, event type, HTTP status code, and delivery status (<code>delivered</code>, <code>failed</code>, <code>pending</code>, <code>dlq</code>).</li><li>For failed deliveries, the error message (timeout, connection refused, non-2xx status).</li></ul>
+<h3>Dead-letter queue</h3>
+<p>The <strong>Dead Letter Queue</strong> tab shows deliveries that exhausted their retries or failed permanently. A failed <strong>Test delivery</strong> carried no event, so it is listed only in the delivery history.</p>
+<p><strong>Do not retry oversized entries.</strong> Manual retry rebuilds the body without checking its size again and can send the oversized event.</p>
+<ul><li><strong>Retry</strong> (within the limit only) — Try once immediately using the active endpoint’s current URL and signing secret. A retryable failure starts a fresh retry schedule.</li><li><strong>Delete</strong> — permanently discard the failed delivery.</li></ul>
+<h2>Best practices</h2>
+<ul><li><strong>Always verify signatures.</strong> Without verification, any system that discovers your endpoint URL can send fake events.</li><li><strong>Respond quickly.</strong> Return a 2xx within 5 seconds. Do heavy processing asynchronously after acknowledging receipt.</li><li><strong>Use event filters.</strong> Subscribe only to the events you need. A catch-all endpoint that ignores most events wastes delivery capacity.</li><li><strong>Monitor the DLQ.</strong> Check the error on each entry before deciding whether to retry.</li><li><strong>Rotate secrets on team changes.</strong> When someone who knew the signing secret leaves the team, rotate it.</li></ul>
+<h2>API reference</h2>
+<div class="table-wrapper"><table><thead><tr><th>Method</th><th>Endpoint</th><th>Purpose</th></tr></thead><tbody><tr><td>GET</td><td><code>/api/v1/admin/webhooks</code></td><td>List all endpoints</td></tr><tr><td>POST</td><td><code>/api/v1/admin/webhooks</code></td><td>Create an endpoint</td></tr><tr><td>PUT</td><td><code>/api/v1/admin/webhooks/{id}</code></td><td>Update an endpoint</td></tr><tr><td>DELETE</td><td><code>/api/v1/admin/webhooks/{id}</code></td><td>Delete an endpoint</td></tr><tr><td>POST</td><td><code>/api/v1/admin/webhooks/{id}/test</code></td><td>Send a test event</td></tr><tr><td>POST</td><td><code>/api/v1/admin/webhooks/{id}/rotate-secret</code></td><td>Regenerate signing secret</td></tr><tr><td>GET</td><td><code>/api/v1/admin/webhooks/{id}/deliveries</code></td><td>Delivery history (paginated)</td></tr><tr><td>GET</td><td><code>/api/v1/admin/webhooks/dlq</code></td><td>Dead-letter queue entries</td></tr><tr><td>POST</td><td><code>/api/v1/admin/webhooks/dlq/{id}/retry</code></td><td>Retry a DLQ entry</td></tr><tr><td>DELETE</td><td><code>/api/v1/admin/webhooks/dlq/{id}</code></td><td>Delete a DLQ entry</td></tr></tbody></table></div>
+<p>All endpoints require <code>tenant_admin</code> role.</p>
+<h2>Related</h2>
+<ul><li><a href="audit-log.html">Audit Log</a></li><li><a href="workspace-settings.html">Workspace Settings</a></li></ul>
+<nav class="page-nav"><a href="group-mappings.html" class="page-nav-btn prev">&larr; SSO Group Mappings</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="security-audit-trail.html" class="page-nav-btn next">Security Audit Trail &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>
