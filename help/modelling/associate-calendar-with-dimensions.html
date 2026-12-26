@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Associate Calendar with Dimensions — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Modelling</span> / <span>Associate Calendar with Dimensions</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">modeller</span><span class="updated">Updated 2026-12-11</span></div>
+    <h1>Associate Calendar with Dimensions</h1>
+<h2>What this covers</h2>
+<p>When you add a date or timestamp dimension to a model, Tessallite offers to associate it with a calendar table. This association is <strong>optional</strong> for standard, fiscal, ISO Week, and Thai Buddhist time variants: a time variant reads its periods from the levels of a time hierarchy built on the measure&#x27;s date, and a hierarchy generated from the date column supplies those periods without a calendar table. The published calendar sets the spacing of rolling windows. Calendar association is required only when you need Retail periods, Hijri periods, dense date enumeration, custom period columns, coverage checks, or calendar dimension aliases.</p>
+<p>This article explains the calendar association dialog, when to create aliases, and how the association interacts with time variants.</p>
+<h2>Before you start</h2>
+<ul><li>The dimension must reference a date or timestamp column. Non-date dimensions do not show the calendar association dialog.</li><li>A calendar table is only needed if you require Retail periods, Hijri periods, dense date enumeration, custom period columns, coverage checks, or calendar dimension aliases. For standard, fiscal, ISO Week, or Thai Buddhist time variants, generate a time hierarchy from the date column instead; no calendar table is required. See <a href="configure-time-variants.html">Configure Time Variants</a>.</li><li>If you do want to associate a calendar table, at least one must be registered on the model&#x27;s data source. See <a href="configure-calendar-table.html">Configure Calendar Table</a>.</li></ul>
+<h2>When the dialog appears</h2>
+<p>The calendar association dialog appears when:</p>
+<ol><li>You add a new dimension whose source column is a date or timestamp type.</li><li>You edit an existing date dimension and change its source column.</li></ol>
+<p>Tessallite detects the data type from the source column metadata and shows the calendar dropdown automatically.</p>
+<h2>Reading the calendar dropdown</h2>
+<p>The <strong>Add calendar join</strong> picker lists registered calendars on the source that are available to join to the selected date. Each entry shows the calendar table name and its type (Standard, Fiscal, ISO Week, etc.).</p>
+<p>Select a calendar and save the dimension to join its date column to the calendar&#x27;s declared date key. Choose <strong>Do not add a join</strong> to save the dimension alone. The dialog lists current joins above the picker. Use the <strong>Joins</strong> editor to remove or replace an existing relationship. If the source has no registered calendars, choose <strong>Generate new</strong> or <strong>Bind existing</strong> in <a href="configure-calendar-table.html">Configure Calendar Table</a> first.</p>
+<p>A calendar needs one row per join key. Tessallite checks for duplicates when you add the join and when you publish the model. If the source does not answer while you publish, the model is still published and the check is skipped. A date joined to a timestamp calendar key matches by day, so that calendar needs one row per day.</p>
+<p>For several dates, use <strong>Hierarchies → New → Date intelligence</strong>. Select the calendar and the date columns yourself, then click <strong>Set Up Selected</strong>. Unselected dates are left alone. A date with a calendar join and no hierarchy is still eligible. Date intelligence can reuse a join declared one-to-one or a join that declares the calendar as the one side.</p>
+<p>Standard, ISO Week and Thai Buddhist hierarchies can use a calculated date. If the hierarchy joins to a calendar table for its period keys, select a physical date column. If a calendar edit names an older hierarchy based on a calculated date, use a physical date for that calendar-table hierarchy or keep the calculation in a separate hierarchy.</p>
+<h2>When to use an alias vs the table directly</h2>
+<h3>Direct use</h3>
+<p>When a calendar table is used by exactly one date column in the model. Example: you have one fact table with one <code>order_date</code> column, and one standard calendar. The join from <code>order_date</code> to <code>calendar.date_key</code> is unambiguous.</p>
+<h3>Alias required</h3>
+<p>When the same calendar table serves multiple date columns. Example: your fact table has both <code>order_date</code> and <code>ship_date</code>, and both need the standard calendar. If both dimensions join to the same <code>calendar</code> table, the query router cannot distinguish which join path belongs to which dimension. Creating an alias — <code>order_date_standard</code> and <code>ship_date_standard</code> — gives each path a distinct identity.</p>
+<p>The first date can join the registered calendar directly. Each additional date gets a separate alias. Select <strong>Create alias</strong> to give a date its own named calendar alias.</p>
+<h2>Naming aliases</h2>
+<p>Use the pattern <code>&lt;fact_column&gt;_&lt;calendar_type&gt;</code>:</p>
+<div class="table-wrapper"><table><thead><tr><th>Fact column</th><th>Calendar type</th><th>Alias name</th></tr></thead><tbody><tr><td><code>order_date</code></td><td>Standard</td><td><code>order_date_standard</code></td></tr><tr><td><code>ship_date</code></td><td>Standard</td><td><code>ship_date_standard</code></td></tr><tr><td><code>fiscal_close_date</code></td><td>Fiscal</td><td><code>fiscal_close_date_fiscal</code></td></tr></tbody></table></div>
+<p>Consistent naming makes the model self-documenting and avoids confusion when reading the lineage graph.</p>
+<h2>Manage hierarchy levels</h2>
+<p>Use the <strong>Hierarchies</strong> panel to create and edit date hierarchies. The calendar selector associates a dimension with a calendar; hierarchy levels are managed in the hierarchy tools.</p>
+<h2>Worked example</h2>
+<p>A sales fact table has a date column <code>order_date</code>. You want year-to-date revenue on the standard calendar and on a fiscal year that starts in April.</p>
+<h3>Without calendar tables</h3>
+<ol><li><strong>Set the measure&#x27;s date:</strong> On the <code>revenue</code> measure, set <strong>Default date dimension</strong> to <code>order_date</code>. Every time variant of <code>revenue</code> is calculated over this date.</li><li><strong>Generate the time hierarchies:</strong> In the Hierarchies panel, generate two date hierarchies from <code>order_date</code> with the grain Year / Quarter / Month / Day:<ul><li><code>Standard Calendar</code> — calendar type: standard.</li><li><code>Fiscal Calendar</code> — calendar type: fiscal, fiscal year start month: April.</li></ul><p>Each level of a generated hierarchy is a field calculated from <code>order_date</code>, with its time unit set. These fields give every row of the model its year, quarter, month and day.</p></li><li><strong>Create the time variant:</strong> On the <code>revenue</code> measure, create one <code>ytd</code> variant, <code>revenue_ytd</code>. On a report grouped by <code>Standard Calendar</code> it gives calendar year to date; on a report grouped by <code>Fiscal Calendar</code> it gives fiscal year to date.</li></ol>
+<p>The periods are the members of the hierarchy levels, as the rows of your model hold them. The calendar type determines the generated level fields and the spacing of rolling windows. See <a href="configure-time-variants.html#a-period-is-what-your-hierarchy-says-it-is">Configure Time Variants</a>.</p>
+<h3>With a calendar table (for Retail, Hijri or dense enumeration)</h3>
+<ol><li><strong>Create the calendar table:</strong> In <a href="configure-calendar-table.html">Configure Calendar Table</a>, choose Generate new and select Retail calendar and the 4-5-4 pattern to create <code>calendar_retail</code> with the default NRF pattern. You can also generate 4-4-5 or 5-4-4. For other periods, choose Bind existing and map the date and period columns of your own source calendar. Time variants follow the members of the hierarchy built from those columns.</li><li><strong>Join it to <code>order_date</code>:</strong> Edit the <code>order_date</code> dimension. In the calendar dropdown, select <code>calendar_retail</code>. No alias is needed while only one date uses this calendar.</li><li><strong>Create the hierarchy:</strong> Use <strong>Hierarchies → New → Date intelligence</strong>, select <code>calendar_retail</code> and <code>order_date</code>, and click <strong>Set Up Selected</strong>. The hierarchy&#x27;s levels are the calendar table&#x27;s period columns.</li><li><strong>Use the time variant:</strong> The same <code>revenue_ytd</code> gives retail year to date on a report grouped by the retail hierarchy, because its periods come from the calendar table&#x27;s rows.</li></ol>
+<h2>Related</h2>
+<ul><li><a href="configure-calendar-table.html">Configure Calendar Table</a></li><li><a href="../concepts/calendar-types.html">Calendar Types</a></li><li><a href="configure-time-variants.html">Configure Time Variants</a></li><li><a href="dimension-aliases.html">Dimension Aliases</a></li></ul>
+<nav class="page-nav"><a href="configure-calendar-table.html" class="page-nav-btn prev">&larr; Configure Calendar Table</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="multi-calendar-best-practices.html" class="page-nav-btn next">Multi-Calendar Best Practices &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Step-by-step Excel Scenarios — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Analyst Guides</span> / <span>Step-by-step Excel Scenarios</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">end user</span><span class="updated">Updated 2026-10-10</span></div>
+    <h1>Step-by-step Excel Scenarios</h1>
+<h2 id="what-this-covers">What this covers</h2>
+<p>This page is a set of small lessons. Each lesson shows one thing you can do with Tessallite in an Excel PivotTable or with the Tessallite Excel add-in, one click at a time. The lessons follow tests that are run in real Excel against a sample model. Most lessons were also run on the PC used to write this page, and the pictures come from those runs. A few could not be run there; they are listed under <a href="#lessons-not-run-for-this-page">Lessons not run for this page</a>.</p>
+<p>You do not need to read the lessons in order, but the first lessons are the easiest. If you are new, start at lesson 1.</p>
+<p>Each lesson has the same parts:</p>
+<ul>
+<li><strong>What you will learn</strong> - the one idea of the lesson.</li>
+<li><strong>Why it is useful</strong> - a plain example of when you would want it.</li>
+<li><strong>Before you start</strong> - what must already be on your screen.</li>
+<li><strong>Steps</strong> - numbered clicks. One action per step.</li>
+<li><strong>What you should see</strong> - how to know it worked.</li>
+<li><strong>If it does not look right</strong> - what a message means and what to do.</li>
+<li><strong>Good to know</strong> - a rule worth remembering, where there is one.</li>
+</ul>
+<h2 id="words-used-on-this-page">Words used on this page</h2>
+<div class="table-wrapper"><table><thead><tr><th>Word</th><th>What it means</th></tr></thead><tbody>
+<tr><td>Model</td><td>The description of your data that Tessallite publishes: the numbers you can use and the ways you can group them. Excel calls a model a "cube".</td></tr>
+<tr><td>PivotTable</td><td>An Excel report that you build by dragging fields into four boxes. Excel fills in the numbers for you.</td></tr>
+<tr><td>PivotTable Fields</td><td>The panel on the right side of Excel that lists everything in the model. It is also called the field list.</td></tr>
+<tr><td>Measure</td><td>A number that the model works out for you, such as a total amount or an average. Measures go in the <strong>Values</strong> box.</td></tr>
+<tr><td>Field (dimension)</td><td>A way to group a number, such as country or channel. Fields go in <strong>Rows</strong>, <strong>Columns</strong> or <strong>Filters</strong>.</td></tr>
+<tr><td>Member</td><td>One value of a field. <code>GB</code> is a member of the country code field.</td></tr>
+<tr><td>Hierarchy</td><td>A ladder of levels that belong together, from wide to narrow. Year, then Month, then Day is a hierarchy. Country, then City, then Channel is another.</td></tr>
+<tr><td>Expand and collapse</td><td>Expand opens a member to show the level under it (the plus sign). Collapse closes it again (the minus sign).</td></tr>
+<tr><td>Report filter</td><td>A field placed in the <strong>Filters</strong> box. It shows as a drop-down above the PivotTable and narrows the whole report.</td></tr>
+<tr><td>Slicer</td><td>A panel of buttons, one for each member of a field. Click a button and the report shows only that member.</td></tr>
+<tr><td>Timeline</td><td>A slicer made for dates. You drag a bar to choose a range of days, months, quarters or years.</td></tr>
+<tr><td>Subtotal</td><td>A total for one group inside the report, such as <code>GB Total</code>.</td></tr>
+<tr><td>Grand Total</td><td>The total of everything on the report. It is the last row or the last column.</td></tr>
+<tr><td>Time comparison</td><td>A measure that compares a period with another period, such as "prior year" or "prior month".</td></tr>
+<tr><td>Calculated measure</td><td>A measure you write yourself in Excel with a small formula over other measures.</td></tr>
+<tr><td>Drill-through</td><td>Asking for the rows behind one number. In Excel you do it by double-clicking the number. Excel calls it <strong>Show Details</strong>.</td></tr>
+<tr><td>KPI</td><td>A key number with a goal and a status. The status says if the number is doing well against the goal.</td></tr>
+<tr><td>Named set</td><td>A ready-made list of members saved in the model, such as "Top 5 Countries by Revenue".</td></tr>
+<tr><td>Persona</td><td>The view of the model that your user is allowed to see. Two people can see different fields and different rows of the same model.</td></tr>
+<tr><td>Source</td><td>The database where the data lives. Tessallite reads it for you.</td></tr>
+</tbody></table></div>
+<h2 id="the-model-used-in-the-lessons">The model used in the lessons</h2>
+<p>The lessons use the model named <code>modely</code>. It holds about one year of payment transactions. A second small model, <code>budget_vs_actual</code>, is used in lessons 23 and 24.</p>
+<p>In the <strong>PivotTable Fields</strong> panel the model is sorted into groups: <strong>Measures</strong>, <strong>KPIs</strong>, <strong>Dimensions</strong> (single fields such as account type), <strong>Time</strong> (date fields and calendar hierarchies) and <strong>Hierarchies</strong> (other ladders such as Country, City, Channel).</p>
+<p>Excel shows each field by its display name. A formula needs the technical name. This table gives both for the fields used on this page. In the <strong>Rows</strong> box, in some column headings and on slicers, Excel shows a plain field by its technical name, for example <code>country_code</code> for <strong>country code</strong>. It is the same field.</p>
+<div class="table-wrapper"><table><thead><tr><th>Name you see in Excel</th><th>Technical name</th><th>What it is</th></tr></thead><tbody>
+<tr><td>base amount</td><td><code>base_amount</code></td><td>Measure. The total amount of the transactions.</td></tr>
+<tr><td>transaction count</td><td><code>transaction_count</code></td><td>Measure. How many transactions.</td></tr>
+<tr><td>Average base amount</td><td><code>avg_base_amount</code></td><td>Measure. The average amount of a transaction.</td></tr>
+<tr><td>Maximum Base Amount</td><td><code>max_base_amount</code></td><td>Measure. The largest single amount.</td></tr>
+<tr><td>Avg Transaction</td><td><code>avg_transaction</code></td><td>Measure. The average transaction amount.</td></tr>
+<tr><td>fee amount</td><td><code>fee_amount</code></td><td>Measure. Total fees. It is the value of the Fee Income KPI.</td></tr>
+<tr><td>settlement amount</td><td><code>settlement_amount</code></td><td>Measure. Total settled. It is the value of the Settlement Value KPI.</td></tr>
+<tr><td>chargeback amount</td><td><code>chargeback_amount</code></td><td>Measure. Total chargebacks.</td></tr>
+<tr><td>Base amount prior year</td><td><code>base_amount_prior_year</code></td><td>Time comparison. The base amount of the same period one year earlier.</td></tr>
+<tr><td>Base amount prior month</td><td><code>base_amount_prior_month</code></td><td>Time comparison. The base amount of the month before.</td></tr>
+<tr><td>Account Balance</td><td><code>account_balance</code></td><td>Measure. A balance: it shows the last value in time, not a sum over time.</td></tr>
+<tr><td>country code</td><td><code>country_code</code></td><td>Field. Six countries: AE, DE, EG, FR, GB, US.</td></tr>
+<tr><td>city name</td><td><code>city_name</code></td><td>Field. Eight cities, for example Berlin, London and Manchester.</td></tr>
+<tr><td>channel name</td><td><code>channel_name</code></td><td>Field. Seven channels: API, ATM, Batch, Branch, Mobile, Point of Sale, Web.</td></tr>
+<tr><td>device type</td><td><code>device_type</code></td><td>Field. Six device types.</td></tr>
+<tr><td>account type</td><td><code>account_type</code></td><td>Field. Five account types: CREDIT, CURRENT, LOAN, SAVINGS, WALLET.</td></tr>
+<tr><td>customer segment name</td><td><code>customer_segment_name</code></td><td>Field. Six customer segments.</td></tr>
+<tr><td>payment method name</td><td><code>payment_method_name</code></td><td>Field. The payment method.</td></tr>
+<tr><td>refund flag</td><td><code>refund_flag</code></td><td>Field. True or false.</td></tr>
+<tr><td>source system</td><td><code>source_system</code></td><td>Field. The system the transaction came from.</td></tr>
+<tr><td>business date</td><td><code>business_date</code></td><td>A single date field, in the <strong>Time</strong> group.</td></tr>
+<tr><td>business_date Calendar</td><td><code>business_date Calendar</code></td><td>Hierarchy in the <strong>Time</strong> group: Year, Month, Day.</td></tr>
+<tr><td>business date quarter hierarchy</td><td><code>business date quarter hierarchy</code></td><td>Hierarchy in the <strong>Time</strong> group: Year, Quarter, Month, Day.</td></tr>
+<tr><td>Geography Channel</td><td><code>Geography Channel</code></td><td>Hierarchy in the <strong>Hierarchies</strong> group: Country, City, Channel.</td></tr>
+</tbody></table></div>
+<p>The amounts in the sample data are refreshed from time to time, so this page describes the shape of each result (how many rows, which totals) and not every amount. Where a figure is fixed, the lesson gives it.</p>
+<p><strong>Your view may be smaller.</strong> The lessons were checked with a user who can see every field of the model (the administrator). If you sign in as another user, your persona may show fewer measures and fewer rows. That is security working as designed. If a field named in a lesson is not in your field list, ask your administrator.</p>
+<h2 id="the-starting-point">The starting point</h2>
+<p>Most lessons begin with the words "Start from the starting point". That means:</p>
+<ol>
+<li>Excel is open with a new blank workbook.</li>
+<li>The workbook is connected to Tessallite and the model <code>modely</code> is chosen. Lesson 1 shows how. The full connection page is <a href="../getting-started/connect-excel.html">Connect Excel via XMLA</a>.</li>
+<li>An empty PivotTable is on the sheet and the <strong>PivotTable Fields</strong> panel is open on the right.</li>
+</ol>
+<p>To add a field to a box, find it in the <strong>PivotTable Fields</strong> panel and drag it into <strong>Filters</strong>, <strong>Columns</strong>, <strong>Rows</strong> or <strong>Values</strong> at the bottom of the panel. To take a field off the report, drag it out of its box, or clear its tick in the list.</p>
+<h2 id="the-lessons">The lessons</h2>
+
+<div class="table-wrapper"><table><thead><tr><th>Part</th><th>Lessons</th></tr>
+</thead><tbody><tr><td>Connect</td><td><a href="#1-connect-excel-to-the-model">1</a> <a href="#2-what-happens-when-the-model-name-is-wrong">2</a> <a href="#3-look-around-the-field-list">3</a> <a href="#4-one-model-two-views">4</a></td></tr>
+<tr><td>A first PivotTable</td><td><a href="#5-show-one-number">5</a> <a href="#6-break-a-number-down-by-a-field">6</a> <a href="#7-put-several-measures-side-by-side">7</a> <a href="#8-put-two-or-three-fields-on-rows">8</a> <a href="#9-a-pivottable-with-no-number-in-it">9</a></td></tr>
+<tr><td>Hierarchies</td><td><a href="#10-open-a-calendar-from-years-to-months">10</a> <a href="#11-years-quarters-and-months">11</a> <a href="#12-a-geography-hierarchy-and-opening-one-country">12</a> <a href="#13-two-hierarchies-on-rows">13</a> <a href="#14-a-hierarchy-on-columns">14</a></td></tr>
+<tr><td>Filters, slicers and the Timeline</td><td><a href="#15-a-report-filter">15</a> <a href="#16-pick-several-periods-in-a-report-filter">16</a> <a href="#17-slicers">17</a> <a href="#18-a-timeline-for-a-range-of-dates">18</a></td></tr>
+<tr><td>Totals</td><td><a href="#19-subtotals-of-an-average">19</a> <a href="#20-subtotals-on-for-one-field-and-off-for-another">20</a> <a href="#21-an-average-by-any-field">21</a> <a href="#22-the-same-measure-twice-and-show-values-as">22</a> <a href="#23-a-measure-built-from-two-other-measures">23</a> <a href="#24-measures-from-two-fact-groups-in-one-pivottable">24</a></td></tr>
+<tr><td>Time comparisons</td><td><a href="#25-prior-year-by-year-and-a-balance">25</a> <a href="#26-a-time-comparison-needs-a-period">26</a> <a href="#27-a-timeline-can-give-the-period">27</a> <a href="#28-prior-month-on-a-report-of-years">28</a></td></tr>
+<tr><td>Calculated measures</td><td><a href="#29-write-your-own-calculated-measure">29</a> <a href="#30-a-calculated-measure-over-a-time-comparison">30</a></td></tr>
+<tr><td>Drill-through</td><td><a href="#31-see-the-rows-behind-a-number">31</a></td></tr>
+<tr><td>KPIs and model information</td><td><a href="#32-a-kpi-table-value-goal-and-status">32</a> <a href="#33-a-kpi-by-country">33</a> <a href="#34-model-information">34</a></td></tr>
+<tr><td>Named sets</td><td><a href="#35-named-sets">35</a></td></tr>
+<tr><td>The Excel add-in</td><td><a href="#36-add-in-formulas-in-cells">36</a> <a href="#37-a-pivottable-inserted-by-the-add-in">37</a></td></tr>
+<tr><td>Saving and messages</td><td><a href="#38-saving-and-reopening-a-workbook">38</a> <a href="#39-what-the-messages-mean">39</a></td></tr>
+<tr><td>CUBE formulas</td><td><a href="#40-a-cube-set-count-and-ranked-members">40</a></td></tr>
+</tbody></table></div>
+<h2 id="1-connect-excel-to-the-model">1. Connect Excel to the model</h2>
+<p><strong>What you will learn.</strong> How to connect a workbook to Tessallite and choose the model <code>modely</code>.</p>
+<p><strong>Why it is useful.</strong> Nothing else on this page works without a connection. A connected workbook reads live numbers from the model. Nothing is copied or pasted.</p>
+<p><strong>Before you start.</strong> You need Excel for Windows, the Tessallite address from your administrator (it ends with <code>/api/v1/xmla/</code>), and your Tessallite user name and password.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Open Excel with a blank workbook.</li>
+<li>Click the <strong>Data</strong> tab.</li>
+<li>Click <strong>Get Data</strong>.</li>
+<li>Click <strong>From Database</strong>.</li>
+<li>Click <strong>From Analysis Services</strong>. The <strong>Data Connection Wizard</strong> opens.</li>
+<li>In <strong>Server name</strong>, type the Tessallite address. Keep the <code>/</code> at the end.</li>
+<li>Choose <strong>Use the following User Name and Password</strong>.</li>
+<li>Type your Tessallite user name and password.</li>
+<li>Click <strong>Next</strong>.</li>
+<li>In the list of databases, choose <code>acme-demo__project1__modely</code> (tenant, project and model; use your own names).</li>
+<li>Click <strong>Next</strong>.</li>
+<li>If you want Excel to remember your password for this workbook, tick <strong>Save password in file</strong>.</li>
+<li>Click <strong>Finish</strong>.</li>
+<li>In the <strong>Import Data</strong> box, choose <strong>PivotTable Report</strong> and click <strong>OK</strong>.</li>
+</ol>
+<p><strong>What you should see.</strong> An empty PivotTable on the sheet and the <strong>PivotTable Fields</strong> panel on the right. On the <strong>Data</strong> tab, <strong>Queries &amp; Connections</strong> lists one connection to Tessallite. This is the starting point for the other lessons.</p>
+<p><strong>If it does not look right.</strong> If the wizard says it cannot connect, check the address letter by letter, including <code>http</code> or <code>https</code> at the start and the <code>/</code> at the end. If the user name or password is refused, type them again; after several wrong tries the account is locked for a short time. More help is on <a href="../troubleshooting/excel-connection-problems.html">Excel Connection Problems</a>.</p>
+<p><strong>Good to know.</strong> Windows sign-in is not used. You always type your Tessallite user name and password.</p>
+<h2 id="2-what-happens-when-the-model-name-is-wrong">2. What happens when the model name is wrong</h2>
+<p><strong>What you will learn.</strong> What Excel shows when a connection asks for a model that does not exist.</p>
+<p><strong>Why it is useful.</strong> A saved connection file can hold an old model name. It is better to get a clear message at once than an empty report later.</p>
+<p><strong>Before you start.</strong> You only need Excel and the Tessallite address.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Start a connection as in lesson 1, steps 1 to 9.</li>
+<li>Use a connection that names a model that does not exist. For example, open a saved connection file in which the model name was mistyped.</li>
+</ol>
+<p><strong>What you should see.</strong> Excel does not connect. It shows a message from Tessallite that names the model and contains the words "not found", for example a message that begins "Catalog 'does_not_exist_zzz' not found". No PivotTable is made.</p>
+<p><strong>If it does not look right.</strong> If you see this message for a model you expect to exist, check the spelling of the model name. Then ask your modeller if the model has been published. A model that is not published cannot be chosen.</p>
+<p><strong>Good to know.</strong> "Catalog" is the word Excel and Tessallite use for a model in a connection. The check happens at connection time, so you never get a connected but empty workbook.</p>
+<h2 id="3-look-around-the-field-list">3. Look around the field list</h2>
+<p><strong>What you will learn.</strong> How to find measures and fields in the <strong>PivotTable Fields</strong> panel.</p>
+<p><strong>Why it is useful.</strong> The field list is the menu of the model. Knowing where things are saves time in every other lesson.</p>
+<p><strong>Before you start.</strong> Start from the starting point.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Look at the <strong>PivotTable Fields</strong> panel on the right.</li>
+<li>Find the group with the sum sign. These are the <strong>Measures</strong>.</li>
+<li>In the measures, find <strong>base amount</strong> and <strong>transaction count</strong>.</li>
+<li>Scroll down to the <strong>Dimensions</strong> group.</li>
+<li>Find <strong>country code</strong> and <strong>payment method name</strong>.</li>
+<li>Type <code>country</code> in the <strong>Search</strong> box at the top of the panel. The list shortens to matching fields.</li>
+<li>Clear the <strong>Search</strong> box.</li>
+</ol>
+<p><strong>What you should see.</strong> The measures <strong>base amount</strong> and <strong>transaction count</strong> are in the list, and so are the fields <strong>country code</strong> and <strong>payment method name</strong>. Nothing is on the sheet yet, because no field has been placed in a box.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-lesson-field-list.png" alt="An empty PivotTable on the sheet and the PivotTable Fields panel on the right, listing the measures of the model modely above the Filters, Columns, Rows and Values boxes."></figure>
+<p><strong>If it does not look right.</strong> If the panel is not there, click any cell inside the PivotTable area. If it is still missing, click <strong>PivotTable Analyze</strong>, then <strong>Field List</strong>. If a field named here is missing, your persona does not include it.</p>
+<p><strong>Good to know.</strong> Hover over a field to read its description. The description comes from the model, so everyone reads the same definition.</p>
+<h2 id="4-one-model-two-views">4. One model, two views</h2>
+<p><strong>What you will learn.</strong> That each model appears twice in the connection list, and how to make a PivotTable on the second view.</p>
+<p><strong>Why it is useful.</strong> The full model name, <code>acme-demo__project1__modely</code>, is the business view. The name with <code>__technical</code> at the end, <code>acme-demo__project1__modely__technical</code>, is the technical view for modellers and power users. You can use both in one Excel session.</p>
+<p><strong>Before you start.</strong> Start from the starting point (connected to <code>modely</code>).</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Check that <strong>country code</strong> is in the field list. You are on <code>modely</code>.</li>
+<li>Click the <strong>Data</strong> tab.</li>
+<li>Click <strong>Get Data</strong>, <strong>From Database</strong>, <strong>From Analysis Services</strong>.</li>
+<li>Type the same address, user name and password as in lesson 1.</li>
+<li>Click <strong>Next</strong>.</li>
+<li>This time choose <code>acme-demo__project1__modely__technical</code> in the list.</li>
+<li>Click <strong>Next</strong>, then <strong>Finish</strong>.</li>
+<li>Choose <strong>PivotTable Report</strong>, pick an empty cell, and click <strong>OK</strong>.</li>
+</ol>
+<p><strong>What you should see.</strong> A second empty PivotTable with its own field list. <strong>base amount</strong> is in the field list of both views. In the technical view, the model information measure <strong>Source System</strong> is listed in the <strong>Info</strong> folder of the measures.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-lesson-technical-view.png" alt="A PivotTable on the technical view: the field list is headed acme-demo__project1__modely__technical and base amount shows one total."></figure>
+<p><strong>If it does not look right.</strong> If <code>acme-demo__project1__modely__technical</code> is not in the list, your user is not allowed to use the technical view. Use the business catalogue <code>acme-demo__project1__modely</code>.</p>
+<p><strong>Good to know.</strong> For day-to-day reports use the business catalogue <code>acme-demo__project1__modely</code>. The numbers of a measure are the same in both views.</p>
+<h2 id="5-show-one-number">5. Show one number</h2>
+<p><strong>What you will learn.</strong> How to show a single measure with nothing else on the report.</p>
+<p><strong>Why it is useful.</strong> It answers the simplest question, "what is the total?", and it is the quickest check that your connection works.</p>
+<p><strong>Before you start.</strong> Start from the starting point.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>In the field list, find the measure <strong>base amount</strong>.</li>
+<li>Drag it into the <strong>Values</strong> box.</li>
+</ol>
+<p><strong>What you should see.</strong> One number on the sheet under the heading <strong>base amount</strong>. It is the total amount of every transaction you are allowed to see.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-lesson-one-number.png" alt="A PivotTable that is one cell: the heading base amount and one number under it, with base amount in the Values box."></figure>
+<p><strong>If it does not look right.</strong> If the cell stays empty, click <strong>Data</strong>, then <strong>Refresh All</strong>. If Excel asks for your password, type it.</p>
+<p><strong>Good to know.</strong> With no field on Rows there is no Grand Total row. The one number is the total.</p>
+<h2 id="6-break-a-number-down-by-a-field">6. Break a number down by a field</h2>
+<p><strong>What you will learn.</strong> How to put a field on <strong>Rows</strong> so the measure is shown for each member.</p>
+<p><strong>Why it is useful.</strong> "Total amount" becomes "amount for each country". This is the most common PivotTable there is.</p>
+<p><strong>Before you start.</strong> Start from the starting point.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Drag <strong>country code</strong> into the <strong>Rows</strong> box.</li>
+<li>Drag <strong>base amount</strong> into the <strong>Values</strong> box.</li>
+</ol>
+<p><strong>What you should see.</strong> One row for each country (AE, DE, EG, FR, GB, US), each with its amount, and a <strong>Grand Total</strong> row at the bottom. You did not have to expand anything: a plain field shows all its members as soon as you place it. The Grand Total equals the single number from lesson 5.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-lesson-rows-by-country.png" alt="A PivotTable with one row for each of six countries, the base amount of each, and a Grand Total row; the field is in the Rows box and base amount in the Values box."></figure>
+<p><strong>If it does not look right.</strong> If you see only a Grand Total and no countries, click the plus sign next to the row label, or right-click the row label and choose <strong>Expand/Collapse</strong>, then <strong>Expand Entire Field</strong>.</p>
+<p><strong>Good to know.</strong> The Grand Total is worked out by Tessallite from the source, not by Excel adding the rows on screen. For a sum the two are the same. For an average they are not (see lesson 19).</p>
+<h2 id="7-put-several-measures-side-by-side">7. Put several measures side by side</h2>
+<p><strong>What you will learn.</strong> How to show more than one measure in the same PivotTable.</p>
+<p><strong>Why it is useful.</strong> You can compare the total, the count, the average and the largest amount for each country in one table.</p>
+<p><strong>Before you start.</strong> Start from the starting point.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Drag <strong>country code</strong> into <strong>Rows</strong>.</li>
+<li>Drag <strong>base amount</strong> into <strong>Values</strong>.</li>
+<li>Drag <strong>transaction count</strong> into <strong>Values</strong>, under base amount.</li>
+<li>Look at the sheet. There are now two number columns.</li>
+<li>Drag <strong>Average base amount</strong> into <strong>Values</strong>.</li>
+<li>Drag <strong>Maximum Base Amount</strong> into <strong>Values</strong>.</li>
+</ol>
+<p><strong>What you should see.</strong> One row for each country and one column for each measure. A new item named <strong>Values</strong> appears in the <strong>Columns</strong> box; Excel adds it when there is more than one measure. Every column has its own Grand Total.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-lesson-several-measures.png" alt="A PivotTable with one row for each country and four number columns: base amount, transaction count, Average base amount and Maximum Base Amount, with a Grand Total row."></figure>
+<p><strong>If it does not look right.</strong> If the measures are stacked in rows and not in columns, drag the <strong>Values</strong> item from the <strong>Rows</strong> box to the <strong>Columns</strong> box.</p>
+<p><strong>Good to know.</strong> The total, the average and the maximum are separate measures in the model. Tessallite works each one out at the source, so the average in the Grand Total row is the true average of all transactions.</p>
+<h2 id="8-put-two-or-three-fields-on-rows">8. Put two or three fields on Rows</h2>
+<p><strong>What you will learn.</strong> How to nest fields on <strong>Rows</strong>, and how to switch to a table layout that is easier to read.</p>
+<p><strong>Why it is useful.</strong> You can see amounts for each customer segment inside each country, or account type, refund flag and source system together.</p>
+<p><strong>Before you start.</strong> Start from the starting point.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Drag <strong>country code</strong> into <strong>Rows</strong>.</li>
+<li>Drag <strong>customer segment name</strong> into <strong>Rows</strong>, under country code.</li>
+<li>Drag <strong>base amount</strong> into <strong>Values</strong>.</li>
+<li>Click any cell in the PivotTable.</li>
+<li>Click the <strong>Design</strong> tab.</li>
+<li>Click <strong>Report Layout</strong>.</li>
+<li>Click <strong>Show in Tabular Form</strong>. Each field now has its own column.</li>
+<li>To try three fields, clear the report (untick the fields), then put <strong>account type</strong>, <strong>refund flag</strong> and <strong>source system</strong> on <strong>Rows</strong> and <strong>Average base amount</strong> in <strong>Values</strong>.</li>
+</ol>
+<p><strong>What you should see.</strong> With two fields: each country, and under it each customer segment with its amount. With three fields in tabular form: one row for each combination of account type, refund flag and source system (about 60 rows), each with its average, and a Grand Total.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-lesson-two-fields-on-rows.png" alt="A PivotTable in tabular form with three columns: the country code, the customer segment name and the base amount. Each country is followed by its six customer segments."></figure>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-lesson-three-fields-on-rows.png" alt="A PivotTable in tabular form with the columns account type, refund flag and source system and the Average base amount of each combination."></figure>
+<p><strong>If it does not look right.</strong> If a country shows no segments, it is collapsed. Click its plus sign.</p>
+<p><strong>Good to know.</strong> The order of the fields in the <strong>Rows</strong> box is the order of nesting. Drag a field above another to swap them.</p>
+<h2 id="9-a-pivottable-with-no-number-in-it">9. A PivotTable with no number in it</h2>
+<p><strong>What you will learn.</strong> That a report with a field on <strong>Rows</strong> and nothing in <strong>Values</strong> is a valid report: a list of members.</p>
+<p><strong>Why it is useful.</strong> Sometimes you only want the list: which countries exist, or which countries exist for one city.</p>
+<p><strong>Before you start.</strong> Start from the starting point.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Drag <strong>country code</strong> into <strong>Rows</strong>. Do not put anything in <strong>Values</strong>.</li>
+<li>Look at the sheet. It lists the countries.</li>
+<li>Drag the hierarchy <strong>Geography Channel</strong> into <strong>Filters</strong>.</li>
+<li>Click the drop-down arrow of the filter above the PivotTable.</li>
+<li>Tick <strong>Select Multiple Items</strong>.</li>
+<li>Click the plus sign next to <strong>All</strong>. The countries appear.</li>
+<li>Clear the tick on <strong>All</strong>.</li>
+<li>Click the plus sign next to <code>DE</code>.</li>
+<li>Tick <strong>Berlin</strong>.</li>
+<li>Click <strong>OK</strong>.</li>
+<li>Click any cell in the PivotTable.</li>
+<li>Click <strong>PivotTable Analyze</strong>, then <strong>Insert Slicer</strong>.</li>
+<li>Tick <strong>city name</strong> and click <strong>OK</strong>.</li>
+</ol>
+<p><strong>What you should see.</strong> After step 2: the six countries and no numbers. After step 10: only <code>DE</code>, because Berlin is in Germany. After step 13: a slicer with one button for each city. Only <strong>Berlin</strong> is in full colour; the other cities are greyed, because the report filter leaves no data for them.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-lesson-no-measure.png" alt="A PivotTable with no measure: the report filter Geography Channel is set to Berlin, the only country listed is DE, and in the city slicer only Berlin is in full colour."></figure>
+<p><strong>If it does not look right.</strong> If the list of countries is empty, a filter is hiding everything. Open the filter and tick <strong>All</strong>.</p>
+<p><strong>Good to know.</strong> Tessallite never picks a measure for you. With nothing in <strong>Values</strong>, the list comes from the members of the model and from nothing else.</p>
+<h2 id="10-open-a-calendar-from-years-to-months">10. Open a calendar from years to months</h2>
+<p><strong>What you will learn.</strong> How to use a calendar hierarchy and expand it from Year to Month.</p>
+<p><strong>Why it is useful.</strong> One field gives you years, months and days. You open only the part you want to look at.</p>
+<p><strong>Before you start.</strong> Start from the starting point.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>In the field list, open the <strong>Time</strong> group.</li>
+<li>Find <strong>business_date Calendar</strong>. It has three levels: Year, Month, Day.</li>
+<li>Drag <strong>business_date Calendar</strong> into <strong>Rows</strong>.</li>
+<li>Drag <strong>base amount</strong> into <strong>Values</strong>.</li>
+<li>Look at the sheet. It shows one row for each year.</li>
+<li>Right-click a year.</li>
+<li>Click <strong>Expand/Collapse</strong>.</li>
+<li>Click <strong>Expand Entire Field</strong>.</li>
+</ol>
+<p><strong>What you should see.</strong> After step 5: the years (2025 and 2026 in the sample data) and a Grand Total. After step 8: the months under each year, each with its amount. The Grand Total does not change when you expand, and it equals the total of lesson 5.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-lesson-calendar-months.png" alt="The calendar hierarchy on Rows opened from years to months: 2025 with months 10 to 12 and 2026 with months 1 to 10, each with its base amount, and a Grand Total."></figure>
+<p><strong>If it does not look right.</strong> If nothing happens when you expand, click a year cell first so Excel knows which field you mean.</p>
+<p><strong>Good to know.</strong> To open only one year, click the plus sign next to it. <strong>Expand Entire Field</strong> opens every year at once.</p>
+<h2 id="11-years-quarters-and-months">11. Years, quarters and months</h2>
+<p><strong>What you will learn.</strong> How to use the hierarchy with a Quarter level: Year, Quarter, Month, Day.</p>
+<p><strong>Why it is useful.</strong> Many reports are by quarter. This hierarchy puts the quarter between the year and the month.</p>
+<p><strong>Before you start.</strong> Start from the starting point.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>In the <strong>Time</strong> group, find <strong>business date quarter hierarchy</strong>.</li>
+<li>Drag it into <strong>Rows</strong>.</li>
+<li>Drag <strong>base amount</strong> into <strong>Values</strong>.</li>
+<li>Right-click a year, click <strong>Expand/Collapse</strong>, then <strong>Expand Entire Field</strong>. The quarters appear.</li>
+<li>Right-click a quarter, click <strong>Expand/Collapse</strong>, then <strong>Expand Entire Field</strong>. The months appear.</li>
+</ol>
+<p><strong>What you should see.</strong> First the years. Then the quarters under each year, shown as the numbers 1 to 4. Then the months under each quarter, shown as the numbers 1 to 12. At every step each row equals the total of that period in the source, and the Grand Total stays the same.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-lesson-years-quarters-months.png" alt="The quarter hierarchy on Rows opened twice: each year, under it its quarters, and under each quarter its months with their base amounts, and a Grand Total."></figure>
+<p><strong>If it does not look right.</strong> If a quarter is missing, there is no data for it. The sample data starts in the last quarter of its first year, so that year shows only quarter 4.</p>
+<p><strong>Good to know.</strong> This hierarchy is the one used in most of the later lessons. Learn where it is in the field list.</p>
+<h2 id="12-a-geography-hierarchy-and-opening-one-country">12. A geography hierarchy and opening one country</h2>
+<p><strong>What you will learn.</strong> How to use a hierarchy that is not a date, how to open just one member, and how to turn on totals for each country.</p>
+<p><strong>Why it is useful.</strong> You can look at countries, open only the country you care about to see its cities, and keep the rest closed.</p>
+<p><strong>Before you start.</strong> Start from the starting point.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>In the <strong>Hierarchies</strong> group, find <strong>Geography Channel</strong>. Its levels are Country, City, Channel.</li>
+<li>Drag it into <strong>Rows</strong>.</li>
+<li>Drag <strong>base amount</strong> into <strong>Values</strong>. The sheet shows one row for each country.</li>
+<li>Click the plus sign next to <code>GB</code>.</li>
+<li>Look at the rows under <code>GB</code>.</li>
+<li>Right-click a country, click <strong>Expand/Collapse</strong>, then <strong>Expand Entire Field</strong>. Every country opens.</li>
+<li>Click the <strong>Design</strong> tab, <strong>Report Layout</strong>, <strong>Show in Tabular Form</strong>.</li>
+<li>Click the <strong>Design</strong> tab, <strong>Subtotals</strong>, <strong>Show all Subtotals at Bottom of Group</strong>.</li>
+</ol>
+<p><strong>What you should see.</strong> After step 4: Birmingham, London and Manchester appear under <code>GB</code>. The other five countries stay closed. After step 6: all eight cities. After step 8: a total row for each country, such as <code>GB Total</code>. Each country total equals the sum of its cities, and the Grand Total equals the total of lesson 5.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-lesson-geography-one-country-open.png" alt="The Geography Channel hierarchy on Rows with GB opened to show Birmingham, London and Manchester while the other five countries stay closed."></figure>
+<p><strong>If it does not look right.</strong> If an opened country shows no number on its own line, that is normal. When a member is open, its number moves to its total row. Turn on subtotals (step 8) to see it.</p>
+<p><strong>Good to know.</strong> Double-clicking a row label does the same as its plus sign. Double-clicking a number is different: it asks for the rows behind the number (lesson 31).</p>
+<h2 id="13-two-hierarchies-on-rows">13. Two hierarchies on Rows</h2>
+<p><strong>What you will learn.</strong> How to nest one hierarchy inside another.</p>
+<p><strong>Why it is useful.</strong> You can see each city by year: geography first, then time, in one report.</p>
+<p><strong>Before you start.</strong> Start from the starting point.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Drag <strong>Geography Channel</strong> into <strong>Rows</strong>.</li>
+<li>Drag <strong>business_date Calendar</strong> into <strong>Rows</strong>, under Geography Channel.</li>
+<li>Drag <strong>base amount</strong> into <strong>Values</strong>.</li>
+<li>Right-click a country, click <strong>Expand/Collapse</strong>, then <strong>Expand Entire Field</strong>. The cities appear.</li>
+<li>Right-click a year, click <strong>Expand/Collapse</strong>, then <strong>Expand Entire Field</strong>. The months appear.</li>
+<li>Click <strong>Design</strong>, <strong>Report Layout</strong>, <strong>Show in Tabular Form</strong>.</li>
+<li>Click <strong>Design</strong>, <strong>Subtotals</strong>, <strong>Show all Subtotals at Bottom of Group</strong>.</li>
+</ol>
+<p><strong>What you should see.</strong> Countries, their cities, and under each the years and months, with amounts. Each country total and each city total equals the total for that country or city in the source. The Grand Total equals the total of lesson 5.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-lesson-two-hierarchies-on-rows.png" alt="A PivotTable in tabular form with the columns Country, City, Year, Month and base amount, with a total row under each city and each country."></figure>
+<p><strong>If it does not look right.</strong> This report asks for many totals at once, so each change can take a few seconds on the sample data. Wait for Excel to finish before the next click.</p>
+<p><strong>Good to know.</strong> Set the subtotal choice once, before you expand. Then every member you open later already has its total row.</p>
+<h2 id="14-a-hierarchy-on-columns">14. A hierarchy on Columns</h2>
+<p><strong>What you will learn.</strong> How to put a hierarchy across the top and plain fields down the side.</p>
+<p><strong>Why it is useful.</strong> A wide table lets you compare cities side by side for each channel, device and account type.</p>
+<p><strong>Before you start.</strong> Start from the starting point.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Drag <strong>Geography Channel</strong> into <strong>Columns</strong>.</li>
+<li>Drag <strong>channel name</strong> into <strong>Rows</strong>.</li>
+<li>Drag <strong>device type</strong> into <strong>Rows</strong>, under channel name.</li>
+<li>Drag <strong>account type</strong> into <strong>Rows</strong>, under device type.</li>
+<li>Drag <strong>base amount</strong> into <strong>Values</strong>.</li>
+<li>Click <strong>Design</strong>, <strong>Report Layout</strong>, <strong>Show in Tabular Form</strong>.</li>
+<li>Right-click a country in the column headings, click <strong>Expand/Collapse</strong>, then <strong>Expand Entire Field</strong>. The columns are now cities.</li>
+</ol>
+<p><strong>What you should see.</strong> One column for each city (eight), grouped under its country, and a Grand Total column at the far right. Down the side there is one row for each combination of channel, device type and account type that has data (7 channels, 6 device types, 5 account types). Every cell holds the base amount for that row in that city.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-lesson-hierarchy-on-columns.png" alt="A wide PivotTable with the cities of the Geography Channel hierarchy across the top and channel, device type and account type down the side, with a base amount in every cell."></figure>
+<p><strong>If it does not look right.</strong> If the columns still show countries, the hierarchy is not expanded: repeat step 7. The table is wide; use the scroll bar at the bottom to reach the Grand Total column.</p>
+<p><strong>Good to know.</strong> Each cell is worked out at the source for the city in its column. Excel does not add anything up on screen.</p>
+<h2 id="15-a-report-filter">15. A report filter</h2>
+<p><strong>What you will learn.</strong> How to place a field in <strong>Filters</strong> and use it to narrow the whole report.</p>
+<p><strong>Why it is useful.</strong> One table can answer "amount by country" for all customers, or for one customer segment, with one click.</p>
+<p><strong>Before you start.</strong> Start from the starting point.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Drag <strong>country code</strong> into <strong>Rows</strong>.</li>
+<li>Drag <strong>base amount</strong> into <strong>Values</strong>.</li>
+<li>Drag <strong>customer segment name</strong> into <strong>Filters</strong>.</li>
+<li>Look above the PivotTable. A drop-down named <strong>customer segment name</strong> shows <strong>All</strong>.</li>
+<li>Click the drop-down arrow.</li>
+<li>Click one segment, for example <strong>Retail</strong>.</li>
+<li>Click <strong>OK</strong>.</li>
+<li>To try another filter, drag <strong>payment method name</strong> into <strong>Filters</strong> as well.</li>
+</ol>
+<p><strong>What you should see.</strong> After step 4: the same countries and amounts as lesson 6, with the filter above them. After step 7: the same countries with smaller amounts, for the chosen segment only. The Grand Total is the total for that segment.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-lesson-report-filter.png" alt="A report filter named customer segment name, set to All, above a PivotTable of base amount by country."></figure>
+<p><strong>If it does not look right.</strong> If the report goes empty, the chosen member has no data together with your other filters. Open the filter and choose <strong>All</strong>.</p>
+<p><strong>Good to know.</strong> A report filter is applied at the source. Excel does not download rows and then hide them.</p>
+<h2 id="16-pick-several-periods-in-a-report-filter">16. Pick several periods in a report filter</h2>
+<p><strong>What you will learn.</strong> How to use a date hierarchy as a report filter and tick members at different levels: a whole year and a single month of another year.</p>
+<p><strong>Why it is useful.</strong> You can total "all of 2025 plus January 2026" without building a special report.</p>
+<p><strong>Before you start.</strong> Start from the starting point.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Drag <strong>base amount</strong> into <strong>Values</strong>.</li>
+<li>Drag <strong>business date quarter hierarchy</strong> into <strong>Filters</strong>.</li>
+<li>Click the drop-down arrow of the filter.</li>
+<li>Tick <strong>Select Multiple Items</strong>.</li>
+<li>Click the plus sign next to <strong>All</strong>. The years appear.</li>
+<li>Click the plus sign next to <code>2026</code>. Its quarters appear.</li>
+<li>Click the plus sign next to quarter <code>1</code>. Its months appear.</li>
+<li>Clear the tick on <strong>All</strong>.</li>
+<li>Tick <code>2025</code>.</li>
+<li>Tick month <code>1</code> under 2026, quarter 1.</li>
+<li>Click <strong>OK</strong>.</li>
+<li>Open the filter again. Your ticks are still there and the list is open down to the ticked month.</li>
+</ol>
+<p><strong>What you should see.</strong> The filter list opens like a tree: years, then the quarters of a year, then the months of a quarter. It never lists every day at once. After step 11 the number is the total of all of 2025 plus January 2026. The filter shows <strong>(Multiple Items)</strong>.</p>
+<p>Other combinations work the same way: all of 2026 plus December 2025, or two single months such as November 2025 and February 2026. Each gives the total of exactly the ticked periods.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-lesson-report-filter-several-periods.png" alt="The report filter business date quarter hierarchy shows (Multiple Items), and below it is one base amount: the total of the ticked periods."></figure>
+<p><strong>If it does not look right.</strong> If the number did not change, check that the tick on <strong>All</strong> is cleared. With <strong>All</strong> ticked, everything is included.</p>
+<p><strong>Good to know.</strong> Ticking a year includes all its quarters and months. You do not need to tick them one by one.</p>
+<h2 id="17-slicers">17. Slicers</h2>
+<p><strong>What you will learn.</strong> How to add slicers, and what a greyed button means.</p>
+<p><strong>Why it is useful.</strong> A slicer is a filter that everyone can see and click. It is good for reports that other people will use.</p>
+<p><strong>Before you start.</strong> Start from the starting point.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Drag <strong>country code</strong> into <strong>Rows</strong>.</li>
+<li>Drag <strong>base amount</strong> into <strong>Values</strong>.</li>
+<li>Click any cell in the PivotTable.</li>
+<li>Click <strong>PivotTable Analyze</strong>, then <strong>Insert Slicer</strong>.</li>
+<li>Tick <strong>country code</strong> and click <strong>OK</strong>. A slicer with one button for each country appears.</li>
+<li>Click <strong>Insert Slicer</strong> again.</li>
+<li>Tick <strong>business date</strong>, <strong>Geography Channel</strong> (tick its levels) and <strong>city name</strong>. Click <strong>OK</strong>.</li>
+<li>In the <strong>city name</strong> slicer, click <strong>Berlin</strong>.</li>
+<li>Look at the <strong>country code</strong> slicer.</li>
+</ol>
+<p><strong>What you should see.</strong> After step 5: six country buttons, all in full colour, because every country has data. After step 7: a slicer for each field you ticked; the total on the report has not changed. After step 8: the report shows only Berlin's amount. In the country slicer, <code>DE</code> stays in full colour and the other countries are greyed.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-lesson-slicers-one-city.png" alt="A city slicer with Berlin selected; the PivotTable beside it shows only the country DE and its base amount."></figure>
+<p><strong>If it does not look right.</strong> To clear a slicer, click the small funnel with a cross at its top right corner. To select several buttons, hold <strong>Ctrl</strong> while you click.</p>
+<p><strong>Good to know.</strong> A greyed button means "no data for this member with the other selections". Tessallite decides that from the measures in <strong>Values</strong> and from nothing else. You can still click a greyed button; the report is then empty.</p>
+<h2 id="18-a-timeline-for-a-range-of-dates">18. A Timeline for a range of dates</h2>
+<p><strong>What you will learn.</strong> How to insert a Timeline and choose a date range, also across the end of a year.</p>
+<p><strong>Why it is useful.</strong> Dragging a bar is the fastest way to say "from November to February".</p>
+<p><strong>Before you start.</strong> Start from the starting point.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Drag <strong>business date quarter hierarchy</strong> into <strong>Rows</strong>.</li>
+<li>Drag <strong>base amount</strong> into <strong>Values</strong>.</li>
+<li>Click any cell in the PivotTable.</li>
+<li>Click <strong>PivotTable Analyze</strong>, then <strong>Insert Timeline</strong>.</li>
+<li>Tick <strong>business date</strong> and click <strong>OK</strong>. A Timeline appears.</li>
+<li>In the Timeline, check that the level at the top right says <strong>MONTHS</strong>.</li>
+<li>Click <strong>NOV</strong> of 2025.</li>
+<li>Drag the right edge of the bar to <strong>FEB</strong> of 2026.</li>
+<li>Read the Grand Total.</li>
+<li>Now click <strong>JAN</strong> of 2026 and drag the right edge to <strong>MAR</strong> of 2026.</li>
+<li>Expand the Rows to months (as in lesson 11).</li>
+<li>Click the drop-down arrow on the row labels, tick only month <code>1</code> and month <code>3</code> of 2026, and click <strong>OK</strong>.</li>
+<li>Double-click the amount of January 2026.</li>
+</ol>
+<p><strong>What you should see.</strong> After step 9: the Grand Total is the total from 1 November 2025 to 28 February 2026. The range crosses from one year into the next without any problem. After step 10: the total from 1 January to 31 March 2026. After step 12: only January and March are on the report, and the Grand Total is those two months. After step 13: a new sheet with one row for each day of January, with the year, quarter, month and day in front and the amount last. The days add up to the January amount.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-lesson-timeline-range.png" alt="A Timeline on business date with the bar covering November 2025 to February 2026; the PivotTable shows the base amount of 2025 and 2026 inside that range and their Grand Total."></figure>
+<p><strong>If it does not look right.</strong> If the list in step 5 does not offer the field you want: a Timeline works on a single date field such as <strong>business date</strong>. The Year, Quarter, Month hierarchies are for Rows, Columns and Filters; Excel does not accept them as the source of a Timeline. If your demo data has other dates, choose a range inside your data.</p>
+<p><strong>Good to know.</strong> The Timeline and a selection on the report both apply. The report shows only what passes both.</p>
+<h2 id="19-subtotals-of-an-average">19. Subtotals of an average</h2>
+<p><strong>What you will learn.</strong> How to turn on subtotals for one field, and why a subtotal of an average is not the average of the rows above it.</p>
+<p><strong>Why it is useful.</strong> A wrong average is an easy mistake to make by hand. Tessallite gives the true average for each group.</p>
+<p><strong>Before you start.</strong> Start from the starting point.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Drag <strong>account type</strong> into <strong>Rows</strong>.</li>
+<li>Drag <strong>channel name</strong> into <strong>Rows</strong>, under account type.</li>
+<li>Drag <strong>Average base amount</strong> into <strong>Values</strong>.</li>
+<li>Right-click an account type cell, for example <code>CREDIT</code>.</li>
+<li>Click <strong>Field Settings</strong>.</li>
+<li>Under <strong>Subtotals</strong>, choose <strong>Automatic</strong> and click <strong>OK</strong>.</li>
+<li>Click <strong>Design</strong>, <strong>Report Layout</strong>, <strong>Show in Tabular Form</strong>.</li>
+</ol>
+<p><strong>What you should see.</strong> Each account type with its channels and the average for each. Five subtotal rows: <code>CREDIT Total</code>, <code>CURRENT Total</code>, <code>LOAN Total</code>, <code>SAVINGS Total</code> and <code>WALLET Total</code>. Each subtotal is the average of all transactions of that account type. The Grand Total is the average of all transactions.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-lesson-average-subtotals.png" alt="Average base amount by account type and channel in tabular form, with the subtotal rows CREDIT Total, CURRENT Total and LOAN Total between the groups."></figure>
+<p><strong>If it does not look right.</strong> If you add up the channel averages of one account type and divide by the number of channels, you will not get the subtotal. That is correct: channels with more transactions count for more.</p>
+<p><strong>Good to know.</strong> Never average the averages. An average total must be worked out from all the rows behind it, and that is what Tessallite does.</p>
+<h2 id="20-subtotals-on-for-one-field-and-off-for-another">20. Subtotals on for one field and off for another</h2>
+<p><strong>What you will learn.</strong> How to keep subtotals for one field and switch them off for another field on the same report.</p>
+<p><strong>Why it is useful.</strong> A long report is easier to read when only the outer field has total rows.</p>
+<p><strong>Before you start.</strong> Start from the starting point.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Drag <strong>channel name</strong> into <strong>Rows</strong>.</li>
+<li>Drag <strong>device type</strong> into <strong>Rows</strong>, under channel name.</li>
+<li>Drag <strong>base amount</strong> into <strong>Values</strong>.</li>
+<li>Click <strong>Design</strong>, <strong>Report Layout</strong>, <strong>Show in Tabular Form</strong>.</li>
+<li>Right-click a channel name cell, click <strong>Field Settings</strong>, choose <strong>Automatic</strong> under <strong>Subtotals</strong>, click <strong>OK</strong>.</li>
+<li>Right-click a device type cell, click <strong>Field Settings</strong>, choose <strong>None</strong> under <strong>Subtotals</strong>, click <strong>OK</strong>.</li>
+</ol>
+<p><strong>What you should see.</strong> The seven channels, each with its six device types: 42 detail numbers. The report keeps its total rows and they are filled in. At least 48 cells hold a number.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-lesson-subtotals-for-one-field.png" alt="Base amount by channel name and device type in tabular form, with a total row under each channel and none for device type."></figure>
+<p><strong>If it does not look right.</strong> If the total rows are blank, check step 5: the subtotal setting belongs to the field whose cell you right-clicked.</p>
+<p><strong>Good to know.</strong> Each field has its own subtotal switch. Changing one does not change the other.</p>
+<h2 id="21-an-average-by-any-field">21. An average by any field</h2>
+<p><strong>What you will learn.</strong> That an average measure can be grouped by any field, and its rows and Grand Total are right.</p>
+<p><strong>Why it is useful.</strong> You do not have to know how the model is tuned for speed. If you can see a field, you can group by it.</p>
+<p><strong>Before you start.</strong> Start from the starting point.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Drag <strong>channel name</strong> into <strong>Rows</strong>.</li>
+<li>Drag <strong>Average base amount</strong> into <strong>Values</strong>.</li>
+<li>Add a new sheet (the plus sign at the bottom of Excel).</li>
+<li>Make a second PivotTable there: click <strong>Insert</strong>, <strong>PivotTable</strong>, <strong>From External Data Source</strong>, <strong>Choose Connection</strong>, pick the Tessallite connection, click <strong>Open</strong>, then <strong>OK</strong>.</li>
+<li>Drag <strong>business date quarter hierarchy</strong> into <strong>Rows</strong>.</li>
+<li>Drag <strong>Avg Transaction</strong> into <strong>Values</strong>.</li>
+</ol>
+<p><strong>What you should see.</strong> On the first sheet: the average amount for each of the seven channels, and a Grand Total that is the average of all transactions. On the second sheet: the average transaction for each year, and a Grand Total that is the average over all years.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-lesson-average-by-channel.png" alt="Average base amount for each of the seven channels, with a Grand Total."></figure>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-lesson-average-by-year.png" alt="A second sheet with Avg Transaction for each year of the quarter hierarchy, with a Grand Total."></figure>
+<p><strong>If it does not look right.</strong> If the Grand Total looks different from the average of the rows, that is expected (see lesson 19).</p>
+<p><strong>Good to know.</strong> Tessallite keeps ready-made summaries to answer faster. They change only the speed. They never decide which fields you can combine or which number you get.</p>
+<h2 id="22-the-same-measure-twice-and-show-values-as">22. The same measure twice, and Show Values As</h2>
+<p><strong>What you will learn.</strong> How to place one measure in <strong>Values</strong> twice and show the second copy in another way, for example as a percentage of the total.</p>
+<p><strong>Why it is useful.</strong> You see the amount and its share side by side.</p>
+<p><strong>Before you start.</strong> Start from the starting point.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Drag <strong>business date quarter hierarchy</strong> into <strong>Rows</strong>.</li>
+<li>Expand it to quarters (right-click a year, <strong>Expand/Collapse</strong>, <strong>Expand Entire Field</strong>).</li>
+<li>Drag <strong>base amount</strong> into <strong>Values</strong>.</li>
+<li>Drag <strong>base amount</strong> into <strong>Values</strong> a second time.</li>
+<li>Click the second copy in the <strong>Values</strong> box and choose <strong>Value Field Settings</strong>.</li>
+<li>In <strong>Custom Name</strong>, type <code>base amount again</code> and click <strong>OK</strong>.</li>
+<li>Right-click any number in the second column.</li>
+<li>Click <strong>Show Values As</strong>.</li>
+<li>Click <strong>% of Grand Total</strong>.</li>
+<li>Repeat steps 7 and 8 and try the other choices in the table below. When Excel asks for a <strong>Base field</strong>, choose <strong>Quarter</strong>. When it asks for a <strong>Base item</strong>, choose <strong>(previous)</strong>.</li>
+</ol>
+<p><strong>What you should see.</strong> After step 4: two columns with the same numbers. After step 9: the first column still shows amounts and the second shows each quarter as a percentage. The percentages add up to 100%.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-lesson-show-values-as.png" alt="Base amount by quarter in two columns: the first shows amounts, the second, named base amount again, shows each quarter as a percentage of the Grand Total, adding up to 100.00%."></figure>
+<div class="table-wrapper"><table><thead><tr><th>Show Values As</th><th>What the second column shows</th></tr></thead><tbody>
+<tr><td>% of Grand Total</td><td>Each row as a share of the Grand Total.</td></tr>
+<tr><td>% of Column Total</td><td>Each row as a share of the total of its column.</td></tr>
+<tr><td>% of Parent Row Total</td><td>Each quarter as a share of its year.</td></tr>
+<tr><td>Index</td><td>How important a cell is within its row and column totals.</td></tr>
+<tr><td>Difference From</td><td>The amount minus the amount of the quarter before.</td></tr>
+<tr><td>% Difference From</td><td>The same difference as a percentage.</td></tr>
+<tr><td>Running Total In</td><td>The amounts added up quarter after quarter.</td></tr>
+<tr><td>Rank Smallest to Largest</td><td>1 for the smallest quarter.</td></tr>
+<tr><td>Rank Largest to Smallest</td><td>1 for the largest quarter.</td></tr>
+</tbody></table></div>
+<p><strong>If it does not look right.</strong> To go back to plain amounts, right-click a number, click <strong>Show Values As</strong>, then <strong>No Calculation</strong>.</p>
+<p><strong>Good to know.</strong> The first column shows the measure as defined in the model. When a Show Values As percentage uses a non-additive measure, Tessallite evaluates the measure at the requested total to calculate the percentage.</p>
+<h2 id="23-a-measure-built-from-two-other-measures">23. A measure built from two other measures</h2>
+<p><strong>What you will learn.</strong> How a measure that the modeller built from other measures behaves in a PivotTable. The example is <code>variance</code>, which is payments minus budget.</p>
+<p><strong>Why it is useful.</strong> "Are we above or below budget?" is one field, not a formula you have to type.</p>
+<p><strong>Before you start.</strong> Connect a new workbook as in lesson 1, but choose the model <code>budget_vs_actual</code>.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Drag <strong>region</strong> into <strong>Rows</strong>.</li>
+<li>Drag <strong>variance</strong> into <strong>Values</strong>.</li>
+</ol>
+<p><strong>What you should see.</strong> One row for each region and a Grand Total. In the sample data the variance of <code>EMEA</code> is -300 (payments 200, budget 500), the variance of <code>NA</code> is -250 (payments 50, budget 300), and the Grand Total is -575 (payments 325, budget 900).</p>
+<p><strong>If it does not look right.</strong> If you see only a Grand Total, expand the region field (lesson 6).</p>
+<p><strong>Good to know.</strong> The Grand Total is total payments minus total budget, worked out at the source. The modeller wrote the subtraction once, in the model, so every tool shows the same variance.</p>
+<h2 id="24-measures-from-two-fact-groups-in-one-pivottable">24. Measures from two fact groups in one PivotTable</h2>
+<p><strong>What you will learn.</strong> How to show two measures that come from different tables of facts, joined only by a shared field.</p>
+<p><strong>Why it is useful.</strong> Payments and budget are stored apart. You can still put them next to each other by region.</p>
+<p><strong>Before you start.</strong> Use the workbook from lesson 23, connected to <code>budget_vs_actual</code>, with an empty PivotTable.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Drag <strong>region</strong> into <strong>Rows</strong>.</li>
+<li>Drag <strong>payment_amount</strong> into <strong>Values</strong>.</li>
+<li>Read the Grand Total.</li>
+<li>Drag <strong>budget_amount</strong> into <strong>Values</strong>.</li>
+</ol>
+<p><strong>What you should see.</strong> After step 3: total payments, 325 in the sample data. After step 4: two columns, payments and budget, for each region, and a Grand Total row with both totals (325 and 900). The Grand Total row is filled in, not an error.</p>
+<p><strong>If it does not look right.</strong> A region can have a number in one column and an empty cell in the other. That means there is a budget and no payments for it, or the other way round.</p>
+<p><strong>Good to know.</strong> A fact group is a table of facts with its own measures. The two measures can share a report because both know the field <strong>region</strong>.</p>
+<h2 id="25-prior-year-by-year-and-a-balance">25. Prior year by year, and a balance</h2>
+<p><strong>What you will learn.</strong> How a prior-year measure reads by year, and how a balance measure totals.</p>
+<p><strong>Why it is useful.</strong> "This year against last year" is one of the most asked questions. A balance (how much is in the accounts) must not be added up over time, and Tessallite takes care of that.</p>
+<p><strong>Before you start.</strong> Start from the starting point.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Drag <strong>business date quarter hierarchy</strong> into <strong>Rows</strong>. Leave it at years.</li>
+<li>Drag <strong>base amount</strong> into <strong>Values</strong>.</li>
+<li>Drag <strong>Base amount prior year</strong> into <strong>Values</strong>.</li>
+<li>Read the two columns.</li>
+<li>Add a new sheet and make a second PivotTable on the same connection (lesson 21, step 4).</li>
+<li>Drag <strong>Account Balance</strong> into <strong>Values</strong>. Read the number.</li>
+<li>Drag <strong>country code</strong> into <strong>Rows</strong>.</li>
+</ol>
+<p><strong>What you should see.</strong> After step 4: on the row of 2026, the prior-year column shows the base amount of 2025. The first year has no year before it, so its prior-year cell is empty. The Grand Total of the prior-year column is empty too. After step 6: the balance on the last business date that has a value. After step 7: each country shows its balance on its own last date. The Grand Total is the balance on the last date overall. It is not the sum of the country rows.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-lesson-prior-year-by-year.png" alt="Base amount and Base amount prior year by year: the 2026 row shows the 2025 amount in the prior-year column; the 2025 row and the Grand Total of that column are empty."></figure>
+<p><strong>If it does not look right.</strong> An empty prior-year cell is not a mistake and not a zero. It means there is no earlier period to compare with.</p>
+<p><strong>Good to know.</strong> A time comparison has a value only on a row that has a period. The Grand Total has no period, so it stays empty. The other measures on that row keep their totals.</p>
+<h2 id="26-a-time-comparison-needs-a-period">26. A time comparison needs a period</h2>
+<p><strong>What you will learn.</strong> What happens when you put a prior-year measure on a report that has no date, and how to put it right.</p>
+<p><strong>Why it is useful.</strong> The message is the most common one for time comparisons. Knowing what it means saves a support call.</p>
+<p><strong>Before you start.</strong> Start from the starting point.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Drag <strong>country code</strong> into <strong>Rows</strong>.</li>
+<li>Drag <strong>base amount</strong> into <strong>Values</strong>.</li>
+<li>Drag <strong>Base amount prior year</strong> into <strong>Values</strong>. Read the message and click <strong>OK</strong>.</li>
+<li>Look at the report. It still shows base amount by country.</li>
+<li>Drag <strong>business date quarter hierarchy</strong> into <strong>Rows</strong>.</li>
+<li>Drag <strong>Base amount prior year</strong> into <strong>Values</strong> again. This time it is accepted.</li>
+<li>Now drag <strong>business date quarter hierarchy</strong> out of <strong>Rows</strong>. Read the message and click <strong>OK</strong>.</li>
+</ol>
+<p><strong>What you should see.</strong> At step 3 Excel shows a message from Tessallite: "Time-comparison measure 'base_amount_prior_year' needs a date field on the report. Add a period of its date (for example the year or the month) to the report." The report keeps the layout it had. After step 6: two number columns and no error cells. At step 7 the same message appears and the report keeps the date and its numbers.</p>
+<p><strong>If it does not look right.</strong> The message is not a fault. Do what it says: put a period (a year, quarter, month or day of the business date) on <strong>Rows</strong> or <strong>Columns</strong>, then add the measure.</p>
+<p><strong>Good to know.</strong> "Prior year" means "the year before this one". With no date on the report there is no "this one", so Tessallite does not guess. A period chosen in a Timeline also counts (lesson 27).</p>
+<h2 id="27-a-timeline-can-give-the-period">27. A Timeline can give the period</h2>
+<p><strong>What you will learn.</strong> That a Timeline alone is enough for a time comparison, with no date on Rows or Columns.</p>
+<p><strong>Why it is useful.</strong> You can keep a simple report by country and still compare with last year for the days you choose.</p>
+<p><strong>Before you start.</strong> Start from the starting point.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Drag <strong>country code</strong> into <strong>Rows</strong>.</li>
+<li>Drag <strong>base amount</strong> into <strong>Values</strong>.</li>
+<li>Click <strong>PivotTable Analyze</strong>, then <strong>Insert Timeline</strong>.</li>
+<li>Tick <strong>business date</strong> and click <strong>OK</strong>.</li>
+<li>Set the level of the Timeline to <strong>DAYS</strong>.</li>
+<li>Choose two days at the end of your data. In the sample data, choose 5 and 6 October 2026.</li>
+<li>Drag <strong>Base amount prior year</strong> into <strong>Values</strong>.</li>
+</ol>
+<p><strong>What you should see.</strong> For each country, the base amount of the two chosen days, and in the second column the base amount of the same two days one year earlier (5 and 6 October 2025). The Grand Total row shows both totals.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-lesson-timeline-gives-the-period.png" alt="A PivotTable by country with base amount and Base amount prior year, and a Timeline on business date set to 5 and 6 October 2026."></figure>
+<p><strong>If it does not look right.</strong> If you get the message from lesson 26, the Timeline has no range selected. Select a range first, then add the measure. If the prior-year column is empty, there is no data one year before your range; choose later days.</p>
+<p><strong>Good to know.</strong> Set the Timeline before you add the time comparison. The order matters, because the measure needs its period at the moment you add it.</p>
+<h2 id="28-prior-month-on-a-report-of-years">28. Prior month on a report of years</h2>
+<p><strong>What you will learn.</strong> Why a prior-month measure shows empty cells on a report of years, and how to make its numbers appear.</p>
+<p><strong>Why it is useful.</strong> Empty cells can look like a fault. Here they are the right answer, and one expand fixes it.</p>
+<p><strong>Before you start.</strong> Start from the starting point.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Drag <strong>business date quarter hierarchy</strong> into <strong>Rows</strong>. Leave it at years.</li>
+<li>Drag <strong>base amount</strong> into <strong>Values</strong>.</li>
+<li>Drag <strong>Base amount prior month</strong> into <strong>Values</strong>.</li>
+<li>Look at the second column. It is empty.</li>
+<li>Expand the Rows to quarters, then to months (lesson 11).</li>
+</ol>
+<p><strong>What you should see.</strong> After step 4: base amount shows a number for each year and a Grand Total. The prior-month column is empty on every row and in the Grand Total. There is no message. After step 5: each month shows, in the second column, the base amount of the month before it. The first month of the data stays empty, because there is no month before it.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-lesson-prior-month-on-years.png" alt="Base amount and Base amount prior month by year: the prior-month column is empty on both years and in the Grand Total."></figure>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-lesson-prior-month-on-months.png" alt="The same report opened to months: each month shows the base amount of the month before in the prior-month column, and the first month is empty."></figure>
+<p><strong>If it does not look right.</strong> If the column is still empty at month level, check that you placed <strong>Base amount prior month</strong> and not another measure.</p>
+<p><strong>Good to know.</strong> A year has no "month before", so a prior-month figure has no meaning on a year row. Open the report to the level the measure compares by, and the numbers appear.</p>
+<h2 id="29-write-your-own-calculated-measure">29. Write your own calculated measure</h2>
+<p><strong>What you will learn.</strong> How to write a calculated measure in Excel, and how empty cells are treated in it.</p>
+<p><strong>Why it is useful.</strong> You need "base amount minus chargebacks" for one report and it is not in the model. You can add it yourself in a minute.</p>
+<p><strong>Before you start.</strong> Start from the starting point.</p>
+<p><strong>Steps: a simple difference</strong></p>
+<ol>
+<li>Drag <strong>Geography Channel</strong> into <strong>Rows</strong>.</li>
+<li>Drag <strong>base amount</strong> into <strong>Values</strong>.</li>
+<li>Drag <strong>chargeback amount</strong> into <strong>Values</strong>.</li>
+<li>Click <strong>PivotTable Analyze</strong>.</li>
+<li>Click <strong>OLAP Tools</strong>.</li>
+<li>Click <strong>MDX Calculated Measure</strong>.</li>
+<li>In <strong>Name</strong>, type <code>Net amount</code>.</li>
+<li>In the large box, type <code>[Measures].[base_amount] - [Measures].[chargeback_amount]</code>.</li>
+<li>Click <strong>Test MDX</strong>. Excel says the syntax is correct. Click <strong>OK</strong>.</li>
+<li>Click <strong>OK</strong> to close the box. The new measure is in the field list and in <strong>Values</strong>.</li>
+<li>Expand the Rows to City, then to Channel.</li>
+</ol>
+<p><strong>Steps: empty cells</strong></p>
+<ol>
+<li>On a new sheet, make a PivotTable on the same connection (lesson 21, step 4).</li>
+<li>Drag <strong>business date quarter hierarchy</strong> into <strong>Rows</strong>. Leave it at years.</li>
+<li>Drag <strong>base amount</strong>, <strong>Base amount prior year</strong> and <strong>Base amount prior month</strong> into <strong>Values</strong>.</li>
+<li>Make a calculated measure named <code>Above prior year</code> with the formula <code>[Measures].[base_amount] - [Measures].[base_amount_prior_year]</code>.</li>
+<li>Make a second one named <code>Prior year less prior month</code> with the formula <code>[Measures].[base_amount_prior_year] - [Measures].[base_amount_prior_month]</code>.</li>
+</ol>
+<p><strong>What you should see.</strong> In the first report, on every row (country, city and channel), <strong>Net amount</strong> equals the first column minus the second. In the second report, on the first year the prior-year cell is empty, so <strong>Above prior year</strong> equals the base amount: the empty cell counted as zero. The prior-month column is empty on every year (lesson 28). So <strong>Prior year less prior month</strong> equals the prior-year amount on later years, and it is empty on the first year, where both parts are empty.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-lesson-calculated-measure.png" alt="A PivotTable with base amount, chargeback amount and the calculated measure Net amount for each country; Net amount is the first column minus the second."></figure>
+<p><strong>If it does not look right.</strong> If <strong>Test MDX</strong> reports an error, check the square brackets and the technical names. Use the names from the table at the top of this page, not the display names.</p>
+<p><strong>Good to know.</strong> In a calculated measure you write in Excel, one empty part counts as zero, and two empty parts give an empty result. The measure is saved in your workbook, not in the model. If everyone needs it, ask your modeller to add it to the model.</p>
+<h2 id="30-a-calculated-measure-over-a-time-comparison">30. A calculated measure over a time comparison</h2>
+<p><strong>What you will learn.</strong> What <code>#VALUE!</code> means in a calculated measure that uses a prior-year measure, and how to make it show numbers.</p>
+<p><strong>Why it is useful.</strong> "Growth against last year" is a natural measure to write yourself. It needs a period, like every time comparison.</p>
+<p><strong>Before you start.</strong> Start from the starting point.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Drag <strong>country code</strong> into <strong>Rows</strong>.</li>
+<li>Drag <strong>base amount</strong> into <strong>Values</strong>.</li>
+<li>Make a calculated measure (lesson 29, steps 4 to 10) named <code>Above prior year</code> with the formula <code>[Measures].[base_amount] - [Measures].[base_amount_prior_year]</code>.</li>
+<li>Look at the new column.</li>
+<li>Drag <strong>business date quarter hierarchy</strong> into <strong>Rows</strong>.</li>
+</ol>
+<p><strong>What you should see.</strong> After step 3 the measure is created without any message. After step 4: the base amount column shows its numbers and its Grand Total as before. Every cell of <strong>Above prior year</strong> shows <code>#VALUE!</code>. After step 5: the <code>#VALUE!</code> cells are gone and the column shows numbers for the periods.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-lesson-calculated-measure-no-date.png" alt="A PivotTable by country where base amount shows numbers and every cell of the calculated measure Above prior year shows #VALUE!."></figure>
+<p><strong>If it does not look right.</strong> <code>#VALUE!</code> here means "this calculation needs a period and the report has none". Add a year, quarter or month of the business date to <strong>Rows</strong> or <strong>Columns</strong>.</p>
+<p><strong>Good to know.</strong> The prior-year measure placed directly on a report with no date gives a message (lesson 26). Used inside your own calculated measure it gives <code>#VALUE!</code> in that column only, so you can still create the measure first and add the date after.</p>
+<h2 id="31-see-the-rows-behind-a-number">31. See the rows behind a number</h2>
+<p><strong>What you will learn.</strong> How to double-click a number to see what is behind it, and why the new sheet sometimes shows transactions and sometimes the next level down.</p>
+<p><strong>Why it is useful.</strong> When a number looks odd, the rows behind it explain it. This is safer than writing a second query by hand.</p>
+<p><strong>Before you start.</strong> Start from the starting point.</p>
+<p><strong>Steps: detail rows</strong></p>
+<ol>
+<li>Drag <strong>business date</strong> (the single date field in the <strong>Time</strong> group) into <strong>Rows</strong>.</li>
+<li>Drag <strong>base amount</strong> into <strong>Values</strong>.</li>
+<li>Double-click the <strong>Grand Total</strong> number. A new sheet opens.</li>
+<li>Go back to the PivotTable sheet.</li>
+<li>Double-click the number of the first day. Another new sheet opens.</li>
+</ol>
+<p><strong>Steps: the next level down</strong></p>
+<ol>
+<li>Go back to the PivotTable sheet. Drag <strong>business date</strong> out of <strong>Rows</strong>.</li>
+<li>Drag <strong>business date quarter hierarchy</strong> into <strong>Rows</strong> and expand it to months (lesson 11).</li>
+<li>Click the drop-down arrow on the row labels and tick only two months, for example November 2025 and February 2026. Click <strong>OK</strong>.</li>
+<li>Double-click the number of the first month.</li>
+</ol>
+<p><strong>What you should see.</strong> After step 3 of the first part: a sheet of transactions, one row each, with ten or more columns such as <code>payment_reference</code>, <code>merchant_name</code>, <code>country_code</code> and the base amount. The first line of the sheet names the measure and says how many rows were returned. The Grand Total has far more rows behind it than Excel asks for, so the sheet holds the first rows only (1,000 by default). After step 5: the transactions of that day. When the sheet holds all of them, their amounts add up to the number you double-clicked. After step 4 of the second part: one row for each day of that month, with the year, quarter and month in front, then the day, then the amount. There is no payment column, because these are days and not transactions. The days add up to the month.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-lesson-show-details-sheet.png" alt="A new sheet made by Show Details: a heading that names the measure and the day, then one row for each transaction with columns such as payment_reference, business_date, country_code, city_name and merchant_name."></figure>
+<p><strong>If it does not look right.</strong> If Excel says it cannot show details for the selection, you double-clicked a total that covers several ticked members. Double-click one of the rows instead. If the sheet lists rows that you filtered out, you double-clicked a subtotal. Excel leaves the filter out there; this is <a href="../integrations/excel-pivottable-features.html#excel-limitation-show-details-can-ignore-your-filter">a limitation of Excel</a>. If a column you need is missing from the detail rows, ask your modeller; the modeller chooses the drill-through columns.</p>
+<p><strong>Good to know.</strong> A number on one hierarchy, above its lowest level, opens the next level down. A number on plain fields, on the lowest level, or on the Grand Total opens the detail rows. A number that sits on two hierarchies at once opens the detail rows. For such a cell Tessallite adds a notice to its answer that says the cell is on more than one hierarchy and names them. Excel does not display that notice, so in Excel you see only the detail rows. To go one level down in one of the hierarchies, expand it with its plus sign. A Timeline range still applies to what you get (lesson 18).</p>
+<h2 id="32-a-kpi-table-value-goal-and-status">32. A KPI table: value, goal and status</h2>
+<p><strong>What you will learn.</strong> How to show a KPI with its value, its goal and its status.</p>
+<p><strong>Why it is useful.</strong> A manager wants three things at a glance: the number, the target, and "are we on track?".</p>
+<p><strong>Before you start.</strong> Start from the starting point. Your persona must be allowed to see the KPI's measure.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>In the field list, open the <strong>KPIs</strong> group.</li>
+<li>Open the folder <strong>Sales Performance</strong>.</li>
+<li>Open <strong>Fee Income</strong>. It has <strong>Value</strong>, <strong>Goal</strong> and <strong>Status</strong>.</li>
+<li>Tick <strong>Value</strong>.</li>
+<li>Tick <strong>Goal</strong>.</li>
+<li>Tick <strong>Status</strong>.</li>
+<li>Open <strong>Settlement Value</strong> and tick its <strong>Value</strong>, <strong>Goal</strong> and <strong>Status</strong> too.</li>
+</ol>
+<p><strong>What you should see.</strong> Six numbers in a row and no row labels. For Fee Income: the fee amount, the goal (2,671,000 in this model) and the status. For Settlement Value: the settlement amount, the goal (135,911,000 in this model) and the status. A status is the number <code>1</code> (good), <code>0</code> (in between) or <code>-1</code> (bad). The column headings are the names of the measures behind the KPI, for example <strong>fee amount</strong>, <strong>Fee Income Goal</strong> and <strong>Fee Income Status</strong>.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-lesson-kpi-table.png" alt="A KPI table with three numbers in one row: fee amount, Fee Income Goal and Fee Income Status, where the status is 1."></figure>
+<p><strong>If it does not look right.</strong> If the <strong>KPIs</strong> group is empty, your persona cannot see the measures the KPIs are built on. A KPI is listed only for people who are allowed to see its value.</p>
+<p><strong>Good to know.</strong> The status is the model owner's decision, not Excel's guess. Green means what the model owner decided green means, the same in every tool.</p>
+<h2 id="33-a-kpi-by-country">33. A KPI by country</h2>
+<p><strong>What you will learn.</strong> How to see Fee Income and its Status for each country, and why a fixed Goal is shown only for the whole model.</p>
+<p><strong>Why it is useful.</strong> You see at a glance which countries reach the target on their own and which do not.</p>
+<p><strong>Before you start.</strong> Start from the starting point.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Drag <strong>country code</strong> into <strong>Rows</strong>.</li>
+<li>In the <strong>KPIs</strong> group, open <strong>Sales Performance</strong>, <strong>Fee Income</strong>, and tick <strong>Value</strong>.</li>
+<li>Look at the report.</li>
+<li>Tick <strong>Goal</strong>. Read the message and click <strong>OK</strong>.</li>
+<li>Tick <strong>Status</strong>. Look at the new column.</li>
+</ol>
+<p><strong>What you should see.</strong> After step 3, the pivot shows fee income for each country and a Grand Total. At step 4, Tessallite asks you to remove the dimension breakdown, because this Goal is one fixed number for the whole model. The Value column stays in the pivot. After step 5, each country has its own Status. In the model the goal is 2,671,000. No single country earns that much, so each country shows -1 (off target). All countries together earn more than the goal, so the Grand Total shows 1 (on target).</p>
+<p><strong>If it does not look right.</strong> Remove <strong>country code</strong> from <strong>Rows</strong> to see the fixed Goal, as in lesson 32.</p>
+<p><strong>Good to know.</strong> The Status of a row compares the value of that row with the goal. A fixed goal stays the same on every row, so a small country is measured against the whole target. A Goal based on a measure, an expression or a prior period can follow the country on each row.</p>
+<h2 id="34-model-information">34. Model information</h2>
+<p><strong>What you will learn.</strong> How to show who owns the model, where its data comes from and when it was refreshed.</p>
+<p><strong>Why it is useful.</strong> Before you trust a number you want to know how fresh it is.</p>
+<p><strong>Before you start.</strong> Start from the starting point.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>In the measures, open the folder <strong>Info</strong>.</li>
+<li>Tick <strong>Owner</strong>.</li>
+<li>Tick <strong>Source System</strong>.</li>
+<li>Tick <strong>Last Refreshed</strong>.</li>
+<li>Tick <strong>Data Refreshed</strong>.</li>
+<li>To see the message, clear the report, drag <strong>country code</strong> into <strong>Rows</strong>, then tick <strong>Owner</strong>.</li>
+</ol>
+<p><strong>What you should see.</strong> After step 5: one row with the values. <strong>Source System</strong> and <strong>Last Refreshed</strong> always have a value. <strong>Owner</strong> is the person who last published the model. <strong>Data Refreshed</strong> can be empty until the model's data has been refreshed for the first time. At step 6 a message from Tessallite: "Info measure '_info_owner' was requested with a dimension breakdown. Model information (last refreshed, source system, owner) is one value for the whole model, so query it without a dimension breakdown."</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-lesson-model-information.png" alt="Two model information values in one row: Source System and Last Refreshed."></figure>
+<p><strong>If it does not look right.</strong> If you get the message, take every field off <strong>Rows</strong> and <strong>Columns</strong>. Model information is shown by itself.</p>
+<p><strong>Good to know.</strong> Model information is one value for the whole model. It never changes by country, date or any other field.</p>
+<h2 id="35-named-sets">35. Named sets</h2>
+<p><strong>What you will learn.</strong> How to use a named set, a ready-made list of members saved in the model.</p>
+<p><strong>Why it is useful.</strong> "Top 5 Countries by Revenue" is always the current top five. You do not build or update the filter yourself.</p>
+<p><strong>Before you start.</strong> Start from the starting point.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>In the field list, find the folder <strong>Geography</strong> and the set <strong>Top 5 Countries by Revenue</strong>. Sets have their own small icon.</li>
+<li>Drag the set into <strong>Rows</strong>.</li>
+<li>Drag <strong>base amount</strong> into <strong>Values</strong>.</li>
+</ol>
+<p><strong>What you should see.</strong> Five rows, one for each of the five countries with the most transaction amount, each with its base amount. In the sample data the five are DE, IT, US, NL and AE.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-lesson-named-set.png" alt="The named set Top 5 Countries by Revenue on Rows: five rows, DE, IT, US, NL and AE, each with its base amount."></figure>
+<p>The model has four sets you can use in a PivotTable:</p>
+<div class="table-wrapper"><table><thead><tr><th>Set</th><th>Folder</th><th>What it lists</th></tr></thead><tbody>
+<tr><td>Top 5 Countries by Revenue</td><td>Geography</td><td>The five countries with the most transaction amount.</td></tr>
+<tr><td>Top 10 Channels by Volume</td><td>Channels</td><td>The busiest channels by transaction count. This model has seven channels, so all seven are listed.</td></tr>
+<tr><td>Busy Card-Entry Modes</td><td>Channels</td><td>Card-entry modes with more than 1,000 transactions.</td></tr>
+<tr><td>Top 5 Account Types by Value</td><td>Accounts</td><td>The five account types with the most transaction amount.</td></tr>
+</tbody></table></div>
+<p><strong>If it does not look right.</strong> If a set is missing from your field list, it is built on a measure your persona does not include; ask your administrator. Lists that the model keeps as fixed SQL lists are not offered in the PivotTable field list.</p>
+<p><strong>Good to know.</strong> A named set works out its members each time the report refreshes, so the list is always the current top five.</p>
+<h2 id="36-add-in-formulas-in-cells">36. Add-in formulas in cells</h2>
+<p><strong>What you will learn.</strong> How to put a live Tessallite number in any cell with a formula, using the Tessallite Excel add-in.</p>
+<p><strong>Why it is useful.</strong> A formula fits anywhere: a title, a small table, a dashboard. It needs no PivotTable.</p>
+<p><strong>Before you start.</strong> The Tessallite add-in must be inserted in the workbook and you must be signed in, with the model <code>modely</code> selected in the Tessallite panel. Lessons 1 to 3 of <a href="excel-add-in-scenarios-step-by-step.html">Step-by-step Excel Add-in Scenarios</a> show how, one click at a time.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>In cell <code>A1</code>, type <code>=TESSALLITE.DIAG()</code> and press <strong>Enter</strong>.</li>
+<li>In cell <code>B1</code>, type <code>=TESSALLITE.VALUE("modely","base_amount")</code> and press <strong>Enter</strong>.</li>
+<li>In cell <code>B2</code>, type <code>=TESSALLITE.VALUE("modely","transaction_count")</code> and press <strong>Enter</strong>.</li>
+<li>In cell <code>B3</code>, type <code>=TESSALLITE.MEMBERVALUE("modely","base_amount","card_entry_mode_name","Chip")</code> and press <strong>Enter</strong>.</li>
+<li>In cell <code>B4</code>, type <code>=TESSALLITE.KPI("modely","Average Transaction Value","value")</code> and press <strong>Enter</strong>.</li>
+<li>In cell <code>B5</code>, type the same formula with <code>"goal"</code> in place of <code>"value"</code>.</li>
+<li>In cell <code>B6</code>, type the same formula with <code>"status"</code>.</li>
+<li>In cell <code>B8</code>, type <code>=TESSALLITE.VALUE("modelx","base_amount")</code> and press <strong>Enter</strong>. This names a different model on purpose.</li>
+<li>Save the workbook. Close Excel completely. Open the workbook again.</li>
+<li>Press <strong>Ctrl+Alt+F9</strong> to recalculate everything.</li>
+</ol>
+<p><strong>What you should see.</strong> <code>A1</code> shows a line of text about the add-in's health. <code>B1</code> is a number equal to the total of lesson 5. <code>B2</code> is the number of transactions. <code>B3</code> is the base amount for the card-entry mode Chip only, so it is smaller than <code>B1</code>. <code>B4</code>, <code>B5</code> and <code>B6</code> are numbers: the KPI value, its goal (2,000 in this model) and its status (<code>1</code>, <code>0</code> or <code>-1</code>). <code>B8</code> shows <code>#VALUE!</code>. After step 10: the cells still hold their formulas, and they show the same numbers as before you saved.</p>
+<p>A named list can be shown with <code>=TESSALLITE.LISTBYID(...)</code>. It fills the cells below the formula with the members of the list, one in each cell, as text. Lesson 8 of <a href="excel-add-in-scenarios-step-by-step.html">Step-by-step Excel Add-in Scenarios</a> shows it with a picture.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-addin-lesson-all-formulas.png" alt="A sheet with the results in column B and the formula of each in column C: the base amount, the transaction count, the base amount for Chip, the KPI value, goal and status, and #VALUE! for the formula that names modelx. Below them is the health check line and its formula. The Tessallite panel is open on the right."></figure>
+<p><strong>If it does not look right.</strong> If every formula shows <code>#NAME?</code>, the add-in's functions are not loaded in this workbook. Insert the add-in again from <strong>Insert</strong>, <strong>My Add-ins</strong>. If <code>B8</code> is the only cell with <code>#VALUE!</code>, everything is working: a formula that names another model than the one selected never returns a number from the wrong model.</p>
+<p><strong>Good to know.</strong> The results are real numbers, not text. You can add them, chart them and use them in other formulas. A workbook saved with these formulas works when it is opened later, also in a new Excel session. <a href="excel-add-in-scenarios-step-by-step.html">Step-by-step Excel Add-in Scenarios</a> has a lesson for each formula.</p>
+<h2 id="37-a-pivottable-inserted-by-the-add-in">37. A PivotTable inserted by the add-in</h2>
+<p><strong>What you will learn.</strong> What the add-in puts in your workbook when you insert a local PivotTable from its Report Builder.</p>
+<p><strong>Why it is useful.</strong> You get an ordinary Excel PivotTable without setting up a connection.</p>
+<p><strong>Before you start.</strong> The add-in is inserted and you are signed in, as in lesson 36.</p>
+<p><strong>Steps</strong></p>
+<ol>
+<li>Open the Tessallite panel.</li>
+<li>Open <strong>Report Builder</strong>.</li>
+<li>Put the measure <strong>base amount</strong> in the values zone.</li>
+<li>Put the field <strong>account type</strong> in the rows zone.</li>
+<li>Choose the insert action for a local PivotTable.</li>
+<li>Right-click any sheet tab and click <strong>Unhide</strong> to see the list of hidden sheets. Click <strong>Cancel</strong>.</li>
+</ol>
+<p><strong>What you should see.</strong> A PivotTable on your sheet with the account types and the base amount of each. The base amount is a sum, not a count. In the list of hidden sheets there is a sheet named <strong>Pivot Data</strong>. It holds a table whose name starts with <code>_tsl_data_</code>, with a column <strong>account type</strong> and a column <strong>base amount</strong>. Every cell of the base amount column is a number.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/excel-addin-lesson-pane.png" alt="The Tessallite panel on the right side of Excel, on its Analyse tab: the zones Values, Rows, Columns and Filters, a toolbar, and the sections Measures, KPIs, Named lists, Dimensions and Hierarchies."></figure>
+<p><strong>If it does not look right.</strong> If the PivotTable counts rows and does not add amounts, tell your administrator; the amount column must hold numbers.</p>
+<p><strong>Good to know.</strong> The sheet is hidden so that nobody sorts or edits the rows the PivotTable depends on. Hidden is not the same as protected: anyone who can edit the workbook can unhide it. Local PivotTables accept measures that add up; use an inserted table for averages and time comparisons. <a href="excel-add-in-scenarios-step-by-step.html">Step-by-step Excel Add-in Scenarios</a> teaches the rest of the Tessallite panel.</p>
+<h2 id="38-saving-and-reopening-a-workbook">38. Saving and reopening a workbook</h2>
+
+<p><strong>What you will learn.</strong> What is kept when you save a workbook with Tessallite PivotTables, and what happens when you open it again.</p>
+
+<p><strong>Why it is useful.</strong> You build a report once and use it every week. You need to trust that it opens as you left it.</p>
+
+<p><strong>Before you start.</strong> Have any PivotTable from the earlier lessons on screen.</p>
+
+<p><strong>Steps</strong></p>
+
+<ol>
+<li>Click <strong>File</strong>, then <strong>Save As</strong>.</li>
+
+<li>Choose a folder, type a name, keep the type <strong>Excel Workbook</strong> and click <strong>Save</strong>.</li>
+
+<li>Close Excel completely.</li>
+
+<li>Open the workbook again.</li>
+
+<li>Click any cell in the PivotTable. The <strong>PivotTable Fields</strong> panel opens with your fields in their boxes.</li>
+
+<li>Click <strong>Data</strong>, then <strong>Refresh All</strong>, to get fresh numbers.</li>
+
+</ol>
+
+<p><strong>What you should see.</strong> The workbook opens straight away, without a repair message and without waiting on an hourglass. The connection is still there. The PivotTable has the same fields in the same boxes. After <strong>Refresh All</strong>, a field on Rows still lists all its members (for example the five account types).</p>
+
+<p><img class="screencap" src="../assets/screencaps/excel-lesson-saved-workbook-reopened.png" alt="A saved workbook after it was opened again: the calendar hierarchy on Rows is still expanded to months and base amount is still in Values."/></p>
+
+<p>Saving and reopening is tested for these kinds of report:</p>
+
+<div class="table-wrapper"><table><thead><tr><th>What is on the sheet</th><th>Example</th></tr>
+</thead><tbody><tr><td>A calendar hierarchy, expanded</td><td>Lesson 10</td></tr>
+<tr><td>A geography hierarchy, expanded, with subtotals</td><td>Lesson 12</td></tr>
+<tr><td>A KPI table</td><td>Lesson 32</td></tr>
+<tr><td>Date fields with a Timeline</td><td>Lesson 18</td></tr>
+<tr><td>A blank workbook, a workbook with only a connection, an empty PivotTable</td><td>The starting point</td></tr>
+<tr><td>One measure, or one field, by itself</td><td>Lesson 5; <strong>account type</strong>, <strong>channel name</strong> or <strong>refund flag</strong> alone on Rows</td></tr>
+<tr><td>One, two or three plain fields with a measure, also in tabular form and expanded</td><td>Lessons 6, 7 and 8; <strong>account type</strong> with <strong>channel name</strong> or <strong>refund flag</strong> and <strong>Average base amount</strong></td></tr>
+<tr><td>A plain field together with a date field, and two date fields together</td><td><strong>account type</strong> with <strong>business date</strong>; <strong>business date</strong> with <strong>transaction ts</strong></td></tr>
+<tr><td>Two measures with a field</td><td><strong>account type</strong> with <strong>base amount</strong> and <strong>fee amount</strong></td></tr>
+<tr><td>A named set on Rows</td><td>Lesson 35</td></tr>
+<tr><td>A PivotTable started from an Office Data Connection (.odc) file</td><td>Open the file, add fields, save</td></tr>
+</tbody></table></div>
+
+<p>The original walkthrough ran every row except the last two, and <strong>Refresh All</strong> on a plain field. The later checks below also passed named-set persistence. Opening an Office Data Connection file remains untested on this PC.</p>
+
+<p><strong>Try formulas and a PivotTable together.</strong> Put <strong>account type</strong> on Rows and <strong>base amount</strong> in Values. In spare cells, enter <code>=CUBEMEMBER(&quot;tessallite_xmla&quot;,&quot;[Measures].[base_amount]&quot;)</code> and <code>=CUBEVALUE(&quot;tessallite_xmla&quot;,&quot;[Measures].[base_amount]&quot;)</code>. Replace <code>tessallite_xmla</code> with your workbook&#x27;s connection name from <strong>Data &gt; Queries &amp; Connections</strong>. Refresh the PivotTable and recalculate the formulas. The formula total and PivotTable Grand Total must agree for the same model, persona and filters. Save, close Excel completely, reopen and repeat. Both the layout and the formulas must survive; a saved picture of the old values is not enough. This combined workflow passed in real Excel.</p>
+
+<p><strong>If it does not look right.</strong> If Excel asks for a password when you refresh, type your Tessallite password. To avoid the question, tick <strong>Save password in file</strong> when you make the connection (lesson 1, step 12); only do this for workbooks you keep private. If Excel offers to repair the workbook, do not save over your file. Close without saving and tell your administrator.</p>
+
+<p><strong>Good to know.</strong> Excel saves the report layout, formulas and cached results. The numbers you see after opening can be from the last refresh. Click <strong>Refresh All</strong> and recalculate to bring them up to date.</p>
+<h2 id="39-what-the-messages-mean">39. What the messages mean</h2>
+<p><strong>What you will learn.</strong> What each Tessallite message or special cell means, and what to do.</p>
+<p><strong>Why it is useful.</strong> A message is Tessallite telling you why it did not show a number. It never shows a number that could mislead you.</p>
+<div class="table-wrapper"><table><thead><tr><th>What you see</th><th>What it means</th><th>What to do</th><th>Lesson</th></tr></thead><tbody>
+<tr><td>"Catalog '...' not found ..." when connecting</td><td>The connection names a model that does not exist or is not published.</td><td>Check the model name. Ask your modeller if the model is published.</td><td>2</td></tr>
+<tr><td>"Time-comparison measure '...' needs a date field on the report. ..."</td><td>A prior-year or prior-month measure is on a report with no period.</td><td>Put a year, quarter, month or day of its date on <strong>Rows</strong> or <strong>Columns</strong>, or select a range in a Timeline. Then add the measure.</td><td>26, 27</td></tr>
+<tr><td>Empty cells in a time-comparison column, on every row</td><td>The report shows a level above the one the measure compares by, for example years for a prior-month measure.</td><td>Expand the hierarchy to that level (months).</td><td>28</td></tr>
+<tr><td>An empty time-comparison cell on the first period or on the Grand Total</td><td>There is no earlier period, or the row has no period.</td><td>Nothing. This is the right answer.</td><td>25</td></tr>
+<tr><td><code>#VALUE!</code> in a calculated measure you wrote</td><td>The formula uses a time comparison and the report has no period.</td><td>Put a period on <strong>Rows</strong> or <strong>Columns</strong>.</td><td>30</td></tr>
+<tr><td>"KPI goal member '...' was requested with a dimension breakdown. ..."</td><td>This KPI has one fixed goal for the whole model.</td><td>Take the field off the report, or show the KPI value and status only.</td><td>33</td></tr>
+<tr><td>"Info measure '...' was requested with a dimension breakdown. ..."</td><td>Model information is one value for the whole model.</td><td>Show model information with no field on <strong>Rows</strong> or <strong>Columns</strong>.</td><td>34</td></tr>
+<tr><td>A greyed slicer button</td><td>That member has no data with the other selections.</td><td>Clear the other selection, or leave it.</td><td>17</td></tr>
+<tr><td><code>#VALUE!</code> in a <code>TESSALLITE.</code> formula that names another model</td><td>The formula names a model that is not the one selected in the add-in.</td><td>Select the model the formula names, then refresh.</td><td>36</td></tr>
+<tr><td><code>#NAME?</code> in every <code>TESSALLITE.</code> formula</td><td>The add-in's functions are not loaded in this workbook.</td><td>Insert the add-in again from <strong>Insert</strong>, <strong>My Add-ins</strong>.</td><td>36</td></tr>
+<tr><td>A field, KPI or named set is not in your field list</td><td>Your persona does not include it, or does not include the measure it is built on.</td><td>Ask your administrator.</td><td>3, 32, 35</td></tr>
+</tbody></table></div>
+<p><strong>Good to know.</strong> After a message, Excel keeps the report as it was before your last change. You do not have to rebuild anything.</p>
+<h2 id="40-a-cube-set-count-and-ranked-members">40. A CUBE set, count and ranked members</h2>
+
+<p><strong>What you will learn.</strong> How to put an ordered set of account types in a cell, count its members and return each member&#x27;s amount.</p>
+
+<p><strong>Why it is useful.</strong> A formula report can keep a chosen business order instead of silently sorting its labels.</p>
+
+<p><strong>The idea.</strong> <code>CUBESET</code> describes the set. <code>CUBESETCOUNT</code> counts it. <code>CUBERANKEDMEMBER</code> picks a member by position. <code>CUBEVALUE</code> asks for the measure at that member.</p>
+
+<p><strong>Before you start.</strong> Connect to <code>modely</code> through XMLA. Find the connection name in <strong>Data &gt; Queries &amp; Connections</strong>. The checked workbook used <code>tessallite_xmla</code>; substitute your own name in every formula below. These are Excel&#x27;s built-in CUBE functions.</p>
+
+<p><strong>Steps</strong></p>
+
+<ol>
+<li>On an empty sheet, enter these formulas in the named cells.</li>
+
+</ol>
+
+<div class="table-wrapper"><table><thead><tr><th>Cell</th><th>Formula</th></tr>
+</thead><tbody><tr><td>A1</td><td><code>=CUBESET(&quot;tessallite_xmla&quot;,&quot;{[Dimensions].[account_type].[CURRENT],[Dimensions].[account_type].[CREDIT]}&quot;,&quot;Two account types&quot;)</code></td></tr>
+<tr><td>A2</td><td><code>=CUBESETCOUNT(A1)</code></td></tr>
+<tr><td>B1</td><td><code>=CUBERANKEDMEMBER(&quot;tessallite_xmla&quot;,A1,1)</code></td></tr>
+<tr><td>C1</td><td><code>=CUBERANKEDMEMBER(&quot;tessallite_xmla&quot;,A1,2)</code></td></tr>
+<tr><td>B2</td><td><code>=CUBEVALUE(&quot;tessallite_xmla&quot;,B1,&quot;[Measures].[base_amount]&quot;)</code></td></tr>
+<tr><td>C2</td><td><code>=CUBEVALUE(&quot;tessallite_xmla&quot;,C1,&quot;[Measures].[base_amount]&quot;)</code></td></tr>
+</tbody></table></div>
+
+<ol start="2">
+<li>Wait for the values, then press <strong>Ctrl+Alt+F9</strong> to recalculate.</li>
+
+<li>Compare B2 and C2 with an <strong>account type / base amount</strong> PivotTable under the same connection, persona and filters.</li>
+
+<li>Save as <code>.xlsx</code>, close Excel completely and reopen the saved file.</li>
+
+<li>Refresh and recalculate again. Check the formulas in the formula bar as well as the displayed values.</li>
+
+</ol>
+
+<p><strong>What you should see.</strong> A2 is the number <strong>2</strong>. B1 is the text <strong>CURRENT</strong> and C1 is <strong>CREDIT</strong>, in that order. B2 and C2 are numbers that agree with the corresponding PivotTable rows. The order, count, formulas and amounts remain correct after fresh reopening. The real-Excel check also compared both amounts with an independent calculation from the source.</p>
+
+<p><strong>If it does not look right.</strong> <code>#NAME?</code> here usually means a misspelled built-in function; these formulas do not require the Tessallite add-in. A connection or member error needs the exact connection name and member unique name. Do not replace an error or a missing amount with zero. If the two labels reverse, check the order inside the braces in A1.</p>
+
+<p><strong>Good to know.</strong> The set is deliberately ordered CURRENT before CREDIT. Alphabetical order would change the report. The amounts can change when the data or your permitted view changes.</p>
+<h2 id="checks-completed-on-10-october-2026">Checks completed on 10 October 2026</h2>
+
+<p>Real Excel on the Windows test PC passed the original ten analytical checks, including the later successful average/subtotal, period/balance and named-set checks. Separate new checks passed the combined CUBE/Pivot refresh and fresh reopening workflow in lesson 38, and the set/count/ranked-member workflow in lesson 40. Numeric checks used independent source calculations. This does not mean every lesson on this page was rerun.</p>
+
+<p>The Excel add-in has its own successful formula, spill, saved-workbook, cold-open and pending model-switch checks. See <a href="excel-add-in-scenarios-step-by-step.html">Step-by-step Excel Add-in Scenarios</a>. The Power BI checks are documented separately in <a href="power-bi-scenarios-step-by-step.html">Step-by-step Power BI Scenarios</a>.</p>
+<h2 id="lessons-not-run-for-this-page">Lessons not run for this page</h2>
+
+<p>The table below retains the limits and failed attempts of the original 9 October walkthrough. The dated successful checks above supersede only the workflows they explicitly cover. The Office Data Connection file and pane-built local PivotTable remain untested here.</p>
+
+<p>The lessons follow tests that run in real Excel. On the PC used to write this page, these parts could not be run. They are written from what the tests check, and have no picture.</p>
+
+<div class="table-wrapper"><table><thead><tr><th>Lesson</th><th>What was not run</th><th>Why</th></tr>
+</thead><tbody><tr><td>4</td><td>Changing from one view to the other inside one connection. Opening the technical view with a connection of its own was run.</td><td>The test step that changes the view did not finish on this PC.</td></tr>
+<tr><td>14</td><td>Subtotal rows under the plain fields. The table itself was run and is in the picture.</td><td>The test expects total rows that were not on the report.</td></tr>
+<tr><td>23, 24</td><td>The whole lesson.</td><td>The data of the model <code>budget_vs_actual</code> was not loaded on the test system.</td></tr>
+<tr><td>32, 35</td><td>That a KPI or a named set is hidden from a user whose persona does not include its measure.</td><td>On the test system the second test user is allowed to see those measures.</td></tr>
+<tr><td>35</td><td>The Grand Total under a named set, and saving a workbook with a named set.</td><td>The set showed its five rows and no Grand Total row, and the test stopped there.</td></tr>
+<tr><td>36</td><td>Steps 9 and 10 (save, close, open again). Steps 1 to 8 were run and are in the picture, laid out as a small table.</td><td>The test tool worked in a workbook that a person had open, and it never saves or closes such a workbook.</td></tr>
+<tr><td>37</td><td>The whole lesson. The picture shows the panel only.</td><td>The test tool can photograph the Tessallite panel but cannot click in it, and the test needs a workbook that a person saves once from the panel.</td></tr>
+<tr><td>38</td><td>Saving a report started from a connection file.</td><td>The test opens a connection file that this PC does not have.</td></tr>
+<tr><td>39</td><td>A picture of a message.</td><td>The test tool receives each message as text. Excel shows no message box that could be photographed.</td></tr>
+</tbody></table></div>
+<h2 id="lesson-and-test-reference">Lesson and test reference</h2>
+
+<p>This table is for engineers. It maps each lesson to the automated real-Excel scenario files that check it, in <code>tessallite/tests/excel-xmla/scenarios/</code>.</p>
+
+<div class="table-wrapper"><table><thead><tr><th>Lesson</th><th>Scenario files</th></tr>
+</thead><tbody><tr><td>1</td><td><code>01-connection</code></td></tr>
+<tr><td>2</td><td><code>09-error-cases</code></td></tr>
+<tr><td>3</td><td><code>02-cube-browse</code></td></tr>
+<tr><td>4</td><td><code>08-multi-catalog</code>, <code>10-semantic-layer</code></td></tr>
+<tr><td>5</td><td><code>03b-measure-only</code></td></tr>
+<tr><td>6</td><td><code>03-pivot-basic</code>, <code>14-collapse-expand</code></td></tr>
+<tr><td>7</td><td><code>11-pivot-combinations</code>, <code>12-aggregations</code></td></tr>
+<tr><td>8</td><td><code>15-multi-dim-rows</code>, <code>18-three-dimension-persistence</code></td></tr>
+<tr><td>9</td><td><code>41-pivot-without-measure</code></td></tr>
+<tr><td>10</td><td><code>04-drilldown</code>, <code>13-hierarchies</code>, <code>21-hierarchy-persistence</code></td></tr>
+<tr><td>11</td><td><code>33-date-quarter-hierarchy-rows</code></td></tr>
+<tr><td>12</td><td><code>25-hierarchy-explicit-geo</code></td></tr>
+<tr><td>13</td><td><code>26-calendar-x-geography</code></td></tr>
+<tr><td>14</td><td><code>28-level-set-columns-flat-rows-subtotals</code></td></tr>
+<tr><td>15</td><td><code>05-slicer</code>, <code>07-mdx-edge</code></td></tr>
+<tr><td>16</td><td><code>35-report-filter-date-hierarchy-multiselect</code></td></tr>
+<tr><td>17</td><td><code>39-slicer-administrator</code></td></tr>
+<tr><td>18</td><td><code>34-timeline-date-range</code></td></tr>
+<tr><td>19</td><td><code>19-average-two-dimension-subtotals</code>, <code>17-average-two-dimension-persistence</code></td></tr>
+<tr><td>20</td><td><code>29-flat-member-set-beside-subtotals</code></td></tr>
+<tr><td>21</td><td><code>43-non-additive-measure-any-dimension</code></td></tr>
+<tr><td>22</td><td><code>36-measure-twice-show-values-as</code></td></tr>
+<tr><td>23</td><td><code>31-composite-variance</code></td></tr>
+<tr><td>24</td><td><code>32-drill-across-grand-total</code></td></tr>
+<tr><td>25</td><td><code>44-time-variant-and-balance-match-source</code></td></tr>
+<tr><td>26</td><td><code>42-period-measure-without-date</code></td></tr>
+<tr><td>27</td><td><code>46-timeline-gives-a-time-comparison-its-period</code></td></tr>
+<tr><td>28</td><td><code>47-time-comparison-above-its-level-shows-empty-cells</code></td></tr>
+<tr><td>29</td><td><code>38-calculated-measure-empty-operand</code>, <code>38-calculated-measure-empty-values</code></td></tr>
+<tr><td>30</td><td><code>45-calculated-measure-over-period-measure-without-date</code></td></tr>
+<tr><td>31</td><td><code>37-drill-through-detail-rows</code>, <code>34-timeline-date-range</code></td></tr>
+<tr><td>32</td><td><code>20-kpi-field-discovery</code>, <code>20-kpi-persistence</code>, <code>24-kpi-presentation</code></td></tr>
+<tr><td>33</td><td><code>23-kpi-dimensional-value</code></td></tr>
+<tr><td>34</td><td><code>22-info-metadata</code>, <code>22-info-breakdown-refused</code></td></tr>
+<tr><td>35</td><td><code>27-named-sets-discovery</code>, <code>27-named-set-in-pivot</code></td></tr>
+<tr><td>36</td><td><code>30-addin-01-custom-functions</code>, <code>30-addin-02-save-reopen</code>, <code>30-addin-03-cold-open</code></td></tr>
+<tr><td>37</td><td><code>30-addin-04-report-builder-pivot</code></td></tr>
+<tr><td>38</td><td>every <code>16-*</code> file, <code>17-average-two-dimension-persistence</code>, <code>18-three-dimension-persistence</code>, <code>20-kpi-persistence</code>, <code>21-hierarchy-persistence</code>, <code>25-hierarchy-explicit-geo</code>, <code>27-named-set-in-pivot</code>, <code>40-timeline-date-fields-save-reopen</code></td></tr>
+<tr><td>39</td><td><code>09-error-cases</code>, <code>22-info-breakdown-refused</code>, <code>23-kpi-dimensional-value</code>, <code>42-period-measure-without-date</code>, <code>45-calculated-measure-over-period-measure-without-date</code>, <code>47-time-comparison-above-its-level-shows-empty-cells</code>, <code>30-addin-01-custom-functions</code></td></tr>
+<tr><td>38, 40</td><td><code>28-cube-and-pivot-refresh-persistence</code>, <code>29-cube-set-ranked-member-persistence</code></td></tr>
+</tbody></table></div>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="../getting-started/connect-excel.html">Connect Excel via XMLA</a></li>
+<li><a href="build-your-first-excel-dashboard.html">Build Your First Excel Dashboard</a></li>
+<li><a href="../integrations/excel-pivottable-features.html">Excel PivotTable Features</a></li>
+<li><a href="../integrations/excel-xmla-connection-guide.html">Excel XMLA Connection Guide</a></li>
+<li><a href="excel-formulas-that-stay-live.html">Excel Formulas That Stay Live</a></li>
+<li><a href="../integrations/excel-add-in.html">Tessallite Excel Add-in</a></li>
+<li><a href="excel-add-in-scenarios-step-by-step.html">Step-by-step Excel Add-in Scenarios</a></li>
+<li><a href="../troubleshooting/excel-connection-problems.html">Excel Connection Problems</a></li>
+</ul>
+<nav class="page-nav"><a href="excel-formulas-that-stay-live.html" class="page-nav-btn prev">&larr; Excel Formulas That Stay Live</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="excel-add-in-scenarios-step-by-step.html" class="page-nav-btn next">Step-by-step Excel Add-in Scenarios &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

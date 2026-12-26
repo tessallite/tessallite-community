@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aggregate Lifecycle — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Modelling</span> / <span>Aggregate Lifecycle</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">modeller</span><span class="updated">Updated 2026-12-15</span></div>
+    <h1>Aggregate Lifecycle</h1>
+<p>Optimizer history, source statistics, predictive previews and lifecycle diagnostics require model authoring access. Read-only model viewers see an access notice; failed reads show an error rather than an empty history.</p>
+<h2>What this covers</h2>
+<p>The <strong>Aggregate Lifecycle</strong> panel shows recorded events for the current model. Check the event and reason to see why a prediction was validated or a summary retired. For individual rebuilds, open History on the aggregate card.</p>
+<h2>Opening the panel</h2>
+<p>Click the <strong>Aggregate Lifecycle</strong> icon (clock face) in the Toolbelt of Model Builder. The panel opens in the right drawer.</p>
+<p>The panel is read-only — it surfaces what happened, it does not change anything.</p>
+<h2>Event types</h2>
+<p>Every row carries a chip-coloured event type:</p>
+<div class="table-wrapper"><table><thead><tr><th>Event</th><th>Emitted by</th><th>Meaning</th></tr></thead><tbody><tr><td><code>created</code></td><td>Model service / optimiser / predictor</td><td>The aggregate definition was inserted. The <code>reason</code> field discriminates <code>manual</code> / <code>demand</code> / <code>predictive</code> / <code>workload</code>. When the optimiser built it by rolling up an aggregate it replaces, the payload carries <code>rolled_up_from</code> (that aggregate&#x27;s id).</td></tr><tr><td><code>approved</code></td><td>Predictive approval</td><td>A user approved a predicted aggregate.</td></tr><tr><td><code>refresh_failed</code></td><td>Refresh</td><td>The refresh reported an error. Check the aggregate card’s History for individual run outcomes.</td></tr><tr><td><code>validated</code></td><td>Predictor feedback sweep</td><td>A predictive aggregate hit the threshold (<code>predictive.validation_min_hits</code> queries within <code>predictive.evaluation_window_days</code>) and is now considered useful. Payload carries <code>hit_count</code> and <code>window_start</code>.</td></tr><tr><td><code>retired_unused</code></td><td>Historical records</td><td>An earlier predictive feedback sweep retired the aggregate before the common idle rule applied to predictive aggregates.</td></tr><tr><td><code>retired_idle</code></td><td>Scheduler idle sweep</td><td>No query valid for the deployed model used the aggregate for <code>scheduler.idle_retire_days</code> (400 by default). Protected aggregates are skipped. Manual aggregates start protected. Probes and cache re-serves do not count as use, a query that used a field the deployed model now flags invalid does not count either, and an aggregate disabled because it no longer fits the model has no valid use. The <strong>Detail</strong> column shows its measured saving (see <a href="#saving-figures">Saving figures</a>): with no use at all it is the refresh time as a loss, so zero or negative. Only aggregates at least that many days old are considered. Use is read from the query log, which keeps <strong>Query log retention</strong> days (90 by default), so use older than that is not seen: an aggregate a yearly report used eight months ago can retire. When the report runs again, its query misses, and the optimiser proposes the aggregate again from that miss.</td></tr><tr><td><code>value_predicted</code></td><td>Optimiser sweep</td><td>The optimiser built the aggregate from recorded demand. Payload carries <code>predicted_ms_per_day</code> and, for a merge or split, <code>replaces</code> (the aggregates it replaces, retired with reason <code>replaced</code> once it is built). The <strong>Detail</strong> column shows its estimated saving (see <a href="#saving-figures">Saving figures</a>).</td></tr><tr><td><code>retired</code></td><td>Model service, optimiser or scheduler</td><td>The aggregate was retired. Check the reason, for example replacement to make room for another summary.</td></tr></tbody></table></div>
+<h2>Filtering</h2>
+<p>The <strong>Event</strong> dropdown above the table filters the list to a single event type. Default is &quot;All events&quot;.</p>
+<p>To filter by a specific aggregate, navigate to that aggregate&#x27;s card in the Aggregates panel and use the per-aggregate timeline view (separate from this model-wide log).</p>
+<h2>Columns</h2>
+<div class="table-wrapper"><table><thead><tr><th>Column</th><th>Source</th></tr></thead><tbody><tr><td><strong>When</strong></td><td>Event timestamp (UTC).</td></tr><tr><td><strong>Event</strong></td><td>Chip-coloured type — see table above.</td></tr><tr><td><strong>Aggregate</strong></td><td>Short form of the aggregate id (last 8 hex chars). Hover for the full UUID.</td></tr><tr><td><strong>Reason</strong></td><td>Free-form discriminator from the emitter — for example <code>feedback_sweep</code>, <code>predictive</code>, <code>lru</code>, <code>manual</code>.</td></tr><tr><td><strong>Detail</strong></td><td>Event details, when available. For example, a validation record shows the hit count and the start of the evaluation window.</td></tr></tbody></table></div>
+<h2 id="saving-figures">Saving figures</h2>
+<p>Some rows show a saving above the payload. The figure is time per day, after the aggregate&#x27;s refresh time, and it is labelled with how it was obtained:</p>
+<ul>
+<li><strong>Estimated saving</strong> (on a <code>value_predicted</code> row: a new aggregate, or the one that replaced others in a merge or prune). Before the build, the optimiser recorded how long each query it was built for took on its old route. The figure is the time those queries have saved on the new aggregate since the build, less every refresh of it, the build included, divided by the days since the build (at least one day, at most the evaluation window). The row says how many queries the comparison covers and when their times were taken.</li>
+<li><strong>Measured saving</strong> (on a retirement row). The time the aggregate saved, compared with source runs of the same queries in the same period, less its refresh time. It counts every run the aggregate served, including the parts of a complex SQL statement (see <a href="../concepts/query-routing.html">Query routing</a>). <a href="usage-analytics.html">Usage Analytics</a> counts user queries only, so its saving for the same period can differ, even in sign. Example: in one week a user query and one part of a complex statement each take 1.0 s on the source and 0.1 s on the aggregate, and its refreshes take 1.2 s. Usage Analytics shows 0.9 s - 1.2 s = -0.3 s; this row counts 1.8 s - 1.2 s = +0.6 s for the week.</li>
+<li><strong>Saving not measured</strong> (on a retirement row). The aggregate served queries in the period, but none of them ran from the source in the same period, so there is no time to compare with. No figure is shown, rather than a zero.</li>
+</ul>
+<p>A negative figure is shown as negative: the aggregate cost more refresh time than it saved. The figures are approximate. Measured and estimated figures are never added together.</p>
+<p>Once the evaluation window of a build has passed (<code>predictive.evaluation_window_days</code>), its estimated figure is recorded with the row and no longer changes, even after the query history it was computed from or the aggregate itself has been purged.</p>
+<p><strong>Example.</strong> An aggregate is built for 3 queries that each took 1.0 s on the source. In its first day they run 10 times each at 0.1 s, and the build took 30 s. Saved: 3 x 10 x 0.9 s = 27 s, less 30 s of build: the row shows <em>Estimated saving: -3.0 s per day</em>. After seven days of the same use, with the build and six daily refreshes of 5 s, it shows (7 x 27 s - 60 s) / 7 = <em>18.4 s per day</em>. A newly built aggregate often starts negative because its build counts against its first day.</p>
+<h2>Predictive validation</h2>
+<p>When the feedback sweep validates a predictive aggregate, the panel shows two changes side by side:</p>
+<ul><li>A <code>validated</code> event row appears with <code>reason=feedback_sweep</code>.</li><li>The aggregate&#x27;s <code>creation_reason</code> stays as <code>predictive</code> — it does <strong>not</strong> flip to <code>workload</code> or <code>demand</code>.</li></ul>
+<p>This is intentional. The validation event records that the aggregate has earned its keep, but the <em>origin</em> (predictor) is preserved so eviction policies (<code>validated_survives</code>, <code>predicted_first</code>) can still distinguish predictive aggregates from demand-defined ones.</p>
+<h2>API</h2>
+<p>The panel reads from <code>GET /api/v1/models/{model_id}/aggregates/lifecycle</code>:</p>
+<div class="table-wrapper"><table><thead><tr><th>Query param</th><th>Meaning</th></tr></thead><tbody><tr><td><code>event_type</code></td><td>Filter to one event type.</td></tr><tr><td><code>aggregate_id</code></td><td>Filter to a single aggregate.</td></tr><tr><td><code>limit</code></td><td>Cap the number of rows returned (default 200).</td></tr></tbody></table></div>
+<p>Events are ordered newest-first by <code>occurred_at</code>.</p>
+<h2>Related</h2>
+<ul><li><a href="predictive-aggregates.html">Predictive Aggregates</a></li><li><a href="cold-start-latency.html">Cold-start Latency</a></li><li><a href="configure-aggregates.html">Configure Aggregates</a></li><li><a href="../concepts/aggregates.html">Aggregates (concept)</a></li></ul>
+<h2>Source update events</h2>
+<p>A source update invalidates the affected aggregates and queues a full rebuild. For example, a correction to last quarter’s orders is picked up even if it falls outside an incremental refresh window. Answers use the source until the full rebuild succeeds. See <a href="report-source-update.html">Report a Source Table Update</a>.</p>
+<nav class="page-nav"><a href="predictive-aggregates.html" class="page-nav-btn prev">&larr; Predictive Aggregates</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="cold-start-latency.html" class="page-nav-btn next">Cold-start Latency &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

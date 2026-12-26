@@ -1,0 +1,5 @@
+{
+  "minZoom": 0.1,
+  "zoomOutThreshold": 0.5,
+  "zoomOutNameMinScreenPx": 14
+}

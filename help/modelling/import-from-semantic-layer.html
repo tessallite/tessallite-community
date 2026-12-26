@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Import from a Semantic Layer Tool — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Modelling</span> / <span>Import from a Semantic Layer Tool</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">modeller</span><span class="updated">Updated 2026-05-21</span></div>
+<h1>Import from a Semantic Layer Tool</h1>
+<h2>What this covers</h2>
+<p>Tessallite can import semantic model definitions from three external platforms: <strong>dbt</strong> (MetricFlow v1.7+), <strong>AtScale</strong> (SML), and <strong>Cube.dev</strong>. The importer reads your existing YAML definitions and produces a Tessallite model with dimensions, measures, hierarchies, and a default persona. This article covers what each importer supports, what gets converted, and what needs manual setup after import.</p>
+<h2>Supported formats</h2>
+<table>
+<thead><tr><th>Platform</th><th>Input format</th><th>Key construct</th></tr></thead>
+<tbody>
+<tr><td>dbt MetricFlow</td><td>YAML with <code>semantic_models:</code> and <code>metrics:</code> keys</td><td>Semantic models, metrics, saved queries</td></tr>
+<tr><td>AtScale SML</td><td>Multi-file YAML project (models, datasets, dimensions, metrics, calculations)</td><td>SML object types with <code>object_type:</code> key</td></tr>
+<tr><td>Cube.dev</td><td>YAML with <code>cubes:</code> key</td><td>Cubes with measures, dimensions, joins</td></tr>
+</tbody>
+</table>
+<h2>What gets imported</h2>
+<p>All three importers produce the same Tessallite bundle format. The table below shows what transfers and what needs manual attention.</p>
+<table>
+<thead><tr><th>Concept</th><th>dbt</th><th>AtScale</th><th>Cube.dev</th></tr></thead>
+<tbody>
+<tr><td>Tables</td><td>From <code>model</code> ref</td><td>From datasets</td><td>From <code>sql_table</code></td></tr>
+<tr><td>Columns</td><td>From measure/dimension <code>expr</code></td><td>From dataset columns; calculated columns become user-defined attributes</td><td>From measure/dimension <code>sql</code></td></tr>
+<tr><td>Measures</td><td>Sum, count, distinct count, average, min, max and median</td><td>Sum, count, distinct count, average, min, max and median</td><td>Count, distinct count, sum, average, min and max</td></tr>
+<tr><td>Dimensions</td><td>categorical and time</td><td>standard, time, degenerate</td><td>string, number, time, boolean, geo</td></tr>
+<tr><td>Hierarchies</td><td>Auto-generated from time dimensions</td><td>From dimension hierarchy/level definitions</td><td>Explicit + auto-generated from time dimensions</td></tr>
+<tr><td>Joins</td><td>Foreign entities reported for manual setup</td><td>From model relationships with single-column keys</td><td>Cross-cube joins skipped with a warning per join</td></tr>
+<tr><td>Format strings</td><td>Not available</td><td>Supported patterns become Tessallite formats; unmatched formats produce a warning</td><td>Supported patterns become Tessallite formats; unmatched formats produce a warning</td></tr>
+<tr><td>Display folders</td><td>Not available</td><td>Model metric folders take precedence over individual metric folders. A dimension uses the folder shared by its hierarchies. Conflicting folders leave it unassigned and produce a warning.</td><td>Not available</td></tr>
+<tr><td>Personas</td><td>Default "Everyone" created</td><td>Default "Everyone" created</td><td>Default "Everyone" created; private cubes skipped</td></tr>
+</tbody>
+</table>
+<p>Cube imports also skip private dimensions and private measures. Each skipped private member is reported in the import warnings with its name and type; it is never silently omitted.</p>
+<h2>What needs manual setup after import</h2>
+<p>dbt time dimensions import as year, quarter, month and day levels, down to the dimension's grain. A weekly dimension stops at month and produces a warning, because the standard calendar does not number weeks. For weeks, add a hierarchy with the ISO Week or Retail 4-4-5 calendar type.</p>
+<p>Cube import skips cubes defined by custom SQL. Each skipped segment produces a warning naming the cube and segment. Recreate segments as named sets or persona filters and configure aggregates separately. Cubes inherit their parent’s table and members unless overridden. When a cube's inheritance chain has a missing parent or a cycle, the importer uses only that cube's own definitions. AtScale import skips datasets defined by SQL, MDX calculations, distinct-sum metrics, and joins or hierarchy levels with multi-column keys. The importer reports roles that need to be recreated as dimension aliases and hidden metrics that were imported visible.</p>
+<p>Each supported dbt simple metric with a <code>filter</code> or Cube measure with <code>filters</code> is imported as its own measure that keeps the aggregation and reads a <a href="define-user-defined-attributes.html">user-defined attribute</a> <code>CASE WHEN &lt;filter&gt; THEN &lt;value&gt; END</code>. AtScale calculated columns are imported as user-defined attributes too. These attributes arrive unvalidated. After configuring the connection, sync the source columns for dbt and Cube, then validate the attributes. For Cube, the value and every filter must resolve on the cube’s own source table. A filtered count without a value expression counts matching rows. The report names skipped filtered measures, including unsupported aggregations, rolling or multi-stage calculations and expressions that cannot be represented.</p>
+<p>Measures that the import report marks as disabled, such as a bare percentile from dbt or AtScale, an AtScale standard deviation or an unfiltered Cube running total or number measure, stay disabled when you recheck the model. Remove the disabled measure and recreate it with a supported definition before publishing.</p>
+<p>If the Cube preview finds no importable models, it shows the warnings and disables Import.</p>
+<p>Preview (dry run) applies every check of the import and then discards the result, so it refuses exactly what the import would refuse. Preview and import report the name each model receives; when the project already has a model of that name, the new one gets a numbered name such as <code>sales_2</code>. A file that is not UTF-8 text is refused with a message naming the file.</p>
+<p>Review the warnings and compare the result with your source definitions. Common post-import tasks:</p>
+<ol>
+<li><strong>Connections</strong> &mdash; The imported model has no database connections. Bind each table to a Tessallite connection pointing to your database.</li>
+<li><strong>Joins</strong> &mdash; Review the relationships mapped from AtScale. Use the warnings to set up dbt foreign-entity joins and Cube cross-cube relationships manually where the models permit them.</li>
+<li><strong>Calculated measures</strong> &mdash; dbt derived/ratio/cumulative metrics, AtScale MDX calculations, and Cube rolling_window/multi_stage measures all produce warnings; unfiltered Cube rolling_window and multi_stage measures are imported disabled. Create equivalent calculated measures or time variants in Tessallite.</li>
+<li><strong>Row security</strong> &mdash; AtScale row_security objects produce a security warning. Configure personas and row-level security rules in Tessallite.</li>
+<li><strong>Deploy</strong> &mdash; Save and deploy the model to make it available via XMLA and JDBC.</li>
+</ol>
+<h2>How to import</h2>
+<h3>Via the API</h3>
+<pre><code>POST /api/v1/projects/{project_id}/import/{format}</code></pre>
+<p>Where <code>{format}</code> is <code>dbt</code>, <code>atscale</code>, or <code>cube</code>. Send the YAML file (or a zip of the project directory for multi-file formats) as a file upload.</p>
+<p>The response includes:</p>
+<ul>
+<li><code>models_parsed</code> &mdash; number of models found</li>
+<li><code>warnings</code> &mdash; items that need manual attention</li>
+<li><code>bundle</code> &mdash; the full Tessallite project bundle (JSON)</li>
+</ul>
+<h3>Via the UI</h3>
+<ol>
+<li>Open your project in the Explorer.</li>
+<li>Click <strong>Import</strong> next to <strong>Add Model</strong>.</li>
+<li>Select the import format (dbt, AtScale, or Cube).</li>
+<li>Upload your YAML file or project zip.</li>
+<li>Review the parsed models and warnings.</li>
+<li>Click <strong>Import</strong> to create the model.</li>
+</ol>
+<h2>Tips</h2>
+<ul>
+<li><strong>Multi-file projects:</strong> dbt and Cube importers scan all <code>.yml</code> and <code>.yaml</code> files in a zip. AtScale imports expect the standard SML directory layout (models/, datasets/, dimensions/, metrics/, calculations/).</li>
+<li><strong>Private/hidden items:</strong> Cube cubes, dimensions, and measures marked <code>public: false</code> are excluded from import. AtScale metrics with <code>is_hidden: true</code> are imported visible, with a warning naming each metric; hide them through persona allow-lists if needed.</li>
+<li><strong>Labels:</strong> All three importers use label/title fields as display names when available, falling back to humanized versions of the slug.</li>
+<li><strong>Unsupported aggregations:</strong> Check the import report and recreate the original calculation before using a measure that needs manual setup.</li>
+</ul>
+<h2>Import from a data catalog</h2>
+<p>Besides YAML files, Tessallite can pull table and column metadata straight from a running <strong>data catalog</strong> — <strong>DataHub</strong>, <strong>OpenMetadata</strong>, or <strong>Alation</strong> — and build a starter model from it. Use this when your tables are already catalogued and you would rather not hand-write a model from scratch. This is a <em>live API</em> import, not a file upload: Tessallite calls the catalog's API at import time and reads what it returns.</p>
+<p><strong>How it works.</strong> You give Tessallite the catalog's API URL and an API token, and optionally a dataset filter to limit which tables come across. For a private catalog, the deployment operator must first list its exact API base URL in CATALOG_IMPORT_PRIVATE_URLS. Tessallite keeps the database and schema qualifiers supplied by OpenMetadata and the qualified table names supplied by other catalogs and assigns a unique alias when table names repeat. All columns start as dimensions. Dates and timestamps start as time dimensions. When you select a SQL Server connection, timestamp and rowversion columns are binary values and cannot serve as dates. The model is created <strong>undeployed</strong> and bound to a <strong>placeholder connection</strong> — you point it at the real source database and review the model before you deploy and query.</p>
+<p><strong>To run it:</strong></p>
+<ol><li>Open the Model Builder and choose <strong>Import</strong>.</li><li>Pick <strong>Data catalog (DataHub / OpenMetadata / Alation)</strong> as the format.</li><li>Choose the <strong>Catalog system</strong>, then paste the <strong>Catalog API URL</strong> and an <strong>API token</strong>.</li><li>Optionally set a <strong>Dataset filter</strong> to import only datasets whose name matches a pattern. Leave it blank to import everything the catalog returns. One import reads at most 200 tables. If the catalog returns that many, the import warns that more tables may exist; narrow the filter and import the rest separately.</li><li>Optionally set a <strong>Model name</strong> of up to 255 characters, then run the import. Tessallite reports how many models, tables, measures, and dimensions it created, plus any warnings.</li></ol>
+<p><strong>What needs your attention afterwards:</strong></p>
+<ul><li>Classify transaction tables as fact tables and define the measures you need before publishing.</li><li>Configure the <strong>real source connection</strong> before you preview or deploy — the import uses a placeholder that cannot run queries.</li><li><strong>Joins and hierarchies are not inferred</strong> from the catalog. Add them by hand once the tables are in, the same as any other model.</li></ul>
+<p><strong>Tip:</strong> give the API token a <em>read-only</em> catalog role. Tessallite only reads metadata; it never needs write access to your catalog.</p>
+<h2>Related</h2>
+<ul>
+<li><a href="export-and-import-a-model.html">Export and Import a Model</a></li>
+<li><a href="export-and-import-a-project.html">Export and Import a Project</a></li>
+<li><a href="import-from-dbt.html">Import from dbt</a></li>
+<li><a href="define-measures.html">Define Measures</a></li>
+<li><a href="define-dimensions.html">Define Dimensions</a></li>
+</ul>
+<nav class="page-nav"><a href="import-from-dbt.html" class="page-nav-btn prev">&larr; Import from dbt</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="model-templates.html" class="page-nav-btn next">Model Templates &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help &mdash; <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

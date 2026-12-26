@@ -1,0 +1,1 @@
+Screenshot of the Model configuration drawer in the Model Builder with the Aggregates tab open. Each setting has a card with its name, a short explanation, the inherited value and a Save button. A note says that model settings override project defaults. Dimensions: 1280x800px.

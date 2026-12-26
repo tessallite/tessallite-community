@@ -1,0 +1,35 @@
+DEFINE
+	MEASURE 'modely'[Sum over countries] = 
+		(/* USER DAX BEGIN */
+SUMX(VALUES('modely'[country_code]), [base_amount])
+/* USER DAX END */)
+
+	MEASURE 'modely'[Average over countries] = 
+		(/* USER DAX BEGIN */
+AVERAGEX(VALUES('modely'[country_code]), [base_amount])
+/* USER DAX END */)
+
+	MEASURE 'modely'[One country] = 
+		(/* USER DAX BEGIN */
+IF(HASONEVALUE('modely'[country_code]), 1, 0)
+/* USER DAX END */)
+
+	MEASURE 'modely'[Average year of rows] = 
+		(/* USER DAX BEGIN */
+AVERAGEX('modely', 'modely'[business_date_year])
+/* USER DAX END */)
+
+	MEASURE 'modely'[Band] = 
+		(/* USER DAX BEGIN */
+SWITCH(TRUE(), [base_amount] > 300000, 3, [base_amount] > 100000, 2, 1)
+/* USER DAX END */)
+
+EVALUATE
+	ROW(
+		"base_amount", 'modely'[base_amount],
+		"Sum over countries", 'modely'[Sum over countries],
+		"Average over countries", 'modely'[Average over countries],
+		"One country", 'modely'[One country],
+		"Average year of rows", 'modely'[Average year of rows],
+		"Band", 'modely'[Band]
+	)

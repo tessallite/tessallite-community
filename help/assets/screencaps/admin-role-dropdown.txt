@@ -1,0 +1,1 @@
+Screenshot of the Edit user panel in Tenant settings with the Role list open. The list shows Member, Tenant Admin and Model Technical. Below it, "Effective access" shows what the chosen role may open. Dimensions: 800x700px.

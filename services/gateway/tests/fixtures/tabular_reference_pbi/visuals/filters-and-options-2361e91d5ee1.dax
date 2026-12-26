@@ -1,0 +1,10 @@
+DEFINE
+	VAR __DS0FilterTable = 
+		TREATAS({"INDIVIDUAL"}, 'modely'[customer_type])
+
+	VAR __DS0FilterTable2 = 
+		TREATAS({"SALE",
+			"REFUND"}, 'modely'[event_type])
+
+EVALUATE
+	SUMMARIZECOLUMNS(__DS0FilterTable, __DS0FilterTable2, "net_amount", IGNORE('modely'[net_amount]))

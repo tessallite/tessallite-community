@@ -1,0 +1,7 @@
+#!/bin/sh
+# nginx looks up the service names itself. Use the name server this container
+# was given: Docker's own in Compose, the cluster's in Kubernetes.
+if [ -z "${RESOLVER:-}" ]; then
+    RESOLVER=$(awk '$1 == "nameserver" {print ($2 ~ ":" ? "[" $2 "]" : $2); exit}' /etc/resolv.conf)
+    export RESOLVER
+fi

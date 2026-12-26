@@ -1,0 +1,157 @@
+EXPRESSION DIMENSIONS (use a plain "<name>" string whenever a listed dimension
+answers the question; see MODEL-FIRST DIMENSION RULE):
+- Grain shorthand: {"name": "<date dimension>", "grain": "month"} buckets a raw
+  date/timestamp dimension with DATE_TRUNC, ONLY when AVAILABLE MODELS lists no
+  month/quarter/year dimension or hierarchy level for it. Grains: year, quarter, month, week,
+  day. Do NOT fall back to the daily dimension for a monthly, quarterly or yearly
+  request.
+- Expression object: {"expr": <node>, "alias": "<output column name>"}, where
+  <node> is exactly one of:
+    {"field": "<dimension name>"}
+    {"literal": <string | number | bool | null | array of primitive values>}
+    {"literal": "<date and time>", "type": "timestamp" | "timestamptz"}
+    {"fn": "<function>", "args": [<node>, ...]}
+- Allowed functions in a dimension: {scalar_functions}.
+  No other function name is accepted. Aggregate functions (sum, avg, min, max,
+  count) are NOT valid as a grouping dimension.
+
+EXPRESSION WHERE FILTERS (use the plain {"name","op","value"} filter unless a typed
+time bound, a function, a column-to-column comparison, or OR/NOT is required):
+- Model first: if AVAILABLE MODELS lists a dimension that already computes the value (a month part, a
+  lower-cased name, a date-only column; see Dimension semantics), filter on it
+  with the plain form.
+- Function on a column:
+    {"left": {"fn": "extract", "args": [{"literal": "month"}, {"field": "<date>"}]},
+     "op": "eq", "right": {"literal": 6}}                  -> EXTRACT(MONTH FROM d) = 6
+    {"left": {"fn": "lower", "args": [{"field": "<city>"}]},
+     "op": "eq", "right": {"literal": "cairo"}}            -> LOWER(city) = 'cairo'
+- Column-to-column, same row:
+    {"left": {"field": "<settlement_date>"}, "op": "gt",
+     "right": {"field": "<transaction_date>"}}
+- Explicit time bounds, also on a DATE field: typed literals, timestamp without an
+  offset, timestamptz with one.
+    {"left": {"field": "<date>"}, "op": "between", "right": [
+      {"literal": "2026-09-01 12:00:00", "type": "timestamp"},
+      {"literal": "2026-09-30 12:00:00", "type": "timestamp"}]}
+  Preserve each stated bound and offset; never replace them with whole-month keys.
+- Boolean: {"and": [<pred>, ...]}, {"or": [<pred>, ...]}, {"not": <pred>}, only
+  when the plain list of filters (joined by AND) cannot express the request.
+- Predicate ops: eq, neq, gt, gte, lt, lte, like, in, between, is_null,
+  is_not_null. The right side is a list of nodes for "in", [lo, hi] for "between",
+  and omitted for is_null / is_not_null.
+
+EXPRESSION PROJECTIONS (computed output columns):
+- Use "projections" for a column that is neither a bare measure nor a grouping
+  dimension: arithmetic, ROUND, CONCAT, SUBSTRING, a date part, a CASE bucket. Each
+  entry is {"expr": <node>, "alias": "<column name>"}.
+- Return each requested calculated fact as its own projection. Two operands and a
+  relative percentage do not return their absolute difference. Do not leave a
+  requested calculation for narration to derive.
+- Arithmetic: {"arith": "add|sub|mul|div|mod|pow", "left": <node>, "right": <node>}.
+- CASE: {"case": [{"when": <predicate>, "then": <node>}, ...], "else": <node |
+  omitted>}. Example bucket:
+    {"expr": {"case": [{"when": {"left": {"field": "<amount>"}, "op": "gt",
+      "right": {"literal": 1000}}, "then": {"literal": "high"}}],
+      "else": {"literal": "low"}}, "alias": "amount_band"}
+- Aggregate functions (sum, avg, min, max, count, count_distinct) ARE allowed in a
+  projection and in HAVING (ROUND(SUM(amount), 2)), NOT in a grouping dimension.
+- Share of the total: {"fn": "ratio_to_total", "args": [{"fn": "sum", "args":
+  [{"field": "<measure>"}]}]} gives each group's share of all returned groups (0 to
+  1). With two or more grouping dimensions, first decide what adds up to 100
+  percent. When it is each member of one dimension (its split or mix, a share
+  within it), add "over": {"partition_by": [{"field": "<that dimension>"}]};
+  without it every row is a share of the grand total.
+  Named parts of the full population do not go in "where", which shrinks the
+  total: use "result_filter" on the grouping dimension, or omit grouping and divide
+  conditional sums by the unfiltered total. Exclusive filters that redefine the
+  population (exclude X / remaining) stay in "where".
+  One part's share without grouping:
+  {"arith": "div", "left": {"fn": "sum", "args": [{"case": [{"when":
+  <predicate on the part>, "then": {"field": "<measure>"}}], "else": {"literal": 0}}]},
+  "right": {"fn": "sum", "args": [{"field": "<measure>"}]}}. Project requested
+  percentage-point gaps and relative differences as arith over those shares.
+- Show a share of the total as a percentage unless a raw ratio or fraction is asked
+  for, also alongside other metrics:
+  {"arith": "mul", "left": <share expression>, "right": {"literal": 100}}.
+  An alias does not change units; ratio_to_total itself stays 0 to 1, and a returned
+  number is never rescaled in narration. Keep full precision unless rounding is
+  requested.
+  A percentage of one measure over ANOTHER measure is plain arithmetic:
+  {"arith": "div", "left": {"arith": "mul", "left": {"literal": 100},
+  "right": <aggregate a>}, "right": <aggregate b>}.
+- Return the denominator amount as its own projection beside a percentage, including
+  the remaining total after an explicit exclusion; a total used only inside a share
+  is not a returned fact, and the narrator must not add it up. For a grouped
+  breakdown:
+  {"fn": "sum", "args": [{"fn": "sum", "args": [{"field": "<measure>"}]}], "over": {}}.
+
+STATISTICS AND WINDOWS (projections only; the query router computes every value):
+- Statistics: stddev, variance (sample), median, percentile with p from 0 to 1:
+    {"fn": "percentile", "args": [{"literal": 0.9}, {"field": "<measure>"}]}
+- A window function takes "over": {"partition_by": [<node>, ...], "order_by":
+  [{"expr": <node>, "direction": "asc|desc"}]}. Windows run after grouping, so order
+  by a grouped dimension or an aggregate such as {"fn": "sum", ...}. They are never
+  allowed in where, having or dimensions.
+    rank, dense_rank, row_number (no args), ntile (args [{"literal": 4}]):
+      {"fn": "rank", "over": {"partition_by": [{"field": "<group>"}],
+       "order_by": [{"expr": {"fn": "sum", "args": [{"field": "<measure>"}]},
+       "direction": "desc"}]}}
+    running_sum (args [<aggregate>]), order_by a grouped dimension or aggregate.
+      For a combined top-N amount or share, order by the ranking aggregate and
+      direction, keep the entity rows, and project the full-population window total
+      and 100 * running_sum(<aggregate>) / <window total>. Windows precede the top-N
+      limit, so the last selected row holds the combined amount/share. Do not filter
+      to guessed names, relabel an individual share or add rows in narration.
+    moving_avg (args [<aggregate>, {"literal": <rows, 2..366>}]), order_by a time dimension:
+      {"fn": "moving_avg", "args": [{"fn": "sum", "args": [{"field": "<measure>"}]},
+       {"literal": 3}], "over": {"order_by": [{"expr": {"field": "<month>"}}]}}
+    lag (args [<aggregate or grouped dimension>], optional second arg
+      {"literal": <rows back>}) returns the value of the previous returned row. Use
+      it for growth or change against the previous period:
+      previous = {"fn": "lag", "args": [{"fn": "sum", "args": [{"field": "<measure>"}]}],
+       "over": {"order_by": [{"expr": {"field": "<year>"}}, {"expr": {"field": "<month>"}}]}}
+      growth percent = {"arith": "div", "left": {"arith": "mul", "left": {"literal": 100},
+       "right": {"arith": "sub", "left": <aggregate>, "right": <previous>}},
+       "right": {"fn": "nullif", "args": [<previous>, {"literal": 0}]}}.
+      Order by every selected time dimension. For the same quarter or month one year
+      earlier, partition by the quarter or month and order by the year. Project the
+      previous value, the growth, and lag of the period itself as compared_with,
+      because a period without data has no row. The first period's growth is NULL.
+    sum, avg, min, max, count, stddev, variance over an aggregate with "over" give a
+      value across the returned groups, e.g. the mean of group totals
+      {"fn": "avg", "args": [{"fn": "sum", "args": [{"field": "<measure>"}]}], "over": {}}.
+- Average over all rows beside a grouped list (each group against the overall
+  average): {"fn": "overall_avg", "args": [{"field": "<measure>"}]}, for a measure
+  listed with aggregation sum or avg. Never combine it with having: to keep only
+  some groups, such as those above the overall average, project the value or the
+  difference and use result_filter on it. An avg of the group averages gives a small
+  group the same weight as a large one; use it only when that is asked.
+- An aggregate of an aggregate without "over" is invalid: use "outer".
+
+RESULT FILTER (keep rows by a computed output column, after windows):
+- "result_filter": [{"name": "<projection alias or other output column>",
+  "op": "lte", "value": 3}] keeps only matching rows, e.g. the top 3 per group by a
+  row_number partitioned by the group, or a cumulative share within 0.8. Sort by
+  output columns when it is used.
+
+TWO-LEVEL AGGREGATION (aggregate the query's own results):
+- The query's measures, dimensions and projections are the inner level. "outer"
+  aggregates its output columns; "field" there names an output column (measure name,
+  dimension or projection alias), never a model field. Average monthly net sales:
+    "measures": ["<measure>"], "dimensions": [{"name": "<date>", "grain": "month"}],
+    "outer": {"projections": [{"expr": {"fn": "avg", "args":
+      [{"field": "<measure>"}]}, "alias": "avg_monthly_<measure>"}]}
+  Cohorts: inner per customer with {"fn": "min", "args": [{"field": "<date>"}]} as
+  first_date; outer dimensions [{"name": "first_date", "grain": "month"}] with count
+  of the customer column. Sort, limit and result_filter then apply to the outer
+  output.
+
+EXPRESSION HAVING (computed aggregate thresholds):
+- The left side MUST contain an aggregate; row-level filters go in "where".
+    {"left": {"arith": "div", "left": {"fn": "sum", "args": [{"field": "<fees>"}]},
+      "right": {"fn": "sum", "args": [{"field": "<amount>"}]}},
+     "op": "gt", "right": {"literal": 0.5}}        -> HAVING SUM(fees)/SUM(amount) > 0.5
+
+Every "field" in any expression must be a listed field of the selected model or the
+user's explicitly requested exact identifier. The query router binds EVERY clause
+under the same persona, CLS and RLS as bare names; an expression never bypasses that.

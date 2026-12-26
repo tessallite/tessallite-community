@@ -1,0 +1,46 @@
+{
+  "redshift_port": 5439,
+  "redshift_database": "compat_source",
+  "redshift_sql_ready_deadline_seconds": 600,
+  "redshift_sql_connect_attempt_seconds": 10,
+  "redshift_sql_ready_consecutive_attempts": 5,
+  "redshift_delete_deadline_seconds": 600,
+  "vault_project": "tessallite-io",
+  "vault_secrets": {
+    "redshift": "AWS_REDSHIFT_TEST_HARNESS",
+    "bigquery": "BQ_SERVICE_ACCOUNT_JSON",
+    "snowflake": "SNOWFLAKE_TEST_HARNESS",
+    "databricks": "DATABRICKS_TEST_HARNESS",
+    "encryption": "CREDENTIAL_ENCRYPTION_KEY"
+  },
+  "required_redshift_tag": {"tessallite-purpose": "source-acceptance"},
+  "public_ip_endpoint": "https://checkip.amazonaws.com",
+  "core_container": "infra-core-1",
+  "postgresql": {
+    "image": "postgres:15",
+    "readiness_deadline_seconds": 180,
+    "connection_attempt_seconds": 5,
+    "container_port": 5432,
+    "database": "source_compat_external",
+    "user": "source_compat_loader"
+  },
+  "sqlserver": {
+    "image": "mcr.microsoft.com/mssql/server:2022-latest",
+    "readiness_deadline_seconds": 240,
+    "connection_attempt_seconds": 5,
+    "container_port": 1433,
+    "database_prefix": "compat_",
+    "odbc_driver": "ODBC Driver 18 for SQL Server",
+    "encrypt": "1",
+    "trust_server_certificate": "1",
+    "sqlcmd": "/opt/mssql-tools18/bin/sqlcmd"
+  },
+  "hadoop_spark": {
+    "image": "apache/spark:3.5.7",
+    "session_time_zone": "UTC",
+    "readiness_deadline_seconds": 300,
+    "connection_attempt_seconds": 5,
+    "container_port": 10000,
+    "command": ["/bin/sh", "-c", "/opt/spark/sbin/start-thriftserver.sh --master 'local[2]' --hiveconf hive.server2.thrift.port=10000 --hiveconf hive.server2.authentication=NOSASL && exec tail -f /dev/null"]
+  }
+}

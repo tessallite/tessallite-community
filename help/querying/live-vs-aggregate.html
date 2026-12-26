@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live vs Aggregate — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Querying</span> / <span>Live vs Aggregate</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">modeller</span><span class="updated">Updated 2026-12-15</span></div>
+    <h1>Live vs Aggregate</h1>
+<h2>Why this matters</h2>
+<p>Use the <strong>Route</strong> badge and the result&#x27;s freshness information to see how a report was answered. A report can use a maintained summary or a copy of selected detail rows, or read the source. The model and your access rules apply to all three.</p>
+<h2>The three routes</h2>
+<h3>Aggregate</h3>
+<p>An aggregate stores statistics for each combination of its grain dimensions. For example, a summary of sales by month and region can answer a monthly sales report if it has the required measures and can apply the report&#x27;s filters and access rules. A ready summary reflects its last successful build. An invalidated summary stays out of use until it is rebuilt.</p>
+<h3>Pocket</h3>
+<p>A pocket stores the model&#x27;s detail rows within a predicate. For example, a pocket for Region = EMEA contains the individual model rows in EMEA, including repeated rows. A report filtered to Region = EMEA and Country = France can use it if the router proves that the requested rows lie within the stored slice and that it can apply the report&#x27;s rules.</p>
+<h3>Live (source)</h3>
+<p>The router runs the governed model query against the source. It uses the source when no stored result can answer safely or when you choose <strong>Force Live</strong>. Query time depends on the source and the work the report requires.</p>
+<p>A report can also use a stored Named Query, or combine answers whose parts take different routes. See <a href="../concepts/query-routing.html">Query Routing</a>.</p>
+<p><code>SUM(DISTINCT column)</code> and <code>AVG(DISTINCT column)</code> use the source. For a query with no matching rows, a scalar count returns zero and a scalar sum returns NULL. A grouped query does not create a missing-member row.</p>
+<h2>The Route badge</h2>
+<p>Check the badge in the query result to see the route and its reason. A stored result reports its last successful refresh. An overdue or failed refresh can leave a previous valid build eligible. If a source update invalidated it, freshness information can show when that happened and the time of the previous successful build.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/source-update-freshness.png" alt="The query result shows Live source, the source update time, and the previous successful refresh time."></figure>
+<h2>The Force Live toggle</h2>
+<p>In the <a href="../modelling/measure-query-panel.html">Measure Query Panel</a>, use <strong>Force Live</strong> to compare a report against the source under the same filters and permissions. Turn it off to let the router consider acceleration again.</p>
+<h2>Worked example — compare a sales total after a load</h2>
+<ol><li>Run <strong>Revenue by region</strong> normally. The result uses a sales aggregate built at 02:00 and shows £125,000 for EMEA.</li><li>Switch on <strong>Force Live</strong> and run it again with the same filters. The source shows £128,000 after the 10:00 load.</li><li>Check whether the load pipeline <a href="../modelling/report-source-update.html">reported the source update</a>. A reported update invalidates the affected summary and queues a rebuild. If no event was sent, the old valid build can still serve. Use <a href="../modelling/run-a-refresh.html">Rebuild now</a> for an individual summary.</li><li>After a successful rebuild, turn off <strong>Force Live</strong> and run the report again. Check the new refresh time and compare the values against the same source data.</li></ol>
+<h2>Related</h2>
+<ul><li><a href="../concepts/query-routing.html">Query Routing</a></li><li><a href="../modelling/measure-query-panel.html">Measure Query Panel</a></li><li><a href="../modelling/drill-through.html">Drill-through</a></li><li><a href="../modelling/configure-row-security.html">Configure Row Security</a></li></ul>
+<nav class="page-nav"><a href="../modelling/query-panel.html" class="page-nav-btn prev">&larr; Query Panel</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="freshness.html" class="page-nav-btn next">Freshness &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

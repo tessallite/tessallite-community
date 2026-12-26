@@ -1,0 +1,1 @@
+{"query": {"model_id": "{model_id}", "measures": ["amount"], "dimensions": ["month"], "sort": [{"name": "month", "direction": "asc"}], "limit": null, "where": [], "having": []}}

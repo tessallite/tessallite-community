@@ -1,0 +1,3 @@
+this is not a tool call
+---NEXT---
+{"query": {"model_id": "{model_id}", "measures": ["revenue"], "dimensions": [], "sort": [], "limit": null, "where": [], "having": []}}

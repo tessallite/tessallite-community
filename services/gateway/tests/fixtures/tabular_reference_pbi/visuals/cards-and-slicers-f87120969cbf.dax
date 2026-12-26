@@ -1,0 +1,12 @@
+DEFINE
+	VAR __DS0Core = 
+		VALUES('modely'[payment_method])
+
+	VAR __DS0PrimaryWindowed = 
+		TOPN(101, __DS0Core, 'modely'[payment_method], 1)
+
+EVALUATE
+	__DS0PrimaryWindowed
+
+ORDER BY
+	'modely'[payment_method]

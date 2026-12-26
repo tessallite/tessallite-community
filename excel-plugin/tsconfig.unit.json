@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["office-js", "custom-functions-runtime", "vitest/globals", "node"]
+  },
+  "include": ["src"],
+  "exclude": []
+}

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Settings — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Admin</span> / <span>Project Settings</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">tenant-admin</span><span class="updated">Updated 2026-12-22</span></div>
+    <h1>Project Settings</h1>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/project-settings-panel.png" alt="Project settings panel with its sections on the left."></figure>
+<h2>What this covers</h2>
+<p>Project settings hold everything that the models of one project share: the connections to your data, the AI provider, the conversational agent, and the people who have access.</p>
+<p>You set these things once. For example, you enter the password of your database one time, and every model in the project can use that connection.</p>
+<h2>Opening the settings</h2>
+<ol><li>Find the project in the list on the left.</li><li>Click the gear beside its name (<strong>Project settings</strong>). A panel opens on the right.</li><li>Choose a section from the list on the left side of the panel.</li></ol>
+<p>To see more at once, click <strong>Expand panel</strong> at the top of the panel. Click <strong>Retract panel</strong> to make it small again.</p>
+<h2>The sections</h2>
+<p>What you see depends on your role. A tenant administrator sees all three groups. A modeller sees only the group <strong>Conversational Agent</strong>.</p>
+<h3>Project</h3>
+<div class="table-wrapper"><table><thead><tr><th>Section</th><th>What you do there</th></tr></thead><tbody><tr><td><strong>Connections</strong></td><td>Add, test and change the connections to your databases.</td></tr><tr><td><strong>LLM</strong></td><td>Add an AI provider, and choose which one does which job: answering questions, checking answers, suggesting summaries and writing the glossary.</td></tr><tr><td><strong>Branding</strong></td><td>Set the look that your users see.</td></tr><tr><td><strong>Calendar labels</strong></td><td>Choose how a financial year is written, for example <code>FY2026</code>. The change shows after the next rebuild of the calendar.</td></tr><tr><td><strong>Regional settings</strong></td><td>Set the usual currency, time zone and country.</td></tr></tbody></table></div>
+<h3>Conversational Agent</h3>
+<p>The agent answers questions that people type in plain words.</p>
+<div class="table-wrapper"><table><thead><tr><th>Section</th><th>What you do there</th></tr></thead><tbody><tr><td><strong>Setup</strong></td><td>Turn the agent on or off, give it a name, and tick the models it may use.</td></tr><tr><td><strong>Identity &amp; Tone</strong></td><td>Describe your business in a few sentences and choose how the agent speaks.</td></tr><tr><td><strong>Knowledge</strong></td><td>Add notes about a model that help the agent understand it.</td></tr><tr><td><strong>Guardrails</strong></td><td>List the topics the agent must refuse, and choose how its answers are checked.</td></tr><tr><td><strong>Query shapes</strong></td><td>Control which forms of question the agent may use.</td></tr><tr><td><strong>Advanced</strong></td><td>Set spending limits, how long conversations are kept, what users can see, charts, and messages to other systems.</td></tr></tbody></table></div>
+<p>See <a href="../agent/configure-agent.html">Configure the conversational agent</a>.</p>
+<h3>Administration</h3>
+<div class="table-wrapper"><table><thead><tr><th>Section</th><th>What you do there</th></tr></thead><tbody><tr><td><strong>Users &amp; Access</strong></td><td>Decide who may open the project and what they may do.</td></tr><tr><td><strong>Audit Log</strong></td><td>See who changed what, and when.</td></tr><tr><td><strong>Webhooks</strong></td><td>Send a message to another system when something happens.</td></tr><tr><td><strong>SSO Mappings</strong></td><td>Give a role to a group from your company sign-in.</td></tr><tr><td><strong>Identity provider</strong></td><td>Connect your company sign-in.</td></tr><tr><td><strong>Embed tokens</strong></td><td>Let another website show Tessallite content.</td></tr><tr><td><strong>Security Audit</strong></td><td>See the record of security events.</td></tr><tr><td><strong>Git Integration</strong></td><td>Keep a copy of published models in a Git repository.</td></tr></tbody></table></div>
+<h2>Example: a currency for the whole project</h2>
+<p>Your company works in euros. You have five models, and each one shows money.</p>
+<ol><li>Open the project settings and choose <strong>Regional settings</strong>.</li><li>Type <code>EUR</code> in <strong>Default currency</strong>.</li><li>Save.</li></ol>
+<p>All five models now show the euro sign. You did not have to open any of them. The numbers themselves do not change; a currency is only a sign in front of the number.</p>
+<p>One model holds amounts in pounds. Open that model, go to <strong>Settings</strong>, choose <strong>Regional</strong>, and type <code>GBP</code>. The model&#x27;s own value wins over the project&#x27;s value.</p>
+<h2>Regional settings</h2>
+<div class="table-wrapper"><table><thead><tr><th>Setting</th><th>What to type</th><th>Used when it is empty</th></tr></thead><tbody><tr><td><strong>Default currency</strong></td><td>A three-letter code: <code>USD</code>, <code>EUR</code>, <code>GBP</code></td><td><code>USD</code></td></tr><tr><td><strong>Default time zone</strong></td><td>A time zone name: <code>GMT</code>, <code>Europe/London</code></td><td><code>GMT</code></td></tr><tr><td><strong>Default country</strong></td><td>A two-letter code: <code>US</code>, <code>GB</code>, <code>DE</code>. It is a note only and changes no number or date.</td><td><code>US</code></td></tr></tbody></table></div>
+<h2>Testing an AI provider</h2>
+<p>In the <strong>LLM</strong> section, the test button beside a saved provider tests it as it is saved.</p>
+<p>While you edit a provider, <strong>Test Connection</strong> tests what you have typed, before you save it.</p>
+<ul><li><strong>Keeping the key.</strong> Leave the key empty to keep using the saved one. The saved key is never shown.</li><li><strong>Changing the address or the provider.</strong> The key field is cleared. This is on purpose: a key for one address must not be sent to another. Set the address first, then type the key for it.</li><li><strong>Going back to the usual address.</strong> Clear <strong>Base URL</strong>.</li><li><strong>Vertex AI.</strong> Enter a Project ID and a Location. Saving this choice removes any saved key.</li></ul>
+<h2>Saving</h2>
+<p>Your changes count only after you click <strong>Save</strong>. If you go to another section of the agent before saving, what you typed is kept until you close the panel. There is no undo button: to go back, type the old value and save again.</p>
+<h2>Common mistakes</h2>
+<ul><li><strong>Adding the same AI provider twice.</strong> One provider can both answer questions and check the answers. Add it once and choose it for both jobs.</li><li><strong>Turning on the agent before testing the connection.</strong> If the connection does not work, every question fails. Test it first.</li><li><strong>Writing a long project description.</strong> The agent reads it for every question. A few clear sentences work better than a page.</li></ul>
+<h2>Related</h2>
+<ul><li><a href="../agent/configure-agent.html">Configure the conversational agent</a></li><li><a href="model-configuration.html">Model configuration</a></li><li><a href="../system-admin/system-configuration.html">System Configuration</a></li><li><a href="workspace-settings.html">Workspace Settings</a></li></ul>
+<nav class="page-nav"><a href="workspace-settings.html" class="page-nav-btn prev">&larr; Workspace Settings</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="model-configuration.html" class="page-nav-btn next">Model Configuration &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

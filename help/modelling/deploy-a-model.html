@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deploy a Model — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Modelling</span> / <span>Deploy a Model</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">modeller</span></div>
+    <h1>Deploy a Model</h1>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/model-builder-toolbar-deploy.png" alt="Model Builder toolbar showing the Deploy and Undeploy buttons."></figure>
+<h2>What this covers</h2>
+<p>A model in Tessallite is in one of two states: <strong>Deployed</strong> or <strong>Ready</strong>. Only deployed models are visible to BI tools (Excel, Power BI), accept queries through the query router, and have their aggregates refreshed by the scheduler. Ready models are draft state — you can edit them freely, but nothing downstream sees them. This article covers deploying, undeploying, and the difference between the two states.</p>
+<h2>Before you start</h2>
+<ul><li>You must have at least one saved version. Click <strong>Save</strong> first if the status chip reads <strong>Edited</strong> or <strong>Empty</strong>. See <a href="save-and-version-a-model.html">Save and Version a Model</a>.</li><li>The Deploy and Undeploy buttons appear on the Model Builder top toolbar <strong>and</strong> on each model card in the project Explorer, so you can deploy or undeploy without opening the Builder.</li></ul>
+<h2>Deploying a model</h2>
+<ol><li>Open the Model Builder.</li><li>Make sure the status chip reads <strong>Saved v{N}</strong> (not <strong>Edited</strong> — Tessallite refuses to deploy edited state, because there is no version to deploy).</li><li>Click the <strong>Deploy</strong> button (Publish icon, an arrow pointing up to a bar). Tessallite asks you to confirm the version it will publish, <strong>Deploy v{N}</strong>, the latest saved version. On confirmation it sets the model&#x27;s deploy pointer to exactly that version and stamps <code>last_deployed_at</code>. If another modeller saves a newer version while the confirmation is open, the version you confirmed is still the one published, and the newer version stays available to deploy. If the confirmed version can no longer be deployed, nothing is published and the model is refreshed so you can choose again.</li><li>The status chip changes to <strong>Deployed v{N}</strong>.</li><li>Within seconds the query router, scheduler, and XMLA gateway start serving the model.</li></ol>
+<p>If the model has never been saved, clicking Deploy first prompts you to confirm Save-and-Deploy in one click.</p>
+<p>When deployment reports a shared dimension binding that is missing or cannot be used, check the version deployed for the named operand. That version must contain the binding, the dimension it binds with that dimension's key column and, when the calculation lines up at a coarser level, a hierarchy whose levels roll the key up to that level. Save and deploy an operand version that contains them, then retry. Saving and importing a calculation refuse the same binding problems. If deployment is refused, the model keeps its current deployed version.</p>
+<h3>Models that share a calculation</h3>
+<p>A shared calculation that is not a composite measure is saved into every model it reads. When one of those models is deployed, each other model it reads is checked against one version:</p>
+<ul><li>a deployed model: its deployed version;</li><li>a model that was deployed before and is now undeployed: the version it last deployed, even when a newer saved version holds the measures the calculation needs;</li><li>a model that has never been deployed: its latest saved version.</li></ul>
+<p>Two models that have never been deployed can therefore be deployed in either order when their latest saved versions are compatible. Once a model has been deployed, measures added to it later count only after a version that holds them is deployed. Publish the ordinary measures first: save and deploy each model with its new measures, then create the calculation, and save and deploy each model again.</p>
+<p>If both models were deployed before, are now undeployed, and the calculation reads measures added to each since then, both deployments are refused. To recover:</p>
+<ol><li>In the first model, open the <strong>Versions</strong> dialog and deploy a version that holds its new measures and was saved before the calculation was created. If there is no such version, delete the calculation, then save and deploy the first model.</li><li>Deploy the second model. If you deleted the calculation, create it again first and save the second model.</li><li>Save and deploy the first model again, so that it carries the calculation too.</li></ol>
+<p>Reports that use the calculation can run once all its operand models are deployed. A composite measure is stricter: every other model it reads must already be deployed. See &quot;Deploying a composite measure&quot; in <a href="define-measures.html">Define Measures</a>.</p>
+<h2>Undeploying a model</h2>
+<ol><li>Open the Model Builder for a deployed model.</li><li>Click the <strong>Undeploy</strong> button (stop icon).</li><li>Type <code>undeploy</code> in the confirmation box and click <strong>Undeploy</strong>.</li><li>The deploy pointer is cleared. BI tools stop seeing the model immediately. The scheduler stops refreshing its aggregates.</li></ol>
+<p>The model&#x27;s saved versions stay intact. You can re-deploy any of them later via the Versions dialog.</p>
+<h2>Deploying or undeploying from the Explorer</h2>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/explorer-card-deploy-button.jpg" alt="Two model cards in the project Explorer — one Deployed with an Undeploy button, one Ready with a Deploy button."></figure>
+<p>Each model card in the project Explorer shows the deploy actions that apply to it:</p>
+<ul><li><strong>Deploy</strong> when the model is currently undeployed, or when it has a saved version newer than the deployed one; in that case Deploy appears beside Undeploy. Clicking it deploys the latest saved version shown for the model. For a deployed model it first asks you to confirm that version, and publishes exactly the version you confirmed. If the model has no saved versions yet, the click surfaces the same error you would see in the Model Builder and the card stays unchanged.</li><li><strong>Undeploy</strong> when the model is currently deployed (outlined button). Clicking it asks for the typed-name confirmation (<code>undeploy</code>) and then clears the deploy pointer.</li></ul>
+<p>This is useful for oncall scenarios where you just need to flip one model without jumping into the Builder for each one.</p>
+<h2>Deployed vs Ready</h2>
+<div class="table-wrapper"><table><thead><tr><th>Behaviour</th><th>Deployed</th><th>Ready</th></tr></thead><tbody><tr><td>Visible to Excel / Power BI / other BI tools</td><td>Yes</td><td>No (XMLA gateway hides it)</td></tr><tr><td>Accepts queries from the query router</td><td>Yes</td><td>No (returns 409)</td></tr><tr><td>Aggregates refreshed by the scheduler</td><td>Yes</td><td>No</td></tr><tr><td>Schema-drift sweep runs against it</td><td>Yes</td><td>No</td></tr><tr><td>Editable in Model Builder</td><td>Yes (edits are unsaved)</td><td>Yes</td></tr></tbody></table></div>
+<h2>What deploying freezes</h2>
+<p>When you deploy, Tessallite takes a <strong>snapshot</strong> of the model's shape — its measures (names, formulas, aggregation, type), dimensions, hierarchy levels, and which columns are hidden — and serves <em>that snapshot</em> to BI tools. This is called <strong>pinning</strong>.</p>
+<p>Pinning is what makes your draft edits safe. After a model is deployed you can keep working in the Builder: rename a measure, change a formula from <code>SUM(amount)</code> to <code>SUM(amount) - SUM(discount)</code>, un-hide a column, add a hierarchy level. <strong>None of those edits reach Excel, Power BI, or the query router until you Save and Deploy again.</strong> BI tools keep seeing the deployed version exactly as it was, so a report never changes underneath the person reading it just because someone happened to be editing the model.</p>
+<p><strong>Named List refresh also stays in the draft.</strong> Refresh computes and stores new members, but queries continue using the deployed membership. The list editor explains this before refresh and, after success, tells you to <strong>Save and Deploy</strong> the model to use the refreshed members in queries.</p>
+<p>Governance continues to use the current access rules:</p>
+<ul><li><strong>Row security and personas</strong> — if you tighten who can see which rows, the new restriction applies on the very next query. A security rule never waits for a redeploy.</li><li><strong>Column-level security (data tags)</strong> — restricting a tagged column takes effect at once, for the same reason. You should never have to redeploy to <em>remove</em> access.</li></ul>
+<p>Two other actions apply immediately without a Deploy, because the product treats them as <strong>governance actions</strong> (like un-deploying) rather than definition edits:</p>
+<ul><li><strong>Deleting a KPI</strong> — removes it from BI tools at once. There is no "undo by not deploying."</li><li><strong>Deleting a named set</strong> — removes it from Excel and Power BI immediately. Any report referencing it renders empty on the next refresh.</li></ul>
+<p>These differ from field edits (renaming a KPI, changing its formula), which DO wait for a Deploy. Deleting the whole object is irreversible outside the deployment cycle.</p>
+<p><strong>Worked example.</strong> You deploy v3 of a Sales model on Monday. On Tuesday you start reworking the Revenue measure but do not Deploy. An analyst querying from Excel all week still sees the v3 Revenue. On Friday your rework is ready; you Save and Deploy, and only then does the new Revenue reach BI tools. But if on Wednesday you had tightened a row-security rule, that restriction would have applied immediately — security is never left waiting.</p>
+<h2>After deployment</h2>
+<p>Tessallite checks the definitions used by each aggregate, pocket and materialised Named Query. An unchanged result can keep serving when its build query passes a zero-row check. Tessallite queues replacements for changed results and results it cannot verify, including manually refreshed Named Queries. While a replacement builds, queries use the governed source path.</p>
+<p>A draft edit can prevent a refresh without taking a valid deployed result offline. Save and deploy when the draft is ready. If a historical version needs inferred join types, choose a version with explicit joins to stay online, or undeploy to revert and review the inferred joins before publishing.</p>
+<h2>Choosing which version to deploy</h2>
+<p>The default Deploy action deploys the <em>latest</em> saved version. To deploy an older version:</p>
+<ol><li>Open the Versions dialog (clock icon).</li><li>Find the version you want.</li><li>Click <strong>Deploy</strong> on that row.</li></ol>
+<p>The deploy pointer jumps; older saved versions are not deleted.</p>
+<h2>Tips</h2>
+<ul><li>Deploy selects a saved version and keeps your version history.</li><li>Use Undeploy for time-bounded freezes (compliance reviews, model rebuilds in flight).</li><li>After a Save click, the toolbar chip shows whether the deployed version is in sync with the saved one. <strong>Deployed v3 · edited</strong> means: deploy points at v3, but the live state is now ahead of v3 — Save and Deploy again to ship.</li></ul>
+<h2>Related articles</h2>
+<ul><li><a href="save-and-version-a-model.html">Save and Version a Model</a></li><li><a href="export-and-import-a-model.html">Export and Import a Model</a></li><li><a href="run-a-refresh.html">Run a Refresh</a></li></ul>
+<nav class="page-nav"><a href="save-and-version-a-model.html" class="page-nav-btn prev">&larr; Save and Version a Model</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="export-and-import-a-model.html" class="page-nav-btn next">Export and Import a Model &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

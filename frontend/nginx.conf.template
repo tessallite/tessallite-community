@@ -1,0 +1,367 @@
+# HTTPS redirect gate — three conditions checked:
+#  1. DISABLE_HTTPS_REDIRECT is not set (empty / false / 0 = production)
+#  2. The connection scheme is HTTP
+#  3. No trusted TLS proxy has set X-Forwarded-Proto: https
+# X-Forwarded-Proto is only honoured when TRUST_PROXY_HEADERS is set,
+# preventing spoofing on direct-edge deployments.
+
+map "${DISABLE_HTTPS_REDIRECT}" $redir_enabled {
+    ""      1;
+    "false" 1;
+    "0"     1;
+    default 0;
+}
+
+map "${TRUST_PROXY_HEADERS}:$http_x_forwarded_proto" $behind_tls_proxy {
+    "true:https" 1;
+    "1:https"    1;
+    default      0;
+}
+
+# Bug-12149: the local CA's revocation list is fetched over plain HTTP by
+# Windows revocation checking (the URL is the CRL distribution point in the
+# server certificate). It is never redirected: Windows does not follow a
+# redirect to HTTPS for a CRL, and an HTTPS CRL would need its own check.
+map $uri $is_crl_request {
+    "/tessallite-local-ca.crl" 1;
+    default                    0;
+}
+
+# Office hosts the add-in in a cross-origin frame.
+map $uri $document_policy {
+    default "frame-ancestors 'self'";
+    ~^/excel-plugin/ "script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self' https://*.officeapps.live.com https://*.office.com https://*.microsoft365.com https://*.cloud.microsoft https://*.sharepoint.com";
+}
+
+server {
+    listen ${LISTEN_PORT};
+    listen 3443 ssl;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    ssl_certificate /etc/nginx/certs/localhost.crt;
+    ssl_certificate_key /etc/nginx/certs/localhost.key;
+
+    # HTTPS redirect — "if + return" is a safe nginx pattern.
+    # Skipped when: disabled by env var, already HTTPS, or behind a trusted TLS proxy.
+    set $do_redir "$redir_enabled:$scheme:$behind_tls_proxy:$is_crl_request";
+    if ($do_redir = "1:http:0:0") {
+        return 301 https://$host$request_uri;
+    }
+
+    # Bug-12149: CRL for the local development CA (DER), mounted beside the
+    # server certificate. Absent on deployments with a public certificate.
+    location = /tessallite-local-ca.crl {
+        alias /etc/nginx/certs/tessallite-local-ca.crl;
+        default_type application/pkix-crl;
+        add_header Cache-Control "no-cache";
+    }
+
+    # HSTS — browsers ignore this over HTTP (RFC 6797), safe to include always
+    add_header_inherit merge;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+    add_header Content-Security-Policy $document_policy always;
+
+    client_max_body_size 100M;
+    proxy_http_version 1.1;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 300s;
+    proxy_send_timeout 300s;
+    proxy_ssl_server_name on;
+
+    resolver ${RESOLVER} ipv6=off valid=30s;
+
+    location ^~ /internal/ { return 404; }
+
+    # Preserve the gateway's Basic/Windows challenges and Kerberos mutual-auth token.
+    location /api/v1/xmla {
+        set $upstream_gateway ${GATEWAY_URL};
+        proxy_set_header Host ${GATEWAY_HOST};
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        include /etc/nginx/xmla-relay/*.conf;
+        proxy_pass $upstream_gateway;
+    }
+
+    # Agent endpoints (regex takes priority over /api/ prefix catch-all)
+    location ~ ^/api/v1/projects/[^/]+/agent {
+        set $upstream_agent ${AGENT_SERVICE_URL};
+        proxy_set_header Host ${AGENT_SERVICE_HOST};
+        proxy_pass $upstream_agent;
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_set_header Connection "";
+    }
+
+    # Plugin execution — routes to query-router, not model-service
+    location /api/v1/plugin/ {
+        set $upstream_router ${QUERY_ROUTER_URL};
+        proxy_set_header Host ${QUERY_ROUTER_HOST};
+        proxy_pass $upstream_router;
+    }
+
+    # Headless query API — lives on query-router (F-030-10 / G-030-02).
+    # Longest-prefix match wins over location /api/ so published
+    # POST /api/v1/headless/query reaches the router, not model-service 404.
+    location /api/v1/headless/ {
+        set $upstream_router ${QUERY_ROUTER_URL};
+        proxy_set_header Host ${QUERY_ROUTER_HOST};
+        proxy_pass $upstream_router;
+    }
+
+    # Model-service
+    # Allow the optimizer deadline plus time to persist the results.
+    location ~ ^/api/v1/projects/[^/]+/models/[^/]+/translations/bootstrap$ {
+        set $upstream_model ${MODEL_SERVICE_URL};
+        proxy_set_header Host ${MODEL_SERVICE_HOST};
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_read_timeout 630s;
+        proxy_pass $upstream_model;
+    }
+
+    location /api/ {
+        set $upstream_model ${MODEL_SERVICE_URL};
+        proxy_set_header Host ${MODEL_SERVICE_HOST};
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_pass $upstream_model;
+    }
+
+    # ------------------------------------------------------------------
+    # Per-service SPA proxy prefixes (Bug-7770 — fail closed).
+    #
+    # The SPA (frontend/src/api/apiBase.ts) reaches these backends
+    # same-origin under "<prefix>/api/..." only. Each backend enforces its
+    # own JWT-cookie auth on "/api/..." routes. The raw backend root,
+    # however, also exposes UNAUTHENTICATED surface (FastAPI /docs,
+    # /openapi.json, /redoc, /health, /metrics) that must NOT be public.
+    #
+    # So each prefix forwards ONLY its "<prefix>/api/" sub-path to the
+    # backend and returns 404 for the bare prefix and every non-api path.
+    # This closes the internal-API-surface disclosure while keeping the
+    # authenticated SPA calls working. The gateway prefix is removed
+    # entirely: the SPA reaches the gateway solely via /api/v1/xmla.
+    # ------------------------------------------------------------------
+
+    # nginx picks the LONGEST matching prefix, so "<prefix>/api/..." always
+    # wins over the bare "<prefix>/" catch-all below it (regardless of order).
+    location /query-router/api/ {
+        set $upstream_router ${QUERY_ROUTER_URL};
+        proxy_set_header Host ${QUERY_ROUTER_HOST};
+        rewrite ^/query-router/(.*)$ /$1 break;
+        proxy_pass $upstream_router;
+    }
+    location /query-router/ { return 404; }
+
+    location /optimizer/api/ {
+        set $upstream_optimizer ${OPTIMIZER_URL};
+        proxy_set_header Host ${OPTIMIZER_HOST};
+        rewrite ^/optimizer/(.*)$ /$1 break;
+        proxy_pass $upstream_optimizer;
+    }
+    location /optimizer/ { return 404; }
+
+    location /scheduler/api/ {
+        set $upstream_scheduler ${SCHEDULER_URL};
+        proxy_set_header Host ${SCHEDULER_HOST};
+        rewrite ^/scheduler/(.*)$ /$1 break;
+        proxy_pass $upstream_scheduler;
+    }
+    location /scheduler/ { return 404; }
+
+    location /agent/api/ {
+        set $upstream_agent ${AGENT_SERVICE_URL};
+        proxy_set_header Host ${AGENT_SERVICE_HOST};
+        rewrite ^/agent/(.*)$ /$1 break;
+        proxy_pass $upstream_agent;
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_set_header Connection "";
+    }
+    location /agent/ { return 404; }
+
+    # The gateway is reached ONLY via /api/v1/xmla (above). Its raw proxy
+    # prefix was removed (Bug-7770); block the path explicitly so it fails
+    # closed with 404 instead of falling through to the SPA static handler.
+    location /gateway/ { return 404; }
+
+    # Well-known URIs (for example Office's
+    # /.well-known/microsoft-officeaddins-allowed.json) are machine-read
+    # documents. None is published, so they answer 404 instead of falling
+    # through to the SPA's index.html, which Office cached as JSON (Bug-12213).
+    location /.well-known/ { return 404; }
+
+    # Prometheus metrics (nginx stub_status)
+    location = /stub_status {
+        stub_status;
+        allow 127.0.0.1;
+        allow ::1;
+        allow ${NGINX_MONITORING_CIDR};
+        deny all;
+    }
+
+    # Process liveness (nginx is up). Serving readiness is available at both
+    # /health (the established frontend contract) and /readiness (the
+    # explicit deployment contract).
+    location = /liveness {
+        default_type application/json;
+        return 200 '{"status":"ok","service":"frontend"}';
+    }
+
+    # F-030-01 / F-105-12 / Bug-9365: SPA /health is serving-readiness, not
+    # process liveness. njs fan-out ANDs model-service + query-router + gateway
+    # /health (three sibling subrequests). Nested auth_request cannot do this:
+    # auth_request is ignored inside subrequests, so a chained check never
+    # probes the gateway. Timeouts live on the internal probe locations.
+    location = /health {
+        # Bug-9365: complete checked set is model-service, query-router, gateway.
+        js_content health_and.servingHealth;
+    }
+
+    location = /readiness {
+        # The local fan-out keeps each dependency one hop deep: model and
+        # query-router use /readiness, while the gateway probe uses /health.
+        # The sibling model/query-router checks already cover the gateway's
+        # direct peers, so this does not nest gateway /readiness recursively.
+        js_content health_and.servingReadiness;
+    }
+
+    location = /__health/model {
+        internal;
+        set $upstream_model ${MODEL_SERVICE_URL};
+        proxy_set_header Host ${MODEL_SERVICE_HOST};
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_connect_timeout 2s;
+        proxy_read_timeout 2s;
+        proxy_send_timeout 2s;
+        proxy_pass $upstream_model/health;
+    }
+
+    location = /__health/query-router {
+        internal;
+        set $upstream_router ${QUERY_ROUTER_URL};
+        proxy_set_header Host ${QUERY_ROUTER_HOST};
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_connect_timeout 2s;
+        proxy_read_timeout 2s;
+        proxy_send_timeout 2s;
+        proxy_pass $upstream_router/health;
+    }
+
+    location = /__health/gateway {
+        internal;
+        set $upstream_gateway ${GATEWAY_URL};
+        proxy_set_header Host ${GATEWAY_HOST};
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_connect_timeout 2s;
+        proxy_read_timeout 2s;
+        proxy_send_timeout 2s;
+        proxy_pass $upstream_gateway/health;
+    }
+
+    location = /__readiness/model {
+        internal;
+        set $upstream_model ${MODEL_SERVICE_URL};
+        proxy_set_header Host ${MODEL_SERVICE_HOST};
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_connect_timeout 2s;
+        proxy_read_timeout 2s;
+        proxy_send_timeout 2s;
+        proxy_pass $upstream_model/readiness;
+    }
+
+    location = /__readiness/query-router {
+        internal;
+        set $upstream_router ${QUERY_ROUTER_URL};
+        proxy_set_header Host ${QUERY_ROUTER_HOST};
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_connect_timeout 2s;
+        proxy_read_timeout 2s;
+        proxy_send_timeout 2s;
+        proxy_pass $upstream_router/readiness;
+    }
+
+    location = /__readiness/gateway {
+        internal;
+        set $upstream_gateway ${GATEWAY_URL};
+        proxy_set_header Host ${GATEWAY_HOST};
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_connect_timeout 2s;
+        proxy_read_timeout 2s;
+        proxy_send_timeout 2s;
+        # Bug-9054: use the gateway's self-contained JDBC liveness contract
+        # here. The sibling model/query-router readiness probes above provide
+        # the frontend's direct peer checks without a nested fan-out.
+        proxy_pass $upstream_gateway/health;
+    }
+
+    # Only content-addressed Vite bundles survive a release unchanged.
+    location ~ "^/(excel-plugin/)?assets/[^/]+-[a-zA-Z0-9_-]{8}[.][^/]+$" {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+
+    # Missing Office runtime files must return 404, never the task pane HTML.
+    location ~* ^/excel-plugin/(functions\.iife\.js|functions\.json|manifest\.xml)$ {
+        add_header Cache-Control "no-cache";
+    }
+
+    location ~* ^/(?!api(?:/|$)|(?:query-router|agent|optimizer|scheduler)/api/).*\.(js|css|png|jpg|svg|ico|woff2?)$ {
+        add_header Cache-Control "no-cache";
+    }
+
+    location /excel-plugin/ {
+        add_header Cache-Control "no-cache";
+        try_files $uri $uri/ /excel-plugin/index.html;
+    }
+
+    location / {
+        add_header Cache-Control "no-cache";
+        try_files $uri $uri/ /index.html;
+    }
+
+    # Every web-app route falls back to this document, so its policy governs
+    # the whole SPA: only the app's own scripts run. Images stay open for
+    # configured cross-origin tenant logos, and requests stay open for
+    # operator-set service base URLs. The answer frame adds its own stricter
+    # policy. The Excel add-in under /excel-plugin/ is served separately.
+    location = /index.html {
+        add_header Cache-Control "no-store";
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src * data: blob:; font-src 'self' data:; connect-src * data: blob:; worker-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'" always;
+    }
+
+    # Bug-9584/9589 (R4 external review): Login.tsx's runtime edition-label
+    # override is served from a path OUTSIDE the built SPA tree so it can be
+    # populated by a whole-directory volume mount (Compose bind-write / Helm
+    # ConfigMap) without ever shadowing /usr/share/nginx/html. A subPath-style
+    # single-file mount at this same path would work for Compose but silently
+    # stops receiving Kubernetes ConfigMap updates in Helm (subPath mounts do
+    # not hot-reload); a plain directory mount does. 404 (file absent) is the
+    # deliberate "no override" signal Login.tsx already treats as build-time
+    # label.
+    location = /public-endpoints.js {
+        add_header Cache-Control "no-store" always;
+        add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    }
+
+    location = /edition.json {
+        alias /var/run/tessallite-edition/edition.json;
+        add_header Cache-Control "no-store";
+    }
+
+    location = /demo-login.json {
+        alias /var/lib/tessallite/demo-login/demo-login.json;
+        add_header Cache-Control "no-store" always;
+    }
+
+    gzip on;
+    gzip_types text/plain text/css application/json application/javascript text/xml application/xml application/xml+rss text/javascript;
+}

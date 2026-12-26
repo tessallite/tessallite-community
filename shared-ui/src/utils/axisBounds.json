@@ -1,0 +1,5 @@
+{
+  "padRatio": 0.1,
+  "niceSteps": [1, 2, 2.5, 5],
+  "targetTicks": 5
+}

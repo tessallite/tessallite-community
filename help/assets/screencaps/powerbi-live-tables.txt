@@ -1,0 +1,1 @@
+Two Power BI table visuals on a live connection to Tessallite: base amount by payment method, and base amount by account type and authentication method, each with its total row (181,174,988.27).

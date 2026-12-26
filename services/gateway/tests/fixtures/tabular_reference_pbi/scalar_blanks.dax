@@ -1,0 +1,1 @@
+EVALUATE ROW("a", CEILING(BLANK(),1), "b", FLOOR(BLANK(),1), "c", SQRT(BLANK()), "d", COUNTROWS(FILTER(VALUES('modely'[country]), FALSE)), "e", DIVIDE(3, BLANK()), "f", 1000 * BLANK(), "g", CEILING(2.5, 0.5), "h", 5 < BLANK())

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Model Health — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Concepts</span> / <span>Model Health</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">modeller</span><span class="updated">Updated 2026-12-17</span></div>
+    <h1>Model Health</h1>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/model-health-tab.png" alt="The Model Health tab after Re-check model, showing the alert summary, the check result and model information."></figure>
+<h2>Reviewing schema changes</h2>
+<p>In Model Health, select individual unacknowledged schema changes or use Select all unacknowledged, then Acknowledge selected. Already acknowledged entries are excluded. Failed requests remain selected for retry. Acknowledgement records review; it does not repair source data or change the model. Adding a hierarchy level or user-defined attribute alone is a model edit, not source-schema drift.</p>
+<p>When the same source table is used more than once in a model, schema checks update the recorded columns for each use separately. Once those records are updated, unchanged columns are not reported again. Earlier drift entries remain in the history and can be reviewed and acknowledged.</p>
+<p>Every project reader sees the schema change history; only modelers see the selection and acknowledge controls.</p>
+<h2>Live model differs from deployed</h2>
+<p>When the model has unsaved changes or saved versions that are not deployed, a notice at the top of Model Health names the deployed version and counts both. Reports, BI tools and Excel keep using the deployed version until you deploy.</p>
+<h2>Open alerts in the header</h2>
+<p>The warning icon in the Model Builder header shows the number of open model alerts. Select it to open Model Health.</p>
+<p>Modellers can dismiss an alert or select <strong>Re-check model</strong>. Model Health shows the reason if the service refuses either action. Diagnostics cover the whole model within your access. Modellers can see structurally invalid dimensions and measures in <strong>Invalid objects</strong> regardless of the <strong>View as</strong> selection.</p>
+<h2>What this covers</h2>
+<p>This article explains the Model Builder&#x27;s Health tab: what it checks, the three severity levels, each specific issue and how to resolve it, and when health checks run.</p>
+<h2>What model health means</h2>
+<p>The Health tab is a diagnostic panel inside the Model Builder. It runs a set of structural checks against the model definition and surfaces issues that would prevent correct query routing or aggregate building. Health checks are not runtime monitors — they inspect the model definition itself, not live query traffic.</p>
+<p>An issue in the Health tab means something in the model configuration is inconsistent with the current state of the source schema, or the model is structurally incomplete. Until those issues are resolved, the affected parts of the model will not function correctly.</p>
+<h2>Severity levels</h2>
+<div class="table-wrapper"><table><thead><tr><th>Severity</th><th>Effect</th><th>Action required</th></tr></thead><tbody><tr><td>Error</td><td>Blocks aggregate builds or prevents correct routing for affected objects.</td><td>Required before aggregate builds will run or routing will be reliable.</td></tr><tr><td>Warning</td><td>Routing may be degraded — some queries may fall through to raw data more often than expected.</td><td>Recommended.</td></tr><tr><td>Info</td><td>Advisory only. No functional impact.</td><td>Optional.</td></tr></tbody></table></div>
+<h2>Common issues and how to resolve them</h2>
+<h3>Join column not found</h3>
+<p><strong>Severity: Error</strong></p>
+<p>A column referenced in a join definition no longer exists in the source schema. This happens when the source has been modified since the model was last synced.</p>
+<p>To resolve: open the join in the Model Builder Drawer, update the left or right column to a column that currently exists in the source, and save. If the join is no longer valid, remove it entirely. Then run a schema sync to confirm the model is consistent with the current source.</p>
+<h3>Measure column not numeric</h3>
+<p><strong>Severity: Error</strong></p>
+<p>A measure is defined using an aggregation function (SUM, AVG, MIN, MAX) that requires a numeric column, but the selected source column has a text or boolean type.</p>
+<p>To resolve: open the measure definition in the Drawer and either select a numeric source column or change the aggregation type to COUNT or COUNT DISTINCT.</p>
+<h3>Fact table missing</h3>
+<p><strong>Severity: Error</strong></p>
+<p>The model has multiple tables but its fact population is incomplete. A single-table model is implicitly fact. Each canonical fact occurrence needs one owner FactGroup; several linked facts may share that group. FactGroups do not store anchors or join paths.</p>
+<p>Check the transaction tables' <code>fact</code> classification, group membership and declared relationships. Do not create a separate group solely because another fact table is present.</p>
+<h3>Schema drift detected</h3>
+<p><strong>Severity: Error</strong></p>
+<p>A source table&#x27;s schema has changed since the model was last synced. Tessallite detected the drift during a scheduled schema sync.</p>
+<p>To resolve: open the Model Builder and run a schema sync from the table&#x27;s context menu. After syncing, review dimensions and joins that reference the changed table — any that reference a removed column will appear as additional errors.</p>
+<p>Running a schema sync only refreshes the available column list. You must manually update any dimension, measure, or join definitions that reference columns that no longer exist.</p>
+<h3>What Re-check covers</h3>
+<p><strong>Re-check model</strong> reruns structural validation, probes for missing source tables, and reports unresolved hierarchy issues, failed pockets, and unacknowledged schema changes. The panel displays these counts and the latest recorded drift time. If the source check is incomplete, the panel reports how many tables it could check. A table also counts as not checked when another check of it ran at the same time and the source gave the two checks different answers; run <strong>Re-check model</strong> again to settle it. A table removed from the source is reported once, even after you acknowledge it, until the source has the table again. Data quality rules run when added and retain their recorded outcomes here.</p>
+<h3>Aggregate refresh overdue</h3>
+<p><strong>Severity: Warning</strong></p>
+<p>An aggregate has not been refreshed within the expected window defined by its refresh schedule. Queries may be served from stale data or may fall through to raw data.</p>
+<p>To resolve: open the Scheduler job log for the model and look for the failed or skipped refresh job. Fix the underlying cause and trigger a manual refresh from the Model Builder.</p>
+<h3>Aggregate build failed</h3>
+<p><strong>Severity: Warning</strong></p>
+<p>The optimiser tried to build an aggregate for a query pattern and the build failed. The alert names the grain and the error, and stays until you resolve or dismiss it; if the same build fails again, its count goes up instead of adding a new alert. Check the message (for example a missing permission on the target, or a source error), correct the cause, and the next optimiser run tries again.</p>
+<h3>Disabled aggregates</h3>
+<p><strong>Severity: Warning</strong></p>
+<p>An aggregate is a pre-computed table that makes queries faster. When something it was built on is removed from the model (a measure, a grouping field, a join or a table), the aggregate no longer fits the model. Tessallite switches it off: it answers no query and is not rebuilt. Queries are answered from the source or from another aggregate, with the same numbers.</p>
+<p>The <strong>Disabled aggregates</strong> section appears only when the model has such an aggregate. Each row names the aggregate, gives the reason and says what to do.</p>
+<p>This is a warning about speed, never about correctness. The model stays valid: you can save and deploy it, and no validity check looks at aggregates.</p>
+<p>To resolve, do one of these:</p>
+<ul><li><strong>Delete it.</strong> Open the <strong>Aggregates</strong> panel and delete the aggregate. Use this when the change to the model was intended.</li><li><strong>Make it valid.</strong> Correct the model so that what the reason names exists again, for example add the join or the measure back. The aggregate returns to service by itself and is rebuilt.</li></ul>
+<p>If you do nothing, the aggregate leaves in the normal way: it is retired when the model is next deployed if it still does not fit (a protected aggregate, or one you created by hand, is kept so that you can decide), and the rules that retire unused aggregates apply to it like to any other. The optimiser ignores it meanwhile, so it never stands in the way of a new aggregate.</p>
+<p>An aggregate you switched off yourself is not listed here.</p>
+<h3>Shared calculations and composite measures</h3>
+<p><strong>Severity: Warning. Blocks Save and Deploy of the model.</strong></p>
+<p>A shared calculation is defined once for a project and computed from measures of one or several models. A composite measure is a shared calculation that appears as a measure of one model. Each is built from other measures, and each of those must sit on a table of its fact group.</p>
+<p>The <strong>Shared calculations and composite measures</strong> section lists the ones that cannot be computed from the model as it is. Each row says whether it is a composite measure or a shared calculation, names it and says how to repair it. A composite measure is listed in its own model. A shared calculation that is not a composite measure is listed in every model it is computed from.</p>
+<p>Worked example: a composite measure adds <em>units</em> and <em>weight</em>, and <em>weight</em> sits on a lookup table of the fact group <em>Orders</em>. Someone takes the lookup table out of <em>Orders</em> and confirms the warning. The section now lists the composite measure with the text "Add the table back to the fact group, or change the composite measure so that it no longer uses that measure."</p>
+<p>What it means for users: nothing changes for them. A model with such a fault cannot be saved as a version or deployed, so the deployed version keeps the definition it was deployed with and reports keep their answers.</p>
+<p>To resolve: follow the text on the row. Usually that is adding the table back to the fact group, after which the entry disappears by itself, or editing the calculation so that it no longer uses that measure. See <a href="../modelling/fact-groups-and-drill-across.html">Fact Groups and Drill-Across</a>.</p>
+<h3>Dimension with no queries</h3>
+<p><strong>Severity: Info</strong></p>
+<p>A dimension exists in the model but has not appeared in any query within the usage window. The dimension is valid but may be unused. Consider whether it is needed, or whether users are accessing the data through a different name.</p>
+<h3>Join population health</h3>
+<p>The <strong>Join population health</strong> section shows deploy-time evidence for each declared join and the model rollup: <strong>OK</strong>, <strong>WARNING</strong>, or <strong>BLOCKED</strong>. A warning means a join can filter or multiply rows and needs modeller attention; blocked means the measured effect is above the configured system threshold or the join is not declared safely. A measured policy blocker prevents deployment until the modeller declares the population role accurately or fixes the join/source data. <code>preserve_base_rows</code> remains warning-only; unavailable, failed, timed-out, budget-exhausted, and validation-off checks never block. The per-model rollup may be unevaluated while a measured blocker still blocks, because enforcement is per join rather than hidden by another unmeasured row.</p>
+<p>The table uses translated join type and participation labels, shows the measured classification (<strong>Filtering</strong>, <strong>Multiplying</strong>, or <strong>Neutral</strong>), and shows <strong>Unavailable</strong> when no classification was recorded. A row marked <strong>Stale — redeploy to recheck</strong> has no current deploy evidence; an error or empty state tells you whether the health request failed or no joins have been measured yet. The check is not guessed from a column name and it is not run for every query. It uses the last deploy's source measurement and key metadata. If a join's type, columns, or population participation changes, the row is marked stale; deploy the model again to refresh the evidence. Change the declaration in the Joins panel only after confirming whether the join is population-defining, preserves base rows, or is enrichment-only.</p>
+<h2>Query routing metrics</h2>
+<p>The Model Health panel has a separate <strong>Query routing</strong> section. Unlike the structural health checks above — which inspect the model <em>definition</em> — this section reports on <strong>live query traffic</strong>, so it answers a different question: are the model's speed-up tables actually earning their keep? Pick a window (<strong>Last 24 hours</strong>, <strong>Last 7 days</strong>, or <strong>Last 30 days</strong>) and it shows:</p>
+<ul><li><strong>Acceleration rate</strong> — the share of queries served from an aggregate, a pocket or a materialised Named Query instead of going all the way to the source. Higher is better: it means more queries took the fast path. It is a statistic for you to read; Tessallite does not use it to decide when to refresh or remove an aggregate or pocket.</li><li><strong>Total queries</strong>, broken down into <strong>Aggregate hits</strong>, <strong>Pocket hits</strong>, and <strong>Source queries</strong> — where each query was actually served. When a materialised Named Query answered queries, a <strong>Named Query serves</strong> count appears as well; those queries are not counted as source queries.</li><li><strong>Query bytes avoided before refresh costs</strong> compares bytes reported for matching query runs. Same-period measurements and dated pre-build estimates are shown separately. Refresh scan bytes are unavailable.</li><li><strong>Hourly query volume</strong> — a simple chart of traffic across the window.</li><li>When pockets are in use, a <strong>Pocket savings</strong> block adds <strong>Pocket hit rate</strong> (the share of all queries in the window that a pocket served), <strong>Pocket storage</strong>, <strong>Time saved</strong>, and <strong>Evictions (24h)</strong>. Pocket time savings use comparable runs of the same query and subtract refresh time. The pre-build estimate shows its dates and coverage.</li><li>Below it, <strong>Most used pockets</strong> lists up to five pockets with their status, hit count and last use. The hit counts are lifetime totals. Pocket lists, rebuild details and savings are available to modellers for their models. Overdue rebuild schedules use each enabled policy and the configured grace period.</li></ul>
+<p><strong>How to read it.</strong> A <em>low</em> acceleration rate together with a <em>high</em> source-query count is the signal to act: queries are not matching any aggregate. That is a cue to look at the <a href="../modelling/use-the-ai-optimiser.html">AI Optimiser</a> or to add an aggregate for the shapes people actually run. If the section says <strong>"No queries recorded in this window"</strong>, the model simply has not been queried in that period — not a problem, just no data to show yet.</p>
+<h2>Aggregate health</h2>
+<p>The <strong>Aggregate health</strong> section gives you a one-glance count of how your model's speed-up tables (aggregates) are doing. Every aggregate is one of two things:</p>
+<ul>
+<li><strong>Healthy</strong> — it is <em>active</em> (serving queries) or <em>disabled</em> (intentionally paused but still built). These are the aggregates that can actually accelerate a query.</li>
+<li><strong>Unhealthy</strong> — it is not serving queries right now. There are three flavours:
+<ul>
+<li><strong>Pending rebuild</strong> — the aggregate's definition exists but its table still needs to be built. The most common reason is that the model was <strong>imported, reseeded, or refreshed from a bundle</strong>: an imported aggregate's stored table belongs to the <em>source</em> model, so Tessallite sets it aside as <em>pending</em> and rebuilds it against this model's own target before it is allowed to serve a query. This is deliberate, not data loss.</li>
+<li><strong>Invalid</strong> — the aggregate's grain or a measure it depends on no longer matches the model (for example a dimension was removed). It needs a definition fix before it can rebuild.</li>
+<li><strong>Retired</strong> — the aggregate was decommissioned. Its definition is kept for history, and its physical table is <strong>dropped immediately</strong> when it retires so it no longer takes up storage.</li>
+</ul>
+</li>
+</ul>
+<p><strong>Why "pending" matters.</strong> Right after an import or refresh you may see the active count drop and a batch of aggregates sit in <strong>Pending rebuild</strong>, with an information alert in the Alerts section. The aggregates are not gone. Tessallite <strong>kicks off the rebuild straight away</strong> after an import or reseed, so the wait is short; the scheduled refresh sweep also rebuilds any stragglers automatically (promoting them back to <em>active</em>), and you can rebuild one yourself from the <strong>Aggregates</strong> drawer with <strong>Rebuild now</strong>. The AI Optimiser also treats an unhealthy aggregate as <em>not covering</em> its grain, so it will happily propose a fresh replacement rather than assuming the broken one is doing the job.</p>
+<p><strong>How many aggregates a model keeps.</strong> A model has a <strong>maximum aggregates</strong> hard cap (set in the Model Builder's <strong>Aggregates → Predictive</strong> controls). Protected aggregates are not counted toward the cap and are never removed by it. When the number of healthy unprotected aggregates would exceed the cap, the <em>When full</em> rule removes the lowest-value unprotected ones first. Raising the cap lets the model keep more speed-up tables; lowering it keeps storage tight.</p>
+<h2>How to navigate to an issue</h2>
+<p>Each row in the Health tab identifies the affected object by name and type. Click a row to jump directly to that object in the Canvas. The object will be selected and the Drawer will open with its full definition, ready to edit.</p>
+<h2>When health checks run</h2>
+<ul><li>After you save any change to the model definition.</li><li>After a scheduled schema sync completes (by default, once per day).</li><li>After an aggregate refresh job completes or fails.</li><li>On demand, by selecting <strong>Re-check model</strong> at the top of Model Health.</li></ul>
+<h2>Related</h2>
+<ul><li><a href="query-routing.html">Query routing</a></li><li><a href="roles-and-permissions.html">Roles and permissions</a></li><li><a href="../modelling/view-diagnostics.html">View diagnostics</a></li><li><a href="aggregates.html">Aggregates</a></li></ul>
+<nav class="page-nav"><a href="known-limitations.html" class="page-nav-btn prev">&larr; Known Limitations</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="roles-and-permissions.html" class="page-nav-btn next">Roles and Permissions &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

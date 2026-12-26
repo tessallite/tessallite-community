@@ -1,0 +1,25 @@
+{
+  "measures": [
+    {"id":"00000000-0000-0000-0000-000000000011","name":"revenue","expression":"SUM(revenue)"},
+    {"id":"00000000-0000-0000-0000-000000000012","name":"target","expression":"SUM(target)"}
+  ],
+  "patched": {
+    "target_type":"measure",
+    "target_measure_id":null,
+    "target_expression":"measure(\"target\")",
+    "business_definition": {
+      "builder":"business_kpi","version":1,
+      "formula":{"type":"single_measure","measure_id":"00000000-0000-0000-0000-000000000011"},
+      "target":{"type":"measure","measure_id":"00000000-0000-0000-0000-000000000012"}
+    }
+  },
+  "saved": {
+    "target_type":"measure",
+    "target_measure_id":"00000000-0000-0000-0000-000000000012",
+    "business_definition": {
+      "builder":"business_kpi","version":1,"direction":"higher_is_better",
+      "formula":{"type":"single_measure","measure_id":"00000000-0000-0000-0000-000000000011"},
+      "target":{"type":"measure","measure_id":"00000000-0000-0000-0000-000000000012"}
+    }
+  }
+}

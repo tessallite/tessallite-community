@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Connections — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Modelling</span> / <span>Manage Connections</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">modeller</span><span class="updated">Updated 2026-08-11</span></div>
+    <h1>Manage Connections</h1>
+    <h2>What this covers</h2>
+    <p>The <strong>Connections</strong> panel manages reusable credentials and endpoints for a project. A connection answers "how does Tessallite reach this database or source system?" It is not the same thing as a model source. A source answers "which schema or dataset from that connection is added to this model?"</p>
+    <p>Use this page when the help icon is opened from the Connections panel or the standalone Connections page.</p>
+    <h2>What belongs in a connection</h2>
+    <div class="table-wrapper"><table><thead><tr><th>Field</th><th>Purpose</th></tr></thead><tbody><tr><td>Display name</td><td>Human-readable name shown when modellers bind sources and targets.</td></tr><tr><td>Connection type</td><td>PostgreSQL, BigQuery, Hadoop/Spark, or another configured connector.</td></tr><tr><td>Credentials</td><td>Secrets such as password, service-account JSON, or token material.</td></tr><tr><td>Config</td><td>Non-secret options such as schema defaults, dataset, write access, and connector flags.</td></tr></tbody></table></div>
+    <p>Credentials are stored by the backend and are never shown back in full after save. Edit screens may show previews or blank password fields; leaving a password blank preserves the saved secret.</p>
+    <h3>Why secrets must never go in Config</h3>
+    <p>Think of the two boxes differently. <strong>Credentials</strong> is a locked box: Tessallite scrambles everything you put in it, and nobody — not even another user on your team — can read it back. <strong>Config</strong> is a labelled box with a glass lid: it holds the harmless "where to look" details, and anyone who can view the project can see straight through it.</p>
+    <p>Put a password in the glass box and everyone can read it. So Tessallite refuses. If you try to save a Config entry whose name looks like a secret — anything containing <code>password</code>, <code>secret</code>, <code>token</code>, <code>key</code>, <code>credential</code>, or a whole connection string — the save is rejected and the message tells you which entry to move. If an older connection was created before this check existed and still has something secret-looking in Config, Tessallite hides it when the connection is displayed, so it cannot leak to a viewer.</p>
+    <p>The same rule applies to an LLM provider's Config section. The provider API key has its own locked box; the Config section is for plain settings such as the Google project and location.</p>
+    <p><strong>Example.</strong> You are wiring up a Snowflake connection.</p>
+    <ul><li>Right: Credentials holds <code>password</code>. Config holds <code>warehouse</code> and <code>schema</code>.</li><li>Wrong: Config holds <code>db_password</code>. Tessallite rejects the save and asks you to move it to Credentials.</li></ul>
+    <h2>PostgreSQL and Redshift TLS</h2>
+    <p>Choose a <strong>TLS mode</strong> when adding or editing a PostgreSQL or Redshift connection.</p>
+    <div class="table-wrapper"><table><thead><tr><th>Mode</th><th>What it does</th></tr></thead><tbody>
+      <tr><td>Driver default</td><td>Uses the driver's default behaviour. It can fall back to a plaintext session.</td></tr>
+      <tr><td>Disable TLS (<code>disable</code>)</td><td>Connects without TLS.</td></tr>
+      <tr><td>Require TLS (<code>require</code>)</td><td>Requires an encrypted session without verifying the server certificate.</td></tr>
+      <tr><td>Verify certificate (<code>verify-ca</code>)</td><td>Requires TLS and a server certificate signed by a trusted CA.</td></tr>
+      <tr><td>Verify certificate and hostname (<code>verify-full</code>)</td><td>Also checks that the connection hostname matches the certificate.</td></tr>
+    </tbody></table></div>
+    <p>Use <strong>Verify certificate and hostname</strong> to verify the source's identity. For either verification mode, upload or paste a <strong>TLS root certificate</strong> in PEM format if the source uses a private CA. A supplied certificate bundle is the trust store for this connection. If you leave the certificate unset, Tessallite uses the system trust store.</p>
+    <p>In the API, set <code>config.ssl_mode</code> and provide the optional PEM string in <code>credentials.ssl_root_cert</code>. The saved certificate is kept when left blank during an edit. Use <strong>Remove stored value</strong> to return to the system trust store.</p>
+    <h2>BigQuery query-cost caps</h2>
+    <p>An administrator sets the cap in the BigQuery connection dialog, in <strong>Maximum bytes billed per user query</strong>. The edit dialog shows the cap in force. Enter a positive whole number of bytes using digits only, for example <code>1000000000000</code> for 1 TB; a user query that would bill more is stopped. Clear the field and save to remove the cap. A new connection left blank starts with the installation's default cap, and changing that default does not alter existing connections. In the API the value is <code>config.bq_max_bytes_billed</code>; an unset or null value means uncapped. The API accepts the cap as a number or as decimal text. A cap above 9007199254740991 bytes is returned as decimal text, in connection reads and in project export files, so that a browser keeps the exact byte count. User queries, including their DDL, use the connection's cap. Tessallite's own work runs uncapped: aggregate builds and refreshes, calendar tables, source profiling and validation probes. A user query that would bill more than the cap is refused with a message naming the connection's query-cost limit, so the user can narrow the query or ask an administrator to raise the cap. When BigQuery reports a table as not found, Tessallite looks the table up. A table stored in a different location from the connection's location is reported as a location mismatch, not as a missing table: set the connection's location to the dataset's location.</p>
+    <p>When creating a connection, saving an edit or testing a pending edit, an invalid cap is rejected with a validation response naming <code>config.bq_max_bytes_billed</code>. Use a positive whole number of bytes; zero, negative numbers, Boolean values and fractional numbers are invalid. A rejected edit leaves the saved connection unchanged.</p>
+    <h2>Typical workflow</h2>
+    <ol><li>Open the project.</li><li>Open <strong>Connections</strong> from the Model Builder toolbelt, or open the project Connections page.</li><li>Click <strong>Add Connection</strong>.</li><li>Enter a display name and select the connection type.</li><li>Fill the required fields for the connector.</li><li>Click <strong>Test</strong> before saving.</li><li>Save the connection.</li><li>Go to <strong>Sources &amp; Targets</strong> to bind schemas, datasets, model sources, or writable targets to this connection.</li></ol>
+    <h2>Test results</h2>
+    <p>The test button checks network reachability, authentication, and connector-specific credential shape. It does not prove that every table a modeller later wants is accessible. Table access is validated when a source is added and tables are discovered.</p>
+    <p>For BigQuery, a successful connection test confirms that the service-account JSON is valid. Dataset-level permissions are still checked when the dataset is used as a source or target.</p>
+    <p>When supplying BigQuery credentials, upload the service-account object with <code>type</code> set to <code>service_account</code> and non-empty <code>private_key</code>, <code>client_email</code> and <code>token_uri</code> strings. Save and editing Test refuse incomplete or malformed key objects. A successful live Test also checks sign-in; the structural check alone does not prove that Google accepts the key.</p>
+<h2>Editing and deleting</h2>
+<p>Editing a connection updates future reads and writes that use that connection. Existing sources remain bound to the same connection record, so a corrected host, token, or service account takes effect without recreating all model tables.</p>
+<p>A credential field you leave blank means "keep the saved value". That lets you change the host without retyping the password. Use the <strong>Value action</strong> control beside a credential field when you need a different result:</p>
+<div class="table-wrapper"><table><thead><tr><th>Choice</th><th>What happens</th></tr></thead><tbody><tr><td><strong>Keep stored value</strong></td><td>Leave the saved value alone.</td></tr><tr><td><strong>Store an empty value</strong></td><td>Keep the field, with no text in it. Use this only when the source accepts a present but empty value.</td></tr><tr><td><strong>Remove stored value</strong></td><td>Remove the field completely.</td></tr></tbody></table></div>
+<p><strong>Store an empty value</strong> and <strong>Remove stored value</strong> are offered only for optional fields. A required field, such as the host, port, database, password or BigQuery key file, can only be kept or replaced in the dialog. The connection API saves endpoint changes as configured. A PostgreSQL or Redshift connection with a missing or empty host, port or database reports a connection error when used; it never uses Tessallite's own database or driver defaults. Explicitly removing a BigQuery key through the connection API, whether stored as a key file or flattened service-account fields, saves the change and marks the connection <strong>Credentials required</strong>; attempts to use it report missing credentials until a replacement key is supplied. When a Spark connection is switched from LDAP to no authentication, its saved username and password are removed.</p>
+<p><strong>Test</strong> and <strong>Save</strong> use the same choices, and <strong>Test</strong> checks the connection type currently selected in the dialog. To enter a replacement after choosing empty or remove, choose <strong>Enter a value</strong>. Saved passwords are never filled back into the form.</p>
+<h3>After a source password changes</h3>
+<p>New work uses the updated credentials. A query already running can still be using an older connection. Closing that connection locally does not prove that the source has stopped its query. Ask your administrator to check the source when a timeout says cancellation could not be confirmed. Do not assume that a stopped progress indicator means the remote work has stopped.</p>
+<p>Deleting a connection can be blocked when sources or targets still depend on it. Remove or rebind those sources first. If deletion is allowed, any object still pointing at the old connection will stop working.</p>
+    <h3>Re-pointing a source to another connection</h3>
+    <p>A modeller or administrator can change the connection of a source in <strong>Sources &amp; Targets</strong> (edit the source and choose another connection). The source&#x27;s connector type always follows its connection. Re-pointing takes effect at once: every deployed model that reads the source, and every report on it, answers from the new connection without a new deploy. When deployed models read the source, Tessallite first lists them with their recorded reports and saves only after you confirm. The change is recorded in the audit log, the new connection&#x27;s behaviour is measured, and the model&#x27;s aggregates and pockets are rebuilt before they serve again. To try a test connection without changing live reports, add a copy of the source on that connection instead. When the new connection is another kind of database, sync the columns of the source&#x27;s tables next. The two databases can use one type name for different things: for example, <code>timestamp</code> is a date and time in PostgreSQL, but only a row counter in SQL Server. Syncing reads the real types again.</p>
+    <h2>Related</h2>
+    <ul><li><a href="add-a-data-source.html">Add a Data Source</a></li><li><a href="add-tables-to-a-model.html">Add Tables to a Model</a></li><li><a href="../integrations/supported-data-sources.html">Supported Data Sources</a></li></ul>
+    <nav class="page-nav"><a href="create-a-project.html" class="page-nav-btn prev">&larr; Create a Project</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="add-a-data-source.html" class="page-nav-btn next">Add a Data Source &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

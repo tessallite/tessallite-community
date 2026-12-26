@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MCP Server — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Integrations</span> / <span>MCP Server</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">developer</span><span class="updated">Updated 2026-05-24</span></div>
+<h1>MCP Server (Model Context Protocol)</h1>
+<p>The Tessallite MCP server lets AI assistants &mdash; Claude Desktop, Cursor, Claude Code, and any MCP-compatible client &mdash; query your semantic layer directly. The assistant can list models, inspect structure, run governed queries, view history, and trigger refreshes without custom REST integration.</p>
+<h2>What the MCP server can do</h2>
+<table>
+<thead><tr><th>Tool</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>check_connection</code></td><td>Check sign-in, the model-service projects API and the query-router models API for your tenant</td></tr>
+<tr><td><code>list_models</code></td><td>List projects, or list models within a project</td></tr>
+<tr><td><code>describe_model</code></td><td>Model structure for your persona: dimensions and measures with descriptions and types, hierarchies with their levels, and joins</td></tr>
+<tr><td><code>list_personas</code></td><td>Lists the personas you can use. If you have several, pass one ID as <code>persona_id</code> to <code>describe_model</code> and <code>execute_query</code>. If none are listed, the tool tells you whether you can omit the ID or need a modeller to assign a persona.</td></tr>
+<tr><td><code>execute_query</code></td><td>Run SQL through the semantic layer with aggregate routing; the answer states the route, the reason for it and how current the data is</td></tr>
+<tr><td><code>get_query_history</code></td><td>Recent queries with execution times and routing decisions (up to 500 per call)</td></tr>
+<tr><td><code>trigger_refresh</code></td><td>Rebuild aggregates that cannot serve queries for a model (tenant admin)</td></tr>
+</tbody>
+</table>
+<p>All queries go through Tessallite's query router. Aggregate routing, persona-based security, and row-level filters are enforced exactly as they are for BI tool queries.</p>
+<p><code>trigger_refresh</code> requires a tenant-admin credential. The result reports how many aggregates were rebuilt, failed, or were skipped.</p>
+<h2>How it runs (transport)</h2>
+<p>The MCP server speaks the MCP <strong>stdio</strong> transport — the assistant launches it as a child process and talks to it over standard input/output. It is not an HTTP service and has no SSE/HTTP listener, so it cannot be deployed as a long-running Cloud Run service; run it locally next to the assistant (the <code>command</code>/<code>args</code> config below) or via <code>docker run -i</code> with stdio attached.</p>
+<h2>Remote use over SSH</h2>
+<p>To use Tessallite from an assistant on another machine, run the MCP server on a host that can reach Tessallite and connect to it over SSH. The assistant starts <code>ssh</code>, and SSH carries the same stdio stream. There is no web (HTTP) transport: remote access is through SSH only, so it uses your existing SSH accounts, keys and firewall rules.</p>
+<p>1. On the remote host, install the server (see Installation) and put its settings in a file readable only by the account that runs it, for example <code>~/.tessallite-mcp.env</code> with mode <code>600</code>:</p>
+<pre><code>TESSALLITE_URL=https://tessallite.example.com
+TESSALLITE_TENANT_ID=my-workspace
+TESSALLITE_EMAIL=mcp-service@example.com
+TESSALLITE_PASSWORD=...</code></pre>
+<p>2. On the remote host, create a small start script, for example <code>~/bin/tessallite-mcp-ssh</code>, and make it executable (<code>chmod 700</code>):</p>
+<pre><code>#!/usr/bin/env bash
+set -a; . &quot;$HOME/.tessallite-mcp.env&quot;; set +a
+exec tessallite-mcp</code></pre>
+<p>3. On the assistant&#x27;s machine, set up key-based SSH login to the remote host (password prompts cannot be answered through the assistant). Check it with <code>ssh -T mcp@remote-host ~/bin/tessallite-mcp-ssh</code>: it must start without asking anything and wait for input (stop it with Ctrl+C).</p>
+<p>4. In the assistant&#x27;s MCP configuration, start the server through SSH:</p>
+<pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;tessallite&quot;: {
+      &quot;command&quot;: &quot;ssh&quot;,
+      &quot;args&quot;: [&quot;-T&quot;, &quot;-o&quot;, &quot;BatchMode=yes&quot;, &quot;mcp@remote-host&quot;, &quot;~/bin/tessallite-mcp-ssh&quot;]
+    }
+  }
+}</code></pre>
+<p><code>-T</code> disables the terminal so only MCP messages travel over the connection; <code>BatchMode=yes</code> makes SSH fail at once instead of waiting for a password. The Tessallite credentials stay on the remote host and are not stored in the assistant&#x27;s configuration. Security, persona rules and row limits are the same as for local use.</p>
+<h2>Prerequisites</h2>
+<ul>
+<li>Python 3.10 or later</li>
+<li>A running Tessallite instance (local or cloud)</li>
+<li>A Tessallite user account with access to the target project</li>
+</ul>
+<h2>Installation</h2>
+<p>From the monorepo:</p>
+<pre><code>cd tessallite/mcp-server
+pip install .</code></pre>
+<p>Standalone:</p>
+<pre><code>pip install tessallite-mcp</code></pre>
+<h2>Configuration</h2>
+<p>Set <code>TESSALLITE_URL</code> to the public web address of your Tessallite deployment, including its scheme and any custom port. The server uses that address for sign-in and model APIs and derives the query router and scheduler routes from it. The configuration copied from the Endpoints panel already uses the public address your administrator configured for the deployment; when none is configured it uses the address your browser opened, which other machines may not reach.</p>
+<p>When updating an existing configuration that uses service ports, set <code>TESSALLITE_URL</code> to the public web address and remove the query router and scheduler overrides to use the routes below.</p>
+<table>
+<thead><tr><th>Variable</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>TESSALLITE_URL</code></td><td>No</td><td><code>http://localhost:3000</code></td><td>Public Edge base URL</td></tr>
+<tr><td><code>TESSALLITE_QUERY_URL</code></td><td>No</td><td><code>&lt;TESSALLITE_URL&gt;/query-router</code></td><td>Override for the public query router route</td></tr>
+<tr><td><code>TESSALLITE_SCHEDULER_URL</code></td><td>No</td><td><code>&lt;TESSALLITE_URL&gt;/scheduler</code></td><td>Override for the public scheduler route</td></tr>
+<tr><td><code>TESSALLITE_TENANT_ID</code></td><td>Yes</td><td>&mdash;</td><td>Tenant slug to authenticate against</td></tr>
+<tr><td><code>TESSALLITE_EMAIL</code></td><td>Yes</td><td>&mdash;</td><td>The email address of the user the assistant acts for</td></tr>
+<tr><td><code>TESSALLITE_PASSWORD</code></td><td>Yes</td><td>&mdash;</td><td>That user&#x27;s password, or their personal access token</td></tr>
+<tr><td><code>TESSALLITE_ROW_LIMIT</code></td><td>No</td><td><code>1000</code></td><td>Maximum rows returned per query; every returned row is shown to the assistant</td></tr>
+</tbody>
+</table>
+<h3>Single sign-on users: sign in with a personal access token</h3>
+<p>If you sign in to Tessallite through single sign-on, you have no Tessallite password. Use a personal access token instead, so the assistant acts as you, with your personas and row security:</p>
+<ol>
+<li>In the Tessallite web app, open the account menu (top right), choose <strong>Personal Access Tokens</strong> and generate a token (see <a href="api-authentication.html">personal access tokens</a>).</li>
+<li>Set <code>TESSALLITE_EMAIL</code> to your own email address and <code>TESSALLITE_PASSWORD</code> to the token.</li>
+<li>Keep the token only in protected configuration: your assistant&#x27;s local MCP configuration or the remote host&#x27;s settings file, readable only by you. Never put it in a shared or version-controlled file.</li>
+</ol>
+<p>Revoking the token stops new sign-ins at once; a session already open ends when its sign-in expires.</p>
+<h2>Claude Desktop setup</h2>
+<p>Add to your Claude Desktop configuration (<code>claude_desktop_config.json</code>):</p>
+<pre><code>{
+  "mcpServers": {
+    "tessallite": {
+      "command": "tessallite-mcp",
+      "env": {
+        "TESSALLITE_URL": "http://localhost:3000",
+        "TESSALLITE_TENANT_ID": "my-workspace",
+        "TESSALLITE_EMAIL": "you@example.com",
+        "TESSALLITE_PASSWORD": "YOUR_GENERATED_ADMIN_PASSWORD"
+      }
+    }
+  }
+}</code></pre>
+<p>If installed from source:</p>
+<pre><code>{
+  "mcpServers": {
+    "tessallite": {
+      "command": "python",
+      "args": ["-m", "src.server"],
+      "cwd": "/path/to/tessallite/mcp-server",
+      "env": {
+        "TESSALLITE_URL": "http://localhost:3000",
+        "TESSALLITE_TENANT_ID": "my-workspace",
+        "TESSALLITE_EMAIL": "you@example.com",
+        "TESSALLITE_PASSWORD": "YOUR_GENERATED_ADMIN_PASSWORD"
+      }
+    }
+  }
+}</code></pre>
+<h2>Cursor setup</h2>
+<p>Add to <code>.cursor/mcp.json</code> in your project or global settings:</p>
+<pre><code>{
+  "mcpServers": {
+    "tessallite": {
+      "command": "tessallite-mcp",
+      "env": {
+        "TESSALLITE_URL": "http://localhost:3000",
+        "TESSALLITE_TENANT_ID": "my-workspace",
+        "TESSALLITE_EMAIL": "you@example.com",
+        "TESSALLITE_PASSWORD": "YOUR_GENERATED_ADMIN_PASSWORD"
+      }
+    }
+  }
+}</code></pre>
+<h2>Claude Code setup</h2>
+<p>Add to <code>.claude/settings.json</code>:</p>
+<pre><code>{
+  "mcpServers": {
+    "tessallite": {
+      "command": "tessallite-mcp",
+      "env": {
+        "TESSALLITE_URL": "http://localhost:3000",
+        "TESSALLITE_TENANT_ID": "my-workspace",
+        "TESSALLITE_EMAIL": "you@example.com",
+        "TESSALLITE_PASSWORD": "YOUR_GENERATED_ADMIN_PASSWORD"
+      }
+    }
+  }
+}</code></pre>
+<h2>Docker</h2>
+<pre><code>docker build -t tessallite-mcp tessallite/mcp-server/
+
+docker run -i --rm \
+  -e TESSALLITE_URL=http://host.docker.internal:3000 \
+  -e TESSALLITE_TENANT_ID=my-workspace \
+  -e TESSALLITE_EMAIL=you@example.com \
+  -e TESSALLITE_PASSWORD \
+  tessallite-mcp</code></pre>
+<p>Pass <code>-i</code> so Docker keeps standard input open for the MCP stdio transport. Do not add <code>-t</code> (pseudo-TTY), which interferes with stdio protocol framing.</p>
+<h2>Security</h2>
+<ul>
+<li>The MCP server signs in with the user&#x27;s email and password or personal access token.</li>
+<li>All queries respect persona-based security and row-level filters. When row security allows the user no rows, <code>execute_query</code> says that access is restricted, never that there is no data.</li>
+<li>Query results are capped at <code>TESSALLITE_ROW_LIMIT</code> rows, and every returned row is shown. When a query matches more rows than the cap, <code>execute_query</code> says so explicitly (&ldquo;RESULT TRUNCATED &hellip;&rdquo;) so the assistant never presents a capped extract as the complete answer &mdash; narrow the query, page with <code>LIMIT</code> and <code>OFFSET</code>, or raise <code>TESSALLITE_ROW_LIMIT</code> for the full result. SQL null appears as <code>NULL</code>. Column headings and text values use JSON quotes and escapes, so <code>"NULL"</code> is text and <code>""</code> is an empty string.</li>
+<li>Every answer states the route that served it, the reason for that route and how current the data is (live from the source, or the last refresh of a stored result and whether it is out of date). These lines are outside the block that holds the result values.</li>
+<li>When Tessallite refuses a request, the assistant receives Tessallite&#x27;s own message, for example which field is unknown or that a persona must be chosen.</li>
+<li><code>list_models</code> returns each model&#x27;s <code>model_id</code> (and <code>project_id</code>) so the assistant can call <code>describe_model</code>, <code>execute_query</code>, and <code>trigger_refresh</code>, which all require a model id. Ids must be Tessallite ids (UUIDs); anything else is refused before a request is sent.</li>
+<li>All queries are logged in the query log via the query router.</li>
+</ul>
+<p>Connect each person with their own credentials, so their personas and row security apply. Do not share an administrator account.</p>
+<h2>Troubleshooting</h2>
+<ul>
+<li><strong>Connection refused.</strong> Verify that the public Tessallite web address is reachable from the machine or container running MCP. On Linux Docker Engine, add <code>--add-host=host.docker.internal:host-gateway</code> if the container cannot resolve <code>host.docker.internal</code>.</li>
+<li><strong>Authentication failed.</strong> Check tenant ID, email, and password or personal access token, and that the token has not expired or been revoked. The MCP server uses the same login endpoint as the web UI.</li>
+<li><strong>Empty model list.</strong> The authenticated user may not have access to any projects. Check user access bindings in the admin panel.</li>
+<li><strong>Queries return no results.</strong> The query&#x27;s filters may match no rows. When the user&#x27;s row security grants no rows at all, the answer says that access is restricted instead.</li>
+<li><strong>&ldquo;You have multiple personas assigned &mdash; please select one&rdquo;.</strong> Call <code>list_personas</code> for the model and pass one of its ids as <code>persona_id</code>.</li>
+</ul>
+<h2>Related</h2>
+<ul><li><a href="api-authentication.html">API Authentication</a></li><li><a href="api-reference.html">API Reference</a></li><li><a href="headless-api.html">Headless API</a></li></ul>
+<nav class="page-nav"><a href="embed-agent-chat.html" class="page-nav-btn prev">&larr; Embed Agent Chat</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="solidatus-integration.html" class="page-nav-btn next">Solidatus Integration &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help &mdash; <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

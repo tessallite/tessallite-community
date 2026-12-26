@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Tables to a Model — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Modelling</span> / <span>Add Tables to a Model</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">modeller</span><span class="updated">Updated 2026-12-22</span></div>
+    <h1>Add Tables to a Model</h1>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/model-builder-add-table.png" alt="Sources &amp; Targets panel with a source and its Add Tables button."></figure>
+<h2>What this covers</h2>
+<p>A model starts empty. Before you can build a measure such as <em>Total sales</em>, the model must know which tables hold the data. This page shows how to choose the tables and how to tell Tessallite what kind of table each one is.</p>
+<h2>Before you start</h2>
+<ul><li>The project needs a working connection. See <a href="create-a-project.html">Create a Project</a> and <a href="add-a-data-source.html">Add a Data Source</a>.</li><li>You must be a modeller or a tenant administrator.</li></ul>
+<h2>Steps</h2>
+<ol><li>Open the model.</li><li>In the toolbar, open the group <strong>Data Sources</strong> and choose <strong>Sources &amp; Targets</strong>.</li><li>Click the source that holds your tables, so that it opens.</li><li>Click <strong>Add Tables</strong>.</li><li>If the source is large, type a schema name in <strong>Schema filter</strong>, or the name of one table in <strong>Exact table name</strong>. Then click <strong>Scan</strong>. A schema is a folder of tables inside the database.</li><li>Tick the tables you need, or tick <strong>Select all</strong>.</li><li>Click <strong>Auto-Classify</strong>. The button shows how many tables you ticked. Tessallite looks at the data and suggests a type for each table and a role for each column.</li><li>Check the suggestions under <strong>Auto-Classification Results</strong> and correct what is wrong. Then click <strong>Confirm and Add</strong>.</li></ol>
+<p>The tables now appear on the canvas as cards.</p>
+<blockquote>You can click <strong>Add Without Classify</strong> instead. This is quicker, and it does not read your data. Every table then starts as <em>Dim (Detail)</em>, and you set the types yourself.</blockquote>
+<h2>Which type is right?</h2>
+<p>Ask one question about the table: does each row record something that <strong>happened</strong>, or does it <strong>describe</strong> something?</p>
+<ul><li>A sale happened. The table of sales is a <strong>fact</strong> table.</li><li>A shop is described by its name and its city. The table of shops is a <strong>dimension</strong> table.</li></ul>
+<div class="table-wrapper"><table><thead><tr><th>Type</th><th>Use it for</th><th>Example</th><th>Used in prepared summaries?</th></tr></thead><tbody><tr><td><strong>Fact</strong></td><td>Events that you count or add up.</td><td>Sales, payments, page visits</td><td>Yes</td></tr><tr><td><strong>Dimension (aggregate)</strong></td><td>Descriptions you often group by.</td><td>Shops, products, dates</td><td>Yes</td></tr><tr><td><strong>Dim (Detail)</strong></td><td>Descriptions you only look up or filter on.</td><td>Customer addresses</td><td>No</td></tr></tbody></table></div>
+<p>A <em>prepared summary</em> is a small table of ready answers, such as sales per shop per day. Tessallite reads it instead of the full table, so reports open faster.</p>
+<p>A measure must read from a fact table, so a model needs at least one. It may have several, for example <em>Sales</em> and <em>Returns</em>. Then each one must belong to a <a href="fact-groups-and-drill-across.html">fact group</a>.</p>
+<p>You can change a type later. Click the <strong>Edit</strong> pencil beside the table in <strong>Sources &amp; Targets</strong>.</p>
+<h2>What the check of your data costs</h2>
+<p>Auto-classification reads the tables that you ticked. It counts the rows and compares the values in the columns. On a large table this can take time, and a cloud database may charge for the read. Tick only the tables you need.</p>
+<p>BigQuery and Spark estimate the number of different values. The other databases count them exactly.</p>
+<h2>When the list is not complete</h2>
+<p>A very large database can hold more tables than one list can show. A message then tells you that more tables are available. Type the schema and the exact table name, then click <strong>Scan</strong> to find the table you need.</p>
+<h2>Joining the tables</h2>
+<p>A new table stands alone on the canvas until you join it to another table. <strong>Model Health</strong> lists every table that is not joined. See <a href="define-joins.html">Define Joins</a>.</p>
+<p>Click the title of a card to find the same table in <strong>Sources &amp; Targets</strong>.</p>
+<h2>Removing a table</h2>
+<ol><li>In <strong>Sources &amp; Targets</strong>, open the source and find the table.</li><li>Click the bin (<strong>Delete table</strong>) and confirm.</li></ol>
+<p>This removes the table from the model only. The table in your database stays as it is. Joins, dimensions, measures and summaries that use the table are removed with it or stop working, so look at <strong>Model Health</strong> afterwards. Tessallite refuses the removal while a security rule needs the table; change that rule first.</p>
+<h2>Related</h2>
+<ul><li><a href="../concepts/sources-tables-and-joins.html">Sources, Tables, and Joins</a></li><li><a href="define-joins.html">Define Joins</a></li><li><a href="create-a-project.html">Create a Project</a></li></ul>
+<nav class="page-nav"><a href="add-a-data-source.html" class="page-nav-btn prev">&larr; Add a Data Source</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="source-statistics.html" class="page-nav-btn next">Source Statistics &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

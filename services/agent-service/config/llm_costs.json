@@ -1,0 +1,101 @@
+{
+  "anthropic": {
+    "input_per_1k": 0.015,
+    "output_per_1k": 0.075,
+    "cache_read_factor": 0.1,
+    "cache_write_factor": 1.25,
+    "models": {
+      "claude-fable-5-1": {"input_per_1k": 0.01, "output_per_1k": 0.05, "cache_read_factor": 0.025},
+      "claude-mythos-5-1": {"input_per_1k": 0.01, "output_per_1k": 0.05, "cache_read_factor": 0.025},
+      "claude-fable-5": {"input_per_1k": 0.01, "output_per_1k": 0.05},
+      "claude-opus-5-5": {"input_per_1k": 0.004, "output_per_1k": 0.02, "cache_read_factor": 0.05},
+      "claude-opus-5": {"input_per_1k": 0.005, "output_per_1k": 0.025},
+      "claude-opus-4-8": {"input_per_1k": 0.005, "output_per_1k": 0.025},
+      "claude-opus-4-7": {"input_per_1k": 0.005, "output_per_1k": 0.025},
+      "claude-opus-4-6": {"input_per_1k": 0.005, "output_per_1k": 0.025},
+      "claude-opus-4-5": {"input_per_1k": 0.005, "output_per_1k": 0.025},
+      "claude-opus-4-1": {"input_per_1k": 0.015, "output_per_1k": 0.075},
+      "claude-opus-4": {"input_per_1k": 0.015, "output_per_1k": 0.075},
+      "claude-sonnet-5-5": {"input_per_1k": 0.002, "output_per_1k": 0.01},
+      "claude-sonnet-5": {"input_per_1k": 0.002, "output_per_1k": 0.01},
+      "claude-sonnet-4-6": {"input_per_1k": 0.003, "output_per_1k": 0.015},
+      "claude-sonnet-4-5": {"input_per_1k": 0.003, "output_per_1k": 0.015, "tiers": [{"above_prompt_tokens": 200000, "input_per_1k": 0.006, "output_per_1k": 0.0225}]},
+      "claude-sonnet-4": {"input_per_1k": 0.003, "output_per_1k": 0.015, "tiers": [{"above_prompt_tokens": 200000, "input_per_1k": 0.006, "output_per_1k": 0.0225}]},
+      "claude-3-7-sonnet": {"input_per_1k": 0.003, "output_per_1k": 0.015},
+      "claude-3-5-sonnet": {"input_per_1k": 0.003, "output_per_1k": 0.015},
+      "claude-haiku-5-5": {"input_per_1k": 0.0001, "output_per_1k": 0.0005},
+      "claude-haiku-4-5": {"input_per_1k": 0.001, "output_per_1k": 0.005},
+      "claude-3-5-haiku": {"input_per_1k": 0.0008, "output_per_1k": 0.004},
+      "claude-3-haiku": {"input_per_1k": 0.00025, "output_per_1k": 0.00125},
+      "claude-3-opus": {"input_per_1k": 0.015, "output_per_1k": 0.075}
+    }
+  },
+  "openai": {
+    "input_per_1k": 0.03,
+    "output_per_1k": 0.06,
+    "models": {
+      "gpt-5": {"input_per_1k": 0.00125, "output_per_1k": 0.01, "cache_read_factor": 0.1},
+      "gpt-5-mini": {"input_per_1k": 0.00025, "output_per_1k": 0.002, "cache_read_factor": 0.1},
+      "gpt-5-nano": {"input_per_1k": 5e-05, "output_per_1k": 0.0004, "cache_read_factor": 0.1},
+      "gpt-4.1": {"input_per_1k": 0.002, "output_per_1k": 0.008, "cache_read_factor": 0.25},
+      "gpt-4.1-mini": {"input_per_1k": 0.0004, "output_per_1k": 0.0016, "cache_read_factor": 0.25},
+      "gpt-4.1-nano": {"input_per_1k": 0.0001, "output_per_1k": 0.0004, "cache_read_factor": 0.25},
+      "gpt-4o": {"input_per_1k": 0.0025, "output_per_1k": 0.01, "cache_read_factor": 0.5},
+      "gpt-4o-mini": {"input_per_1k": 0.00015, "output_per_1k": 0.0006, "cache_read_factor": 0.5},
+      "gpt-4-turbo": {"input_per_1k": 0.01, "output_per_1k": 0.03},
+      "gpt-4": {"input_per_1k": 0.03, "output_per_1k": 0.06},
+      "o4-mini": {"input_per_1k": 0.0011, "output_per_1k": 0.0044, "cache_read_factor": 0.25},
+      "o3": {"input_per_1k": 0.002, "output_per_1k": 0.008, "cache_read_factor": 0.25},
+      "o3-mini": {"input_per_1k": 0.0011, "output_per_1k": 0.0044, "cache_read_factor": 0.5},
+      "o1": {"input_per_1k": 0.015, "output_per_1k": 0.06, "cache_read_factor": 0.5}
+    }
+  },
+  "gemini": {
+    "input_per_1k": 0.004,
+    "output_per_1k": 0.02
+  },
+  "google": {
+    "input_per_1k": 0.004,
+    "output_per_1k": 0.02,
+    "cache_read_factor": 0.25,
+    "models": {
+      "gemini-4-carbon": {"input_per_1k": 0.004, "output_per_1k": 0.02, "cache_read_factor": 0.05},
+      "gemini-4-argon": {"input_per_1k": 0.004, "output_per_1k": 0.02, "cache_read_factor": 0.05},
+      "gemini-4-neon": {"input_per_1k": 0.003, "output_per_1k": 0.015, "cache_read_factor": 0.05},
+      "gemini-4-hydrogen": {"input_per_1k": 0.0015, "output_per_1k": 0.0075, "cache_read_factor": 0.05},
+      "gemini-3.1-pro-preview": {"input_per_1k": 0.002, "output_per_1k": 0.012, "cache_read_factor": 0.1, "tiers": [{"above_prompt_tokens": 200000, "input_per_1k": 0.004, "output_per_1k": 0.018}]},
+      "gemini-3-pro-preview": {"input_per_1k": 0.002, "output_per_1k": 0.012, "cache_read_factor": 0.1, "tiers": [{"above_prompt_tokens": 200000, "input_per_1k": 0.004, "output_per_1k": 0.018}]},
+      "gemini-3-pro": {"input_per_1k": 0.002, "output_per_1k": 0.012, "cache_read_factor": 0.1, "tiers": [{"above_prompt_tokens": 200000, "input_per_1k": 0.004, "output_per_1k": 0.018}]},
+      "gemini-3-flash-preview": {"input_per_1k": 0.0005, "output_per_1k": 0.003, "cache_read_factor": 0.1},
+      "gemini-3.5-flash-lite": {"input_per_1k": 0.0003, "output_per_1k": 0.0025, "cache_read_factor": 0.1},
+      "gemini-3.1-flash-lite": {"input_per_1k": 0.00025, "output_per_1k": 0.0015, "cache_read_factor": 0.1},
+      "gemini-2.5-pro": {"input_per_1k": 0.00125, "output_per_1k": 0.01, "cache_read_factor": 0.1, "tiers": [{"above_prompt_tokens": 200000, "input_per_1k": 0.0025, "output_per_1k": 0.015}]},
+      "gemini-2.5-flash": {"input_per_1k": 0.0003, "output_per_1k": 0.0025, "cache_read_factor": 0.1},
+      "gemini-2.5-flash-lite": {"input_per_1k": 0.0001, "output_per_1k": 0.0004, "cache_read_factor": 0.1},
+      "gemini-2.0-flash": {"input_per_1k": 0.0001, "output_per_1k": 0.0004},
+      "gemini-2.0-flash-lite": {"input_per_1k": 7.5e-05, "output_per_1k": 0.0003},
+      "gemini-1.5-pro": {"input_per_1k": 0.00125, "output_per_1k": 0.005, "tiers": [{"above_prompt_tokens": 128000, "input_per_1k": 0.0025, "output_per_1k": 0.01}]},
+      "gemini-1.5-flash": {"input_per_1k": 7.5e-05, "output_per_1k": 0.0003, "tiers": [{"above_prompt_tokens": 128000, "input_per_1k": 0.00015, "output_per_1k": 0.0006}]}
+    }
+  },
+  "deepseek": {
+    "pricing_note": "Peak-hour rates. DeepSeek halves them off-peak; the off-peak window cannot be determined reliably (it excludes Chinese public holidays), so every call is priced at the peak rate and off-peak calls are over-counted.",
+    "input_per_1k": 0.00132,
+    "output_per_1k": 0.00396,
+    "models": {
+      "deepseek-v4-pro": {"input_per_1k": 0.00132, "output_per_1k": 0.00396, "cache_read_factor": 0.0333},
+      "deepseek-flash": {"input_per_1k": 0.0003, "output_per_1k": 0.0012, "cache_read_factor": 0.02},
+      "deepseek-v4-flash": {"input_per_1k": 0.0003, "output_per_1k": 0.0012, "cache_read_factor": 0.02},
+      "deepseek-v4-flash-vision-exp": {"input_per_1k": 0.0003, "output_per_1k": 0.0012, "cache_read_factor": 0.02},
+      "deepseek-v4.1-flash": {"input_per_1k": 0.0003, "output_per_1k": 0.0012, "cache_read_factor": 0.02}
+    }
+  },
+  "glm": {
+    "input_per_1k": 0.0006,
+    "output_per_1k": 0.0022
+  },
+  "_fallback": {
+    "input_per_1k": 0.005,
+    "output_per_1k": 0.015
+  }
+}

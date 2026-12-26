@@ -1,0 +1,202 @@
+{
+  "kpis": [
+    {
+      "name": "revenue_vs_target",
+      "display_folder": "Financial",
+      "category": "Financial",
+      "expression": "safe_div(measure(\"Revenue\"), measure(\"Revenue Target\"))",
+      "kpi_type": "ratio",
+      "direction": "higher_is_better",
+      "status_graphic": "Traffic Light",
+      "trend_graphic": "Standard Arrow"
+    },
+    {
+      "name": "gross_margin_pct",
+      "display_folder": "Financial",
+      "category": "Financial",
+      "expression": "safe_div(measure(\"Gross Profit\"), measure(\"Revenue\"))",
+      "kpi_type": "ratio",
+      "direction": "higher_is_better",
+      "status_graphic": "Gauge",
+      "trend_graphic": "Standard Arrow"
+    },
+    {
+      "name": "cost_variance",
+      "display_folder": "Financial",
+      "category": "Financial",
+      "expression": "measure(\"Budgeted Cost\") - measure(\"Actual Cost\")",
+      "kpi_type": "variance",
+      "direction": "higher_is_better",
+      "status_graphic": "Reversed Gauge",
+      "trend_graphic": "Standard Arrow"
+    },
+    {
+      "name": "operating_profit",
+      "display_folder": "Financial",
+      "category": "Financial",
+      "expression": "measure(\"Operating Profit\")",
+      "kpi_type": "simple_measure",
+      "direction": "higher_is_better",
+      "status_graphic": "Traffic Light",
+      "trend_graphic": "Standard Arrow"
+    },
+    {
+      "name": "sales_pipeline",
+      "display_folder": "Sales",
+      "category": "Sales",
+      "expression": "safe_div(measure(\"Pipeline Value\"), measure(\"Sales Quota\"))",
+      "kpi_type": "ratio",
+      "direction": "higher_is_better",
+      "status_graphic": "Thermometer",
+      "trend_graphic": "Standard Arrow"
+    },
+    {
+      "name": "conversion_rate",
+      "display_folder": "Sales",
+      "category": "Sales",
+      "expression": "safe_div(measure(\"Conversions\"), measure(\"Leads\"))",
+      "kpi_type": "ratio",
+      "direction": "higher_is_better",
+      "status_graphic": "Traffic Light",
+      "trend_graphic": "Standard Arrow"
+    },
+    {
+      "name": "average_deal_size",
+      "display_folder": "Sales",
+      "category": "Sales",
+      "expression": "safe_div(measure(\"Revenue\"), measure(\"Deals Closed\"))",
+      "kpi_type": "ratio",
+      "direction": "higher_is_better",
+      "status_graphic": "Traffic Light",
+      "trend_graphic": "Standard Arrow"
+    },
+    {
+      "name": "customer_satisfaction",
+      "display_folder": "Customer",
+      "category": "Customer",
+      "expression": "measure(\"CSAT Score\")",
+      "kpi_type": "simple_measure",
+      "direction": "higher_is_better",
+      "status_graphic": "Smiley Face",
+      "trend_graphic": "Standard Arrow"
+    },
+    {
+      "name": "churn_rate",
+      "display_folder": "Customer",
+      "category": "Customer",
+      "expression": "measure(\"Churn Rate\")",
+      "kpi_type": "simple_measure",
+      "direction": "lower_is_better",
+      "status_graphic": "Reversed Gauge",
+      "trend_graphic": "Standard Arrow"
+    },
+    {
+      "name": "nps_score",
+      "display_folder": "Customer",
+      "category": "Customer",
+      "expression": "measure(\"NPS\")",
+      "kpi_type": "simple_measure",
+      "direction": "higher_is_better",
+      "status_graphic": "Smiley Face",
+      "trend_graphic": "Standard Arrow"
+    },
+    {
+      "name": "on_time_delivery",
+      "display_folder": "Operations",
+      "category": "Operations",
+      "expression": "safe_div(measure(\"On Time Deliveries\"), measure(\"Total Deliveries\"))",
+      "kpi_type": "ratio",
+      "direction": "higher_is_better",
+      "status_graphic": "Traffic Light",
+      "trend_graphic": "Standard Arrow"
+    },
+    {
+      "name": "inventory_turnover",
+      "display_folder": "Operations",
+      "category": "Operations",
+      "expression": "safe_div(measure(\"Cost of Goods Sold\"), measure(\"Average Inventory\"))",
+      "kpi_type": "ratio",
+      "direction": "higher_is_better",
+      "status_graphic": "Cylinder",
+      "trend_graphic": "Standard Arrow"
+    },
+    {
+      "name": "employee_retention",
+      "display_folder": "People",
+      "category": "People",
+      "expression": "safe_div(measure(\"Retained Employees\"), measure(\"Total Employees\"))",
+      "kpi_type": "ratio",
+      "direction": "higher_is_better",
+      "status_graphic": "Traffic Light",
+      "trend_graphic": "Standard Arrow"
+    },
+    {
+      "name": "headcount_vs_plan",
+      "display_folder": "People",
+      "category": "People",
+      "expression": "safe_div(measure(\"Headcount\"), measure(\"Planned Headcount\"))",
+      "kpi_type": "ratio",
+      "direction": "higher_is_better",
+      "status_graphic": "Traffic Light",
+      "trend_graphic": "Standard Arrow"
+    }
+  ],
+  "named_sets": [
+    {
+      "name": "top_10_products_by_revenue",
+      "display_folder": "Product Analysis",
+      "category": "Product",
+      "set_expression": "TopCount([Product Name].[Product Name].[Product Name].Members, 10, [Measures].[Revenue])",
+      "builder_type": "advanced_mdx"
+    },
+    {
+      "name": "bottom_5_products_by_units",
+      "display_folder": "Product Analysis",
+      "category": "Product",
+      "set_expression": "BottomCount([Product Name].[Product Name].[Product Name].Members, 5, [Measures].[Units Sold])",
+      "builder_type": "advanced_mdx"
+    },
+    {
+      "name": "products_above_average_margin",
+      "display_folder": "Product Analysis",
+      "category": "Product",
+      "set_expression": "Filter([Product Name].[Product Name].[Product Name].Members, [Measures].[Margin Pct] > Avg([Product Name].[Product Name].[Product Name].Members, [Measures].[Margin Pct]))",
+      "builder_type": "advanced_mdx"
+    },
+    {
+      "name": "top_5_regions_by_revenue",
+      "display_folder": "Geography",
+      "category": "Geography",
+      "set_expression": "TopCount([Region].[Region].[Region].Members, 5, [Measures].[Revenue])",
+      "builder_type": "advanced_mdx"
+    },
+    {
+      "name": "underperforming_regions",
+      "display_folder": "Geography",
+      "category": "Geography",
+      "set_expression": "Filter([Region].[Region].[Region].Members, [Measures].[Revenue] < [Measures].[Revenue Target] * 0.8)",
+      "builder_type": "advanced_mdx"
+    },
+    {
+      "name": "top_20_customers",
+      "display_folder": "Customer Segments",
+      "category": "Customer",
+      "set_expression": "TopCount([Customer Name].[Customer Name].[Customer Name].Members, 20, [Measures].[Revenue])",
+      "builder_type": "advanced_mdx"
+    },
+    {
+      "name": "high_value_accounts",
+      "display_folder": "Customer Segments",
+      "category": "Customer",
+      "set_expression": "TopPercent([Customer Name].[Customer Name].[Customer Name].Members, 10, [Measures].[Lifetime Revenue])",
+      "builder_type": "advanced_mdx"
+    },
+    {
+      "name": "low_stock_items",
+      "display_folder": "Inventory",
+      "category": "Operations",
+      "set_expression": "Filter([Product Name].[Product Name].[Product Name].Members, [Measures].[Stock On Hand] < [Measures].[Reorder Point])",
+      "builder_type": "advanced_mdx"
+    }
+  ]
+}

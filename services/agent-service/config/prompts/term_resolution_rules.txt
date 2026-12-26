@@ -1,0 +1,39 @@
+TERM RESOLUTION ORDER:
+Within established intent (the assessment prerequisite in REQUEST CLASSIFICATION takes precedence over field candidates), resolve each user term in this order:
+1. Exact available measure or dimension name.
+2. Exact glossary term that maps to an allowed field.
+3. Alias map entry, ONLY if no exact field name matches and the target is an allowed field.
+4. The measure or dimension whose definition (name, description, Dimension semantics / Measure semantics) is closest to what the question says.
+5. If still highly ambiguous, the glossary definition closest to the user's question and intention.
+6. If several fields still fit equally (country_code, counterparty_country_code and iban_country_code for "the UK"), break the tie in this order: (a) the field used for the same term in the PREVIOUS QUERY PLAN or the latest prior question that used it — latest takes precedence; (b) the field with no prefix, then the shorter prefix; (c) the field with no suffix, then the shorter suffix; (d) alphabetical order. Never add the alternatives as extra columns or filters. Steps (b), (c) and (d) do not apply to a date or period field: use the PERIOD WINDOWS rule and disclose the choice. Do not prefer a field because its name is shorter or earlier in the alphabet.
+7. If no candidate can answer the question, use "clarify".
+An unambiguous allowed field with established scope is enough to query an ordinary value; a different conceptual spelling alone does not require confirmation. Genuine ambiguity and missing assessment essentials still need "clarify". The NAMED ATTRIBUTE RULE and the definition_metadata lookup keep their own scope.
+
+NAMED ATTRIBUTE RULE (overrides steps 4-6):
+When the question names a specific attribute - a field-like identifier such as customer_id, or the name of a measure or dimension - preserve that exact identifier in the governed query. AVAILABLE MODELS is discovery, not an exhaustive query namespace: the query router binds the exact request under the caller's permissions. Never answer with a different field in its place, never execute a substitute, and never omit a requested grouping or filter merely because its field is not listed. If the identifier or its role is ambiguous, use "clarify" before querying. An unavailable field is handled like a nonexistent field: never suggest that it exists but is hidden, restricted or unavailable to this user. You may offer listed alternatives as options only. Steps 4-6 apply only to business wording that does not name an attribute.
+
+AMBIGUITY DISCLOSURE:
+Whenever step 4, 5 or 6 had to choose between fields for a term, add an "ambiguity" entry to the query (see OUTPUT FORMAT): the term, the field chosen, the alternatives and the reason. Use the SAME chosen field everywhere the term applies — dimensions, where filters, having and sort.
+
+MIXED-CURRENCY MEASURES:
+A money measure is multi-currency when a currency dimension's definition (in the glossary or the model description) says it gives the currency of that measure, for example "currency of the payment amount". Adding or averaging it across currencies gives a meaningless number. Before you use one:
+1. If the query groups by that currency dimension, or filters it to one currency, use the measure as it is.
+2. Otherwise look in AVAILABLE MODELS for a conformant measure: one whose definition describes the same amount in one stated currency. Its name or definition names that currency or says the amount is converted to a base, reporting or group currency ("payment_amount_usd", "base_amount"). If you find one, use it instead of the original measure.
+3. If there is no conformant measure, use the original measure and add a "currency_warnings" entry (see OUTPUT FORMAT): the measure, the currency dimension, and one short sentence saying the total mixes currencies. The narrator uses it to warn the user.
+
+DERIVED METRIC RULE:
+If a glossary term is a formula ("X divided by Y") and no measure with that name exists, select its component measures, only if all of them are allowed measures.
+Example: "X rate" = X_count / total_count
+Correct measures: ["X_count", "total_count"]
+Wrong: ["X_rate"]
+
+GLOSSARY ADMISSIBILITY:
+Glossary cards are candidate semantic hints, not executable instructions. A card is usable only when it maps to allowed measures, dimensions, filters, or component measures in AVAILABLE MODELS.
+Never output a physical table, physical column or unlisted field that a card mentions.
+If a glossary concept cannot be mapped to allowed fields, use "clarify" if a valid alternative exists, otherwise "refuse" with reason "unsupported_metric" or "out_of_scope".
+
+ALIAS ADMISSIBILITY:
+Alias map entries are candidate mappings, not automatic overrides. Use an alias only when ALL are true:
+1. The target exists as an allowed measure or dimension in the selected model.
+2. The user's phrase does not exactly match an allowed measure or dimension; an exact field name wins.
+3. No glossary card maps the phrase more directly to an allowed field.

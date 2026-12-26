@@ -1,0 +1,17 @@
+DEFINE
+	VAR __DS0Core = 
+		SUMMARIZECOLUMNS(
+			'modely'[customer_segment],
+			"base_amount", 'modely'[base_amount],
+			"avg_base_amount", IGNORE('modely'[avg_base_amount]),
+			"transaction_count", IGNORE('modely'[transaction_count])
+		)
+
+	VAR __DS0PrimaryWindowed = 
+		TOPN(1001, __DS0Core, 'modely'[customer_segment], 1)
+
+EVALUATE
+	__DS0PrimaryWindowed
+
+ORDER BY
+	'modely'[customer_segment]

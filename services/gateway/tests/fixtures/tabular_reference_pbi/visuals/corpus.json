@@ -1,0 +1,298 @@
+{
+  "cards-and-slicers-0acbbaf1d86d": {
+    "page": "Cards and slicers",
+    "refused": null
+  },
+  "cards-and-slicers-1b6bf74c4b32": {
+    "page": "Cards and slicers",
+    "refused": null
+  },
+  "cards-and-slicers-5f5b6bd2e7b7": {
+    "page": "Cards and slicers",
+    "refused": null
+  },
+  "cards-and-slicers-647ecd615dd4": {
+    "page": "Cards and slicers",
+    "refused": null
+  },
+  "cards-and-slicers-6a6c81434ce2": {
+    "page": "Cards and slicers",
+    "refused": null
+  },
+  "cards-and-slicers-ca9f4b80d4d3": {
+    "page": "Cards and slicers",
+    "refused": null
+  },
+  "cards-and-slicers-d28afbfda3cd": {
+    "page": "Cards and slicers",
+    "refused": null
+  },
+  "cards-and-slicers-de22491fbf73": {
+    "page": "Cards and slicers",
+    "refused": null
+  },
+  "cards-and-slicers-f87120969cbf": {
+    "page": "Cards and slicers",
+    "refused": null
+  },
+  "charts-0b4ab8cd2558": {
+    "page": "Charts",
+    "refused": null
+  },
+  "charts-26e0b235b986": {
+    "page": "Charts",
+    "refused": null
+  },
+  "charts-4b831a256c52": {
+    "page": "Charts",
+    "refused": null
+  },
+  "charts-610b1f713d63": {
+    "page": "Charts",
+    "refused": null
+  },
+  "charts-6c8ff12f31d9": {
+    "page": "Charts",
+    "refused": null
+  },
+  "charts-786b21ef8dad": {
+    "page": "Charts",
+    "refused": null
+  },
+  "charts-a2edc5c48bc6": {
+    "page": "Charts",
+    "refused": null
+  },
+  "charts-be079431e914": {
+    "page": "Charts",
+    "refused": null
+  },
+  "charts-c3a35a44e317": {
+    "page": "Charts",
+    "refused": null
+  },
+  "charts-c607616e8566": {
+    "page": "Charts",
+    "refused": null
+  },
+  "charts-fc612fb56d0f": {
+    "page": "Charts",
+    "refused": null
+  },
+  "filters-and-options-0a428179dd97": {
+    "page": "Filters and options",
+    "refused": null
+  },
+  "filters-and-options-0cd2e52d633b": {
+    "page": "Filters and options",
+    "refused": null
+  },
+  "filters-and-options-2361e91d5ee1": {
+    "page": "Filters and options",
+    "refused": null
+  },
+  "filters-and-options-89693499c737": {
+    "page": "Filters and options",
+    "refused": null
+  },
+  "filters-and-options-e3bb75bb2a03": {
+    "page": "Filters and options",
+    "refused": null
+  },
+  "matrices-099565bab331": {
+    "page": "Matrices",
+    "refused": null
+  },
+  "matrices-19318c1a729c": {
+    "page": "Matrices",
+    "refused": null
+  },
+  "matrices-612b5d3acc1b": {
+    "page": "Matrices",
+    "refused": null
+  },
+  "matrices-7463571e9121": {
+    "page": "Matrices",
+    "refused": null
+  },
+  "matrices-75292b7f6911": {
+    "page": "Matrices",
+    "refused": null
+  },
+  "matrices-dfd60f9d414a": {
+    "page": "Matrices",
+    "refused": null
+  },
+  "pages": {
+    "Cards and slicers": {
+      "refused": [],
+      "statements": 9
+    },
+    "Charts": {
+      "refused": [],
+      "statements": 12
+    },
+    "Filters and options": {
+      "refused": [],
+      "statements": 5
+    },
+    "Interactions": {
+      "refused": [],
+      "statements": 13
+    },
+    "Matrices": {
+      "refused": [],
+      "statements": 6
+    },
+    "Report measures": {
+      "refused": [],
+      "statements": 3
+    },
+    "Smoke": {
+      "refused": [],
+      "statements": 1
+    },
+    "Tables": {
+      "refused": [],
+      "statements": 9
+    },
+    "Wave 2": {
+      "refused": [],
+      "statements": 6
+    }
+  },
+  "smoke-732eee63d421": {
+    "page": "Smoke",
+    "refused": null
+  },
+  "statements": {
+    "cards-and-slicers-0acbbaf1d86d": "Cards and slicers",
+    "cards-and-slicers-1b6bf74c4b32": "Cards and slicers",
+    "cards-and-slicers-5f5b6bd2e7b7": "Cards and slicers",
+    "cards-and-slicers-647ecd615dd4": "Cards and slicers",
+    "cards-and-slicers-6a6c81434ce2": "Cards and slicers",
+    "cards-and-slicers-ca9f4b80d4d3": "Cards and slicers",
+    "cards-and-slicers-d28afbfda3cd": "Cards and slicers",
+    "cards-and-slicers-de22491fbf73": "Cards and slicers",
+    "cards-and-slicers-f87120969cbf": "Cards and slicers",
+    "charts-0b4ab8cd2558": "Charts",
+    "charts-26e0b235b986": "Charts",
+    "charts-4b831a256c52": "Charts",
+    "charts-610b1f713d63": "Charts",
+    "charts-6c8ff12f31d9": "Charts",
+    "charts-786b21ef8dad": "Charts",
+    "charts-a2edc5c48bc6": "Charts",
+    "charts-be079431e914": "Charts",
+    "charts-c3a35a44e317": "Charts",
+    "charts-c607616e8566": "Charts",
+    "charts-fc612fb56d0f": "Charts",
+    "filters-and-options-0a428179dd97": "Filters and options",
+    "filters-and-options-0cd2e52d633b": "Filters and options",
+    "filters-and-options-2361e91d5ee1": "Filters and options",
+    "filters-and-options-89693499c737": "Filters and options",
+    "filters-and-options-e3bb75bb2a03": "Filters and options",
+    "interactions-1dbf91ea1180": "Interactions",
+    "interactions-20b195473209": "Interactions",
+    "interactions-4928163d9aec": "Interactions",
+    "interactions-49ac5cf15b4a": "Interactions",
+    "interactions-4a336d8dadd9": "Interactions",
+    "interactions-610b1f713d63": "Interactions",
+    "interactions-777c64cb8c8c": "Interactions",
+    "interactions-7c484e816c52": "Interactions",
+    "interactions-887d4db7a860": "Interactions",
+    "interactions-8f4597fa6fcb": "Interactions",
+    "interactions-aada7b8a5a67": "Interactions",
+    "interactions-b2a7f253ef7b": "Interactions",
+    "interactions-b566df407034": "Interactions",
+    "interactions-b5e3a5606e1b": "Interactions",
+    "interactions-c560b72659b2": "Interactions",
+    "interactions-dd9ef9ee8629": "Interactions",
+    "interactions-eea76dcf404e": "Interactions",
+    "interactions-fb37c2ab43eb": "Interactions",
+    "matrices-099565bab331": "Matrices",
+    "matrices-19318c1a729c": "Matrices",
+    "matrices-612b5d3acc1b": "Matrices",
+    "matrices-7463571e9121": "Matrices",
+    "matrices-75292b7f6911": "Matrices",
+    "matrices-dfd60f9d414a": "Matrices",
+    "report-measures-123bdc014ebb": "Report measures",
+    "report-measures-619b1be9ac8a": "Report measures",
+    "report-measures-b60fe160e317": "Report measures",
+    "smoke-732eee63d421": "Smoke",
+    "tables-04296038a9c1": "Tables",
+    "tables-283801b3061f": "Tables",
+    "tables-5147e0e99875": "Tables",
+    "tables-5a92f2c83cad": "Tables",
+    "tables-6f67443f191c": "Tables",
+    "tables-73dfba74b2ad": "Tables",
+    "tables-a3711170feb3": "Tables",
+    "tables-a7989502393b": "Tables",
+    "tables-d5c2b9d81f82": "Tables",
+    "wave-2-340adefbe219": "Wave 2",
+    "wave-2-3f110bc814d7": "Wave 2",
+    "wave-2-51af75a218ca": "Wave 2",
+    "wave-2-62287daf56c9": "Wave 2",
+    "wave-2-6c501ee6847c": "Wave 2",
+    "wave-2-b5a38c6191be": "Wave 2"
+  },
+  "tables-04296038a9c1": {
+    "page": "Tables",
+    "refused": null
+  },
+  "tables-283801b3061f": {
+    "page": "Tables",
+    "refused": null
+  },
+  "tables-5147e0e99875": {
+    "page": "Tables",
+    "refused": null
+  },
+  "tables-5a92f2c83cad": {
+    "page": "Tables",
+    "refused": null
+  },
+  "tables-6f67443f191c": {
+    "page": "Tables",
+    "refused": null
+  },
+  "tables-73dfba74b2ad": {
+    "page": "Tables",
+    "refused": null
+  },
+  "tables-a3711170feb3": {
+    "page": "Tables",
+    "refused": null
+  },
+  "tables-a7989502393b": {
+    "page": "Tables",
+    "refused": null
+  },
+  "tables-d5c2b9d81f82": {
+    "page": "Tables",
+    "refused": null
+  },
+  "wave-2-340adefbe219": {
+    "page": "Wave 2",
+    "refused": null
+  },
+  "wave-2-3f110bc814d7": {
+    "page": "Wave 2",
+    "refused": null
+  },
+  "wave-2-51af75a218ca": {
+    "page": "Wave 2",
+    "refused": null
+  },
+  "wave-2-62287daf56c9": {
+    "page": "Wave 2",
+    "refused": null
+  },
+  "wave-2-6c501ee6847c": {
+    "page": "Wave 2",
+    "refused": null
+  },
+  "wave-2-b5a38c6191be": {
+    "page": "Wave 2",
+    "refused": null
+  }
+}

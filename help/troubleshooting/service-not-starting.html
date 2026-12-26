@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Service Not Starting — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Troubleshooting</span> / <span>Service Not Starting</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">system-admin</span><span class="updated">Updated 2026-04-17</span></div>
+    <h1>Service Not Starting</h1>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/service-not-starting-terminal.png" alt="Terminal — service in restart loop with ECONNREFUSED logs."></figure>
+<h2>What this covers</h2>
+<p>Diagnosing a Tessallite service that fails to start, exits immediately, or restarts in a loop. The commands below apply to the Community bundle. For a source checkout, use the <a href="../system-admin/deploy-local.html#starting-and-stopping">local development deployment workflow</a>.</p>
+<h2>General diagnostic approach</h2>
+<ol>
+<li>In the Community bundle directory, run <code>./healthcheck.sh</code> to identify the failing service. Use <code>docker ps -a</code> to find its container. Match the container to the project name in the bundle's <code>.env</code>.</li>
+<li>Read the last messages with <code>docker logs --tail 50 CONTAINER</code>. Look for the first configuration, dependency, or port error.</li>
+<li>After correcting the cause, run <code>./install.sh</code> and then <code>./healthcheck.sh</code>. The installer starts PostgreSQL, waits for it to become healthy, and then verifies the complete stack. Set <code>SEED_DEMO_TENANT=false</code> unless you want to reseed the demo tenant.</li>
+</ol>
+<h2>Common causes by service</h2>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Symptom</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>postgres</code></td>
+<td>Exits immediately</td>
+<td>Check the database logs for the affected path. If the logs report a permission error, inspect the data mount with <code>docker inspect CONTAINER</code> and restore access for the PostgreSQL process while preserving the existing data. If the data cannot be recovered in place, follow the <a href="../system-admin/upgrade.html">backup and recovery procedure</a>.</td>
+</tr>
+<tr>
+<td><code>model-service</code></td>
+<td>Restarts in a loop</td>
+<td>Verify that PostgreSQL is healthy and that the database settings in <code>.env</code> match the installation.</td>
+</tr>
+<tr>
+<td><code>gateway</code></td>
+<td>Reports an address already in use</td>
+<td>Identify the conflicting listener. To remap a Community host port, set <code>JDBC_HOST_PORT</code> or <code>XMLA_HOST_PORT</code> in <code>.env</code> and re-run the installer.</td>
+</tr>
+<tr>
+<td><code>scheduler</code></td>
+<td>Reports a failed source connection or target write</td>
+<td>Verify the source connection and target schema permissions. See <a href="aggregates-not-building.html">Aggregates Not Building</a>.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Related</h2>
+<ul><li><a href="aggregates-not-building.html">Aggregates Not Building</a></li><li><a href="common-errors.html">Common Errors</a></li><li><a href="../integrations/api-authentication.html">API Authentication</a></li></ul>
+<nav class="page-nav"><a href="aggregates-not-building.html" class="page-nav-btn prev">&larr; Aggregates Not Building</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="common-errors.html" class="page-nav-btn next">Common Errors &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

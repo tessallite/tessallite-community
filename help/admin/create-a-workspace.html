@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create a Workspace — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Admin</span> / <span>Create a Workspace</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">system-admin</span><span class="updated">Updated 2026-07-17</span></div>
+    <h1>Create a Workspace</h1>
+<h2>What this covers</h2>
+<p>Workspace (tenant) creation is a System Admin operation. Only the platform administrator -- signed in with the <code>SYSTEM_ADMIN_EMAIL</code> and <code>SYSTEM_ADMIN_PASSWORD</code> credentials from the <code>.env</code> file -- can provision new workspaces.</p>
+<p>For the full walkthrough, including what gets provisioned under the hood, required fields, edition limits, slug best practices, and verification steps, see <strong><a href="../system-admin/create-a-tenant.html">Create a Tenant</a></strong> in the System Admin section.</p>
+<h2>Quick summary</h2>
+<ol><li>Sign in as the System Admin (default email: <code>admin@tessallite.local</code>).</li><li>Open <strong>System Administration</strong> and click the <strong>Workspaces</strong> tab.</li><li>Click <strong>New Workspace</strong>, fill in the display name, slug, and Tenant Admin email, then click <strong>Create</strong>.</li></ol>
+<p>Tessallite provisions a SystemTenant record, two isolated PostgreSQL schemas (<code>&lt;slug&gt;_meta</code> and <code>&lt;slug&gt;_aggregates</code>), and a Tenant Admin user automatically.</p>
+<h2>Related</h2>
+<ul><li><a href="../system-admin/create-a-tenant.html">Create a Tenant (full guide)</a></li><li><a href="manage-users.html">Manage Users</a></li><li><a href="../concepts/workspaces-and-tenants.html">Workspaces and Tenants (concepts)</a></li></ul>
+<nav class="page-nav"><a href="../agent/agent-stop-button.html" class="page-nav-btn prev">&larr; Agent Stop Button</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="manage-users.html" class="page-nav-btn next">Manage Users &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

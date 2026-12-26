@@ -1,0 +1,32 @@
+{
+  "interrupted": "This answer was interrupted before it finished. Please ask again.",
+  "cancelled": "This answer was stopped before it finished.",
+  "in_progress": "This question is still being answered. Please check again shortly.",
+  "pin_unavailable": "The selected model is not enabled for the conversational agent or is unavailable to you. Choose another model or ask a modeller to check Agent Setup.",
+  "agent_disabled": "The agent is switched off for this project, so this question was not answered.",
+  "conversation_not_found": "This conversation is no longer available, so this question was not answered.",
+  "context_changed": "The working context changed before execution. Check the model and persona before sending again.",
+  "internal_error": "An internal error occurred while processing your question. Please try again.",
+  "query_service_error": "The query service reported a problem and could not complete this request. The question may be fine. Please ask your administrator to investigate the query service.",
+  "source_unavailable": "The query service reported a problem and could not complete this request. The question may be fine. Please ask your administrator to investigate the query service.",
+  "source_configuration": "The query service reported a problem and could not complete this request. The question may be fine. Please ask your administrator to investigate the query service.",
+  "source_cancelled": "The query took too long and was stopped before it finished, so I have no result to show. This is not a phrasing problem. Please try again, or ask for a narrower result such as a shorter date range or fewer columns.",
+  "router_wait_timeout": "I stopped waiting for the query to finish, so I have no result to show. I cannot confirm whether the query was stopped; it may still be running at the data source. This is not a phrasing problem. Please try again in a few minutes, or ask for a narrower result such as a shorter date range or fewer columns.",
+  "router_query_timeout": "The query exceeded its time limit, so I have no result to show. I cannot confirm whether the query was stopped at the data source. Please try again, or ask for a narrower result such as a shorter date range or fewer columns.",
+  "optimizer_configuration": "The aggregate suggestion service is not configured. Please ask your administrator to check it.",
+  "model_catalogue_unavailable": "The model catalogue is temporarily unavailable. Please try again.",
+  "model_definition_unavailable": "The model service is temporarily unavailable. Please try again shortly.",
+  "model_definition_failed": "The model service could not check this definition. Please try again shortly.",
+  "llm_unavailable": {
+    "incomplete": "The response is incomplete because the model reached its output limit. Try a narrower question or ask your administrator to increase the limit.",
+    "default": "The language-model service is currently unavailable. Please try again shortly or contact your administrator if the issue persists.",
+    "authentication": "The language-model service could not authenticate. Please ask your administrator to verify the LLM configuration in Project Settings.",
+    "model_not_found": "The configured language model could not be found. Please ask your administrator to check the LLM configuration in Project Settings.",
+    "rate_limited": "The language-model service is temporarily rate-limited. Please wait a moment and try again.",
+    "timeout": "The language-model service did not respond in time. The service may be temporarily overloaded — please try again shortly."
+  },
+  "kpi_unavailable": "The KPI evaluation service is temporarily unavailable. Please try again shortly.",
+  "kpi_evaluation_failed": "The KPI could not be evaluated at this time. Please try again or contact your administrator.",
+  "named_set_unavailable": "The named set preview service is temporarily unavailable. Please try again shortly.",
+  "named_set_preview_failed": "The named set could not be previewed at this time. Please try again or contact your administrator."
+}

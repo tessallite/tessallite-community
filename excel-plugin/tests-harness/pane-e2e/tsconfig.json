@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.harness.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["src/*"],
+      "@tessallite/shared-ui": ["../shared-ui/src/index.ts"],
+      "@tessallite/shared-ui/*": ["../shared-ui/src/*"]
+    }
+  },
+  "include": ["."]
+}

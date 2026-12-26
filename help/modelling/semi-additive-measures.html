@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semi-Additive Measures — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Modelling</span> / <span>Semi-Additive Measures</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">modeller</span><span class="updated">Updated 2026-10-07</span></div>
+<h1>Semi-Additive Measures</h1>
+<h2>What this covers</h2>
+
+<p>Some numbers should never be added up across time. This page explains what semi-additive measures are, why they matter, and how to configure them so that Excel PivotTables, query results, and dashboards show correct subtotals and grand totals.</p>
+
+<h2>What "additive" means</h2>
+
+<p>Most business measures are <strong>additive</strong>: you can safely sum them across any dimension. Revenue earned in January plus revenue earned in February equals revenue for Q1. Revenue from the US plus revenue from Europe equals global revenue. Adding up works in every direction.</p>
+
+<h2>What "semi-additive" means</h2>
+
+<p>Some measures are <strong>semi-additive</strong>: they can be summed across most dimensions, but <strong>not across time</strong>. The most common examples:</p>
+
+<table>
+<thead><tr><th>Measure</th><th>Why you cannot sum across time</th></tr></thead>
+<tbody>
+<tr><td><strong>Account balance</strong></td><td>Your bank balance on Jan 31 plus your balance on Feb 28 does not equal your Q1 balance. Your Q1 balance is the Feb 28 number (the last value).</td></tr>
+<tr><td><strong>Headcount</strong></td><td>If you had 100 employees in January and 105 in February, your Q1 headcount is 105, not 205.</td></tr>
+<tr><td><strong>Inventory on hand</strong></td><td>500 units on Jan 31 plus 480 on Feb 28 does not equal 980 for Q1. The answer is 480.</td></tr>
+<tr><td><strong>Open support tickets</strong></td><td>42 open tickets on Monday plus 38 on Tuesday does not mean 80 total. The point-in-time count is what matters.</td></tr>
+</tbody>
+</table>
+
+<h3>What goes wrong when you sum a semi-additive measure</h3>
+
+<p>Imagine a simple bank account balance over three months:</p>
+
+<table>
+<thead><tr><th>Month</th><th>Balance</th></tr></thead>
+<tbody>
+<tr><td>January</td><td>$100</td></tr>
+<tr><td>February</td><td>$150</td></tr>
+<tr><td>March</td><td>$200</td></tr>
+</tbody>
+</table>
+
+<p>If Tessallite sums these to produce a Q1 subtotal, the PivotTable would show <strong>$450</strong>. That is wrong &mdash; the real Q1 ending balance is <strong>$200</strong>. The analyst sees $450, believes it, and makes a decision based on an inflated number. This is the core risk of misconfigured aggregation.</p>
+
+<h2>Aggregation types</h2>
+
+<p>Tessallite supports six aggregation types. Choose the one that matches the business meaning of your measure:</p>
+
+<table>
+<thead><tr><th>Aggregation</th><th>Subtotal behaviour</th><th>Use for</th></tr></thead>
+<tbody>
+<tr><td><strong>sum</strong></td><td>Add up all values.</td><td>Revenue, quantity sold, cost, transactions.</td></tr>
+<tr><td><strong>last_non_empty</strong></td><td>Take the last non-null value along the time axis. Sum across non-time dimensions.</td><td>Account balance, headcount, inventory, any point-in-time snapshot.</td></tr>
+<tr><td><strong>max</strong></td><td>Take the maximum value.</td><td>Peak concurrent users, highest temperature, record high.</td></tr>
+<tr><td><strong>min</strong></td><td>Take the minimum value.</td><td>Lowest temperature, minimum stock level.</td></tr>
+<tr><td><strong>count_distinct</strong></td><td>Count unique values (not composable &mdash; re-queries the source).</td><td>Unique customers, unique products sold.</td></tr>
+<tr><td><strong>average</strong></td><td>Compute the weighted average (not composable &mdash; re-queries the source).</td><td>Average order value, average response time.</td></tr>
+</tbody>
+</table>
+
+<blockquote><strong>By Account is not a supported behaviour.</strong> You may have seen a <strong>By Account</strong> option in older versions. It would have let each account in an account dimension carry its own additivity rule (some accounts sum over time, some take the last balance), but the per-account aggregation engine was never built, so the option has been removed from the semi-additive dropdown. Use <strong>last_non_empty</strong> for balance-style accounts instead. If an older model still has a measure set to By Account, that measure is flagged as invalid until you pick a supported behaviour and re-enable it.</blockquote>
+
+<h2>The default date dimension</h2>
+
+<p>A semi-additive measure answers a question about time: the balance on the <strong>last</strong> date, the lowest <strong>daily</strong> total, the average <strong>per date</strong>. To answer it Tessallite must know which date the measure works from. That date is the measure's <strong>Default date dimension</strong>.</p>
+
+<h3>Why the measure must name its own date</h3>
+
+<p>A model often has several dates on the same table: a transaction date, a posting date, a settlement date, a created-at timestamp. They order the rows differently. Take a balance table with two of them:</p>
+
+<table>
+<thead><tr><th>Row</th><th>Snapshot date</th><th>Booking date</th><th>Balance</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>31 Jan</td><td>10 Mar</td><td>150</td></tr>
+<tr><td>2</td><td>28 Feb</td><td>5 Feb</td><td>190</td></tr>
+<tr><td>3</td><td>31 Mar</td><td>20 Jan</td><td>130</td></tr>
+</tbody>
+</table>
+
+<p>The closing balance is <strong>130</strong> by snapshot date (row 3 is last) and <strong>150</strong> by booking date (row 1 is last). Both are legitimate numbers; only the modeller knows which one the business means. Tessallite does not guess between the dates of a model. The measure names its date, and that date is used everywhere.</p>
+
+<h3>What it is used for</h3>
+
+<ul>
+<li><strong>Semi-additive behaviours</strong> (last non-empty, first non-empty, minimum, maximum, average of children). The values are totalled for each date of the default date dimension, then the behaviour is applied to those date totals. This happens at every level of a report: a row per country, a subtotal, and the grand total with no date on the report at all.</li>
+<li><strong>Time variants</strong> (prior period, year over year, period to date, rolling, lag). Every variant of the measure works from this date, whether it is a column or a user-defined attribute of type date; a variant has no date of its own. Period-boundary variants also need a time hierarchy built on this date with the level of the unit they need; previous-member and rolling-window variants do not require a hierarchy. A variant still needs a period on the report; the default date dimension does not replace it. See <a href="configure-time-variants.html">Configure Time Variants</a>.</li>
+</ul>
+
+<p>A date placed on the report does not change the rule. It only groups the result. With <strong>Month</strong> on rows, each month shows the value for the dates inside that month, still taken by the measure's default date dimension.</p>
+
+<h3>Which dimensions can be chosen</h3>
+
+<p>The <strong>Default date dimension</strong> list in the measure drawer offers the model's dimensions that are built on:</p>
+
+<ul>
+<li>a source column of type <strong>date</strong> or <strong>timestamp</strong>, or</li>
+<li>a <strong>user-defined attribute</strong> whose output type is <strong>date</strong>,</li>
+</ul>
+
+<p>and whose table is the measure's own table or a table joined to it.</p>
+
+<p>Not offered, and how to make each one usable:</p>
+
+<table>
+<thead><tr><th>What you have</th><th>Why it is not offered</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><td>A whole-number date key such as <code>20260930</code></td><td>It is a number, not a date</td><td>Create a user-defined attribute of type date that converts it, add it as a dimension, choose that dimension</td></tr>
+<tr><td>A date stored as text</td><td>It is text, not a date</td><td>Same: a user-defined attribute of type date</td></tr>
+<tr><td>A time of day</td><td>It has no date</td><td>Use the date column the time belongs to</td></tr>
+<tr><td>A calculated dimension with no declared type</td><td>Its type is unknown</td><td>Recreate it as a user-defined attribute of type date</td></tr>
+<tr><td>A date on a table that is not joined to the measure's table</td><td>The rows cannot be matched</td><td>Add the join, or choose a date on the measure's own table</td></tr>
+</tbody>
+</table>
+
+<p>The drawer explains this under the list and names any date dimension left out because its table is not joined.</p>
+
+<h3>When no default date dimension is set</h3>
+
+<ul>
+<li><strong>Saving:</strong> choosing a semi-additive behaviour requires a default date dimension. The drawer shows the field as required and the save is refused without it.</li>
+<li><strong>Querying:</strong> an older measure that has a behaviour and no default date dimension is refused at query time with a message that names the measure and the setting. Tessallite does not fall back to another date and does not return a plain sum in its place: a wrong balance that looks right is worse than a clear message.</li>
+<li><strong>Model Health:</strong> the <strong>Re-check</strong> action lists every measure that has a semi-additive behaviour and no default date dimension, and every measure whose stored date no longer qualifies (for example because the column changed type).</li>
+</ul>
+
+<p>A change to the default date dimension takes effect for report users when the model is <strong>deployed</strong>, like any other change to a measure.</p>
+
+<h3>Personas and the default date dimension</h3>
+
+<p>The date is part of how the measure is calculated, so it follows the persona's column security. When the date column carries a data tag the persona is restricted from, the persona still sees the measure in the field list, but a query that needs the semi-additive behaviour is refused for that persona with a clear message. The message names the measure and the setting, not the hidden field. Leaving the date out of the persona's dimension list does not withhold it: the list decides which dimensions the persona sees, and the measure still works from the date. Remove the restriction on the date column for the persona, or build a separate measure for that audience.</p>
+
+<h3>Protections</h3>
+
+<p>A column or user-defined attribute that a measure uses as its default date dimension cannot be deleted, and a user-defined attribute cannot be changed to another type, while a measure still uses it. Choose another default date dimension on the measure first.</p>
+
+<h2>How to configure a semi-additive measure</h2>
+
+<ol>
+<li>Open the model in the <strong>Model Builder</strong> and open the measure in the <strong>Measures</strong> panel.</li>
+<li>Under <strong>Additivity</strong>, set <strong>Semi-additive behavior</strong> to the rule the business means, for example <strong>Last non-empty</strong> for a balance.</li>
+<li>Set <strong>Default date dimension</strong> to the date the measure works from, for example the snapshot date of the balance table.</li>
+<li>Save, then <strong>Deploy</strong> the model.</li>
+</ol>
+
+<p>No Excel-side configuration is needed. When an Excel user creates a PivotTable with this measure, Tessallite applies the behaviour for rows, subtotals and grand totals.</p>
+
+<h3>Worked example</h3>
+
+<p>A bank model has a <code>payment_transaction</code> table with <code>business_date</code>, <code>transaction_ts</code> and <code>settlement_ts</code>, and a measure <code>account_balance</code>.</p>
+
+<ol>
+<li><code>account_balance</code>: <strong>Semi-additive behavior</strong> = Last non-empty, <strong>Default date dimension</strong> = <code>business_date</code>.</li>
+<li>A report with only <code>account_balance</code> shows one number: the total of all balances on the latest business date that has a balance.</li>
+<li>Add <strong>Country</strong> on rows: each country shows its own latest balance. A country whose last balance is a day earlier than the others shows that earlier day's total; the dates are found per row.</li>
+<li>Add <strong>Month</strong> on rows instead: each month shows the balance on the last business date inside that month.</li>
+<li>An Excel calculated measure such as <code>account_balance - chargeback_amount</code> works the same way, with or without a date on the report.</li>
+</ol>
+
+<h2>How Excel users see semi-additive measures</h2>
+
+<p>Excel users do not need to know about semi-additive aggregation. The PivotTable renders subtotals and grand totals using the aggregation type set by the modeller:</p>
+
+<p><strong>Wrong (measure configured as sum):</strong></p>
+
+<table>
+<thead><tr><th>Month</th><th>Balance</th></tr></thead>
+<tbody>
+<tr><td>January</td><td>$100</td></tr>
+<tr><td>February</td><td>$150</td></tr>
+<tr><td>March</td><td>$200</td></tr>
+<tr><td><strong>Q1 Subtotal</strong></td><td><strong>$450</strong></td></tr>
+</tbody>
+</table>
+
+<p><strong>Correct (measure configured as last_non_empty):</strong></p>
+
+<table>
+<thead><tr><th>Month</th><th>Balance</th></tr></thead>
+<tbody>
+<tr><td>January</td><td>$100</td></tr>
+<tr><td>February</td><td>$150</td></tr>
+<tr><td>March</td><td>$200</td></tr>
+<tr><td><strong>Q1 Subtotal</strong></td><td><strong>$200</strong></td></tr>
+</tbody>
+</table>
+
+<p>The only difference is the modeller's aggregation setting. The Excel user sees correct numbers without any manual intervention.</p>
+
+<h2>How it works internally</h2>
+
+<p>For a measure with a semi-additive behaviour, Tessallite builds the answer in two steps over the same secured, filtered rows as the rest of the query. The first step totals the measure for each date of the measure's default date dimension inside every result row. The second applies the behaviour to those date totals: the total on the last date that has a value, on the first such date, the smallest, the largest, or the average of the date totals. Filters and row security apply before the first step. Such a measure is always calculated on the source data; an aggregate stores plain totals over the rows, not the per-date totals these rules need.</p>
+
+<h2>Using the measure in SQL</h2>
+
+<p>The place where a query names the measure decides which number it reads.</p>
+
+<table>
+<thead><tr><th>Written in the query</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>balance</code>, on its own in a query with <code>GROUP BY</code></td><td>The closing balance of each group, by the semi-additive behaviour</td></tr>
+<tr><td><code>SUM(balance)</code>, <code>AVG(balance)</code> or another function around it</td><td>The ordinary statistic over the rows</td></tr>
+<tr><td><code>balance</code>, in a query without <code>GROUP BY</code></td><td>The value of each row</td></tr>
+</tbody>
+</table>
+
+<p>Both readings work in a subquery, a <code>WITH</code> query, a window function, a <code>UNION</code> and a calculation. For example, this query shows each year's closing balance next to the balance of the year before:</p>
+
+<pre><code>SELECT year, account_balance,
+       LAG(account_balance) OVER (ORDER BY year) AS balance_before
+FROM banking
+GROUP BY year
+</code></pre>
+
+<h2>Common mistakes</h2>
+
+<table>
+<thead><tr><th>Mistake</th><th>Consequence</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>Leaving a balance measure as a plain <code>sum</code></td><td>Subtotals show inflated numbers</td><td>Set <strong>Semi-additive behavior</strong> to Last non-empty</td></tr>
+<tr><td>Using Last non-empty for a revenue measure</td><td>Subtotals show only the last period's revenue, not the total</td><td>Clear the semi-additive behaviour</td></tr>
+<tr><td>Choosing the wrong default date dimension (for example the load timestamp instead of the snapshot date)</td><td>The "last" balance is taken from the wrong day; the number looks plausible</td><td>Choose the date the business reads the balance by</td></tr>
+<tr><td>Expecting a date on the report to change which date is "last"</td><td>The report date only groups; the default date dimension still decides</td><td>Change the measure's default date dimension, or create a second measure with another one</td></tr>
+<tr><td>Using a whole-number date key as the date</td><td>It is not offered in the list</td><td>Create a user-defined attribute of type date and choose its dimension</td></tr>
+<tr><td>Using <code>average</code> when you mean <code>sum / count</code></td><td>Subtotals may differ from a calculated ratio</td><td>Use a calculated measure for ratios</td></tr>
+</tbody>
+</table>
+
+<h2>Limitations</h2>
+
+<ul>
+<li>A condition on the measure in <code>WHERE</code> is refused, because a closing balance is not the value of one row. Filter the finished balance with <code>HAVING</code>, or in an outer query.</li>
+<li>A closing balance cannot be read with <code>ROLLUP</code>, <code>CUBE</code> or <code>GROUPING SETS</code>. Write one <code>SELECT</code> for each level and combine them with <code>UNION ALL</code>.</li>
+<li>When the query joins the model to another relation, read the balance in its own subquery with <code>GROUP BY</code> and join the result.</li>
+<li>A calculated measure cannot use a semi-additive measure. Write the calculation in the query instead.</li>
+</ul>
+
+<h2>Related</h2>
+
+<ul>
+<li><a href="define-measures.html">Define Measures</a></li>
+<li><a href="calculated-measures.html">Calculated Measures</a></li>
+<li><a href="configure-aggregates.html">Configure Aggregates</a></li>
+<li><a href="kpis.html">KPIs</a> &mdash; a KPI can apply the same closing/average reduction per period. See "Choosing the reduction grain" there for the periods it accepts and why a column name is not one of them.</li>
+</ul>
+<nav class="page-nav"><a href="define-measures.html" class="page-nav-btn prev">&larr; Define Measures</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="calculated-measures.html" class="page-nav-btn next">Calculated Measures &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help &mdash; <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

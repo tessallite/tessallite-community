@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Model Configuration — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Admin</span> / <span>Model Configuration</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">tenant-admin</span><span class="updated">Updated 2026-12-22</span></div>
+    <h1>Model Configuration</h1>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/model-configuration-tab.png" alt="Model settings with the tab Aggregates open."></figure>
+<h2>What this covers</h2>
+<p>Every model works with sensible values from the start. This page shows how to change a value for one model only, without touching the other models.</p>
+<h2>Opening the settings</h2>
+<ol><li>Open the model.</li><li>In the bar at the top, choose <strong>More</strong>, then <strong>Settings</strong>.</li><li>Choose a tab.</li></ol>
+<h2>How a value is chosen</h2>
+<p>Under each setting you see <strong>Inherits</strong> and a value. This is the value the model uses while you leave the field empty.</p>
+<p>Think of a school. The school has a rule: lunch is at twelve. One class may set its own time. That class follows its own time, and all the others still eat at twelve. If the class removes its own time, it eats at twelve again.</p>
+<p>A model works in the same way. Tessallite looks for a value in this order and takes the first one it finds:</p>
+<ol><li>the model,</li><li>the project,</li><li>the whole system,</li><li>the value built into Tessallite.</li></ol>
+<p>To set a value for this model, type it and click <strong>Save</strong>. The word <strong>overridden</strong> then appears beside the setting. To go back, click <strong>Clear</strong>.</p>
+<h2>Example: refresh the summaries later</h2>
+<p>Your data arrives at three in the morning. The summaries of this model are refreshed at two, so they always show the day before.</p>
+<ol><li>Open the <strong>Aggregates</strong> tab.</li><li>Find <strong>Default aggregate schedule</strong> and set it to four in the morning.</li><li>Click <strong>Save</strong>.</li></ol>
+<p>New summaries of this model that have no schedule of their own are now refreshed after the data has arrived. Other models keep their time.</p>
+<h2>The tabs</h2>
+<div class="table-wrapper"><table><thead><tr><th>Tab</th><th>What you set there</th></tr></thead><tbody><tr><td><strong>Preferences</strong></td><td>How the model builder looks to you, for example how lines between tables are drawn.</td></tr><tr><td><strong>LLM</strong></td><td>Which AI provider helps with this model.</td></tr><tr><td><strong>Aggregates</strong></td><td>When prepared summaries are refreshed, and how long unused ones are kept.</td></tr><tr><td><strong>AI Optimizer</strong></td><td>When Tessallite looks for new summaries that would help, how many it may create, and how sure it must be.</td></tr><tr><td><strong>Pocket</strong></td><td>Whether small ready-made result tables may be kept for this model, how many, and how large.</td></tr><tr><td><strong>Predictive</strong></td><td>How summaries that were made in advance are judged: for how long, and how often they must be used to stay.</td></tr><tr><td><strong>Limits</strong></td><td>How long a query may run and how many rows it may return.</td></tr><tr><td><strong>Regional</strong></td><td>The currency, time zone and country of this model.</td></tr><tr><td><strong>SLA</strong></td><td>By what time each day the data must be refreshed. See <a href="scheduler-sla.html">Refresh SLA Declarations</a>.</td></tr><tr><td><strong>Statistics</strong></td><td>What Tessallite knows about the size of your tables.</td></tr></tbody></table></div>
+<p>People who may edit the model also see <strong>Solidatus</strong>, <strong>Collibra</strong> and <strong>Metadata authority</strong>. They connect the model to a data catalogue, which is a separate system that describes a company&#x27;s data.</p>
+<h2>Limits</h2>
+<p>A limit protects your database from a query that is far too large. Leave a field empty and the model has no limit of its own. The limit for the whole system still applies.</p>
+<p>For example, the system allows a query to run for 120 seconds. One very large model needs more time, so you set its <strong>Query timeout</strong> to 300 seconds. The other models keep 120.</p>
+<h2>Regional</h2>
+<p>Leave a field empty to use the value of the project.</p>
+<ul><li><strong>Currency.</strong> A three-letter code such as <code>USD</code>, <code>EUR</code> or <code>GBP</code>. Every measure with the currency format shows its sign, in the web app and in Excel. A model in euros shows <code>€1,234.50</code>. A model in Japanese yen shows <code>¥1,235</code>, because yen has no smaller coins. The stored number stays the same; only the way it is shown changes.</li><li><strong>Time zone.</strong> A name such as <code>GMT</code>, <code>Europe/London</code> or <code>America/New_York</code>.</li><li><strong>Country.</strong> A two-letter code such as <code>US</code>, <code>GB</code> or <code>DE</code>.</li></ul>
+<p>If a code is not valid, Tessallite refuses it and tells you what it expected. Excel shows a new currency after its next refresh.</p>
+<h2>Common mistakes</h2>
+<ul><li><strong>Changing many things at once.</strong> Change one value, watch the model for some days, then change the next. Otherwise you cannot tell which change helped.</li><li><strong>Setting the same value on many models.</strong> For the regional settings, set it once on the project and clear it on the models.</li><li><strong>Two jobs at the same time.</strong> If the summaries are refreshed at the same minute as the AI optimizer runs, both are slower. Leave some time between them.</li></ul>
+<h2>Related</h2>
+<ul><li><a href="project-settings.html">Project settings</a></li><li><a href="../modelling/manage-aggregate-schedules.html">Manage aggregate schedules</a></li><li><a href="../modelling/use-the-ai-optimiser.html">Use the AI optimiser</a></li></ul>
+<nav class="page-nav"><a href="project-settings.html" class="page-nav-btn prev">&larr; Project Settings</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="audit-log.html" class="page-nav-btn next">Audit Log &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

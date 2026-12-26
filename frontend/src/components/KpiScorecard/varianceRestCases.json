@@ -1,0 +1,14 @@
+[
+  {"mode":"absolute_variance","value":"79.999999999999999999","status":-1,"position":-20.000000000000004,"color":"#D32F2F"},
+  {"mode":"absolute_variance","value":"80","status":0,"position":-20,"color":"#F57C00"},
+  {"mode":"absolute_variance","value":"80.000000000000000001","status":0,"position":-20,"color":"#F57C00"},
+  {"mode":"absolute_variance","value":"99.999999999999999999","status":0,"position":-1e-18,"color":"#F57C00"},
+  {"mode":"absolute_variance","value":"100","status":1,"position":0,"color":"#388E3C"},
+  {"mode":"absolute_variance","value":"100.000000000000000001","status":1,"position":1e-18,"color":"#388E3C"},
+  {"mode":"percentage_variance","value":"79.999999999999999999","status":-1,"position":-0.20000000000000004,"color":"#D32F2F"},
+  {"mode":"percentage_variance","value":"80","status":0,"position":-0.2,"color":"#F57C00"},
+  {"mode":"percentage_variance","value":"80.000000000000000001","status":0,"position":-0.2,"color":"#F57C00"},
+  {"mode":"percentage_variance","value":"99.999999999999999999","status":0,"position":-1e-20,"color":"#F57C00"},
+  {"mode":"percentage_variance","value":"100","status":1,"position":0,"color":"#388E3C"},
+  {"mode":"percentage_variance","value":"100.000000000000000001","status":1,"position":1e-20,"color":"#388E3C"}
+]

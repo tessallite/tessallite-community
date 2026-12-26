@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Roles — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Admin</span> / <span>Manage Roles</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">tenant-admin</span><span class="updated">Updated 2026-12-13</span></div>
+    <h1>Manage Roles</h1>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/admin-role-dropdown.png" alt="Admin panel — user detail with the Role dropdown open."></figure>
+<h2>What this covers</h2>
+<p>Choose a workspace role when you create or edit an account. Grant project or model access separately.</p>
+<h2>Role overview</h2>
+<p><strong>Member</strong> (<code>member</code>) needs a grant to work with a project or model. <strong>Tenant Admin</strong> (<code>tenant_admin</code>) manages workspace users and has administrative access across the workspace. <strong>Model Technical</strong> (<code>model_technical</code>) selects a technical audience without granting project permissions.</p>
+<p>System Admin manages the installation separately. Modeller and Viewer (also called Analyst) describe project or model access.</p>
+<h2>The <code>model_technical</code> audience role</h2>
+<p>The technical persona controls which columns and data tags a user sees. Project and model roles determine what the user can do.</p>
+<p>Use it for engineers and data stewards who need to see technical column detail that business personas hide. You set it two ways:</p>
+<ul><li><strong>Per user</strong> — in Project configuration → Users &amp; Access, set the user's role to <code>model_technical</code>.</li><li><strong>By SSO group</strong> — map an identity-provider group to <code>model_technical</code> in Group Mappings, so members of that group inherit the technical persona automatically.</li></ul>
+<p>Because it confers no project access by itself, a <code>model_technical</code> user still needs an applicable project or model grant to reach a project at all. See <a href="../modelling/configure-personas.html">Configure personas</a> for how the technical persona is defined and <a href="group-mappings.html">Group mappings</a> for the SSO route.</p>
+<p><strong>Database error messages.</strong> When the database behind a model refuses a query, everyone sees a plain explanation and the database&#x27;s error code (for example &quot;Source error code 42803&quot;). People who have the model&#x27;s technical persona (administrators, Modellers, and users given the technical persona) also see the database&#x27;s own message, word for word, so they can find and fix the problem. They see it on every query on that model, even when they did not pick the technical persona for that query. Data errors that can contain individual record values show only the explanation and error code, so a diagnostic message cannot reveal records excluded by row security. The full database message is always saved in the query log for administrators.</p>
+<h2>Role capabilities reference</h2>
+<p>Viewer (<code>viewer</code>) and Model Viewer (<code>model_viewer</code>) are read-only roles. Modeller (<code>modeler</code>) adds authoring rights. A project Admin (<code>admin</code>) can also manage access to that project. Project administration grants no authority to manage workspace accounts.</p>
+<h2>Changing a user's workspace role</h2>
+<p>In <strong>Project configuration → Users &amp; Access</strong>, edit the account, choose the new <strong>Role</strong> and select <strong>Save</strong>. Changing the workspace role invalidates existing sessions immediately. The user must sign in again.</p>
+<h2>Workspace-level vs. project-level access</h2>
+<p>Creating a project grants its creator project-wide Admin access. An empty access list grants nothing. Other workspace members need a direct grant or an applicable group grant. A Tenant Admin of the workspace can restore access if the project loses its administrator. A System Admin session belongs to the installation and cannot change project access inside a workspace; to recover a workspace’s Tenant Admin account, see <a href="manage-users.html">Manage Users</a>.</p>
+<h2>Assigning project-level access</h2>
+<p>As a tenant administrator, open <strong>Project configuration → Users &amp; Access</strong> and select <strong>Grant access</strong>. Choose the user and role, set <strong>Scope</strong> to <strong>Project-wide (all models)</strong> and save. To limit a grant to one model, select that model instead. See <a href="rbac-model-scoped.html">Model-Scoped RBAC</a>.</p>
+<p>Viewers and Model Viewers can list version numbers, authors and save times. Reading save summaries, inspecting snapshots and comparing versions require Modeller access or higher for the model. Modellers can also save, deploy and undeploy. Reverting requires Admin access for the model. See <a href="../modelling/save-and-version-a-model.html">Save and version a model</a>.</p>
+<h2>Every project keeps a project admin</h2>
+<p>To revoke or lower a project admin's role, another active user must hold project-wide admin access. If the other user's access comes from an SSO group, Tessallite checks their current membership and group mapping. During a directory outage, grant project-wide admin access directly to another active user before removing the original grant. If a project has lost its admin, a tenant administrator can restore one.</p>
+<h2>Related</h2>
+<ul><li><a href="manage-users.html">Manage Users</a></li><li><a href="workspace-settings.html">Workspace Settings</a></li><li><a href="../concepts/roles-and-permissions.html">Roles and Permissions (concepts)</a></li></ul>
+<nav class="page-nav"><a href="manage-users.html" class="page-nav-btn prev">&larr; Manage Users</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="rbac-model-scoped.html" class="page-nav-btn next">Model-Scoped RBAC &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

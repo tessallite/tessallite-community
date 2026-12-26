@@ -1,0 +1,50 @@
+DEFINE
+	VAR __DS0Core = 
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('modely'[customer_type], "IsGrandTotalRowTotal"),
+			ROLLUPADDISSUBTOTAL('modely'[digital_flag], "IsGrandTotalColumnTotal"),
+			"base_amount", 'modely'[base_amount],
+			"transaction_count", 'modely'[transaction_count]
+		)
+
+	VAR __DS0PrimaryWindowed = 
+		TOPN(
+			102,
+			SUMMARIZE(__DS0Core, 'modely'[customer_type], [IsGrandTotalRowTotal]),
+			[IsGrandTotalRowTotal],
+			0,
+			'modely'[customer_type],
+			1
+		)
+
+	VAR __DS0SecondaryBase = 
+		SUMMARIZE(__DS0Core, 'modely'[digital_flag], [IsGrandTotalColumnTotal])
+
+	VAR __DS0Secondary = 
+		TOPN(102, __DS0SecondaryBase, [IsGrandTotalColumnTotal], 1, 'modely'[digital_flag], 1)
+
+	VAR __DS0BodyLimited = 
+		NATURALLEFTOUTERJOIN(
+			__DS0PrimaryWindowed,
+			SUBSTITUTEWITHINDEX(
+				__DS0Core,
+				"ColumnIndex",
+				__DS0Secondary,
+				[IsGrandTotalColumnTotal],
+				ASC,
+				'modely'[digital_flag],
+				ASC
+			)
+		)
+
+EVALUATE
+	__DS0Secondary
+
+ORDER BY
+	[IsGrandTotalColumnTotal], 'modely'[digital_flag]
+
+EVALUATE
+	__DS0BodyLimited
+
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'modely'[customer_type], [ColumnIndex]

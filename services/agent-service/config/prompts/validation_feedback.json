@@ -1,0 +1,15 @@
+{
+  "shape": "\n\nShape correction guidance:\n- A month/week/quarter/hour part by itself is a cyclic label, not a stable trend axis.\n- For trend questions, use a stable period key: either include the parent year with the cyclic part, or use a raw date dimension with a grain shorthand such as {\"name\": \"<date dimension>\", \"grain\": \"month\"}.\n- Do not retry the same lone cyclic part dimension.\n",
+  "validation": "The tool call references fields or models that are not valid for the current runtime model bundle.\n\nValidation issues:\n{issues}\n\nAvailable runtime fields:\n{fields}{shape}\n\nReturn a corrected JSON tool call using only the available models, measures, dimensions, filterable where fields, and sortable fields above. Do not invent replacement names.",
+  "router": "The query router, which owns the data model, declined this tool call and gave this reason:\n\n{reason}\n\nAvailable runtime fields:\n{fields}\n\nReturn a corrected JSON tool call for the same question and the same model that follows the router's reason, using only the fields above. If the reason says that a field is unknown or not available and the current question itself names that field by the same identifier, do not put another field in its place and do not leave it out: return the same tool call unchanged. If the reason cannot be followed without changing what the user asked for, return the same tool call unchanged.",
+  "parser_null_filter": "{clause} {op} requires non-null scalar values. Use is_null to match null.",
+  "parser_null_comparison": "Use is_null or is_not_null instead of comparing with null.",
+  "parser_window_clause": "a window (\"over\") is not allowed in the {clause} clause; use it in a projection",
+  "parser_self_subtraction": "both sides of the subtraction are the same value, so the result is always zero; for a change against the previous period subtract {\"fn\": \"lag\"} of the value over the time order",
+  "parser_overall_avg_having": "having removes groups before overall_avg is computed, so it would not be the average over all rows; remove having and put the condition in result_filter on an output column (select the measure, or project the value or the difference it tests)",
+  "parser_overall_avg_outer": "overall_avg reads the rows of the model, not the rows of an inner result; project it in the query itself, not in outer",
+  "overall_avg_measure": "overall_avg needs a measure listed with the aggregation sum or avg; {fields} is not one. Leave the overall average out, or use a listed measure that defines it. Do not replace it with an average of the group values.",
+  "parser_having_requires_aggregate": "{ctx}.having predicate must reference an aggregate (e.g. SUM/AVG/COUNT); use 'where' for row-level filters.",
+  "parser_present_result_scope": "present_result cannot represent {fields}; a change to the analysis is a semantic follow-up — use query.",
+  "parser_specialized_tool_scope": "{tool} cannot represent {fields}; choose query preserving all requested scope, or refuse."
+}

@@ -1,0 +1,1 @@
+A Power BI bar chart of base amount by payment method with BANK_TRANSFER selected, and a column chart of base amount by country code that highlights the BANK_TRANSFER share of each country.

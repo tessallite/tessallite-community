@@ -1,0 +1,1 @@
+Screenshot of the Edit Target dialog in the Model Builder. It has a display name, the connection and the schema in which Tessallite creates aggregate tables. The buttons are Cancel and Save. Dimensions: 1280x800px.

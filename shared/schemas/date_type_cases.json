@@ -1,0 +1,141 @@
+{
+  "_comment": "Truth table for 'is this a date or timestamp type'. Run by tessallite/tests/unit/test_date_type_classifier.py against shared/connector_qualify.py and by tessallite/frontend/src/utils/dataType.test.ts against shared-ui/src/utils/dataType.ts.",
+  "date_types": [
+    "DATE"
+  ],
+  "timestamp_types": [
+    "TIMESTAMP",
+    "TIMESTAMPTZ",
+    "TIMESTAMP_TZ",
+    "TIMESTAMP_LTZ",
+    "TIMESTAMPLTZ",
+    "TIMESTAMP_NTZ",
+    "TIMESTAMPNTZ",
+    "DATETIME",
+    "DATETIME2",
+    "SMALLDATETIME",
+    "DATETIMEOFFSET"
+  ],
+  "is_date_anchor_type": [
+    {
+      "data_type": "DATE",
+      "expect": true
+    },
+    {
+      "data_type": "date",
+      "expect": true
+    },
+    {
+      "data_type": "  Date  ",
+      "expect": true
+    },
+    {
+      "data_type": "TIMESTAMP",
+      "expect": true
+    },
+    {
+      "data_type": "timestamp without time zone",
+      "expect": true
+    },
+    {
+      "data_type": "timestamp with time zone",
+      "expect": true
+    },
+    {
+      "data_type": "TIMESTAMP(3)",
+      "expect": true
+    },
+    {
+      "data_type": "timestamp(6) with time zone",
+      "expect": true
+    },
+    {
+      "data_type": "TIMESTAMPTZ",
+      "expect": true
+    },
+    {
+      "data_type": "TIMESTAMP_TZ",
+      "expect": true
+    },
+    {
+      "data_type": "TIMESTAMP_LTZ",
+      "expect": true
+    },
+    {
+      "data_type": "TIMESTAMP_NTZ",
+      "expect": true
+    },
+    {
+      "data_type": "DATETIME",
+      "expect": true
+    },
+    {
+      "data_type": "datetime2(7)",
+      "expect": true
+    },
+    {
+      "data_type": "DATETIMEOFFSET",
+      "expect": true
+    },
+    {
+      "data_type": "timestampltz",
+      "expect": true
+    },
+    {
+      "data_type": "timestampntz",
+      "expect": true
+    },
+    {
+      "data_type": "smalldatetime",
+      "expect": true
+    },
+    {
+      "data_type": "TIME",
+      "expect": false
+    },
+    {
+      "data_type": "time without time zone",
+      "expect": false
+    },
+    {
+      "data_type": "TIMETZ",
+      "expect": false
+    },
+    {
+      "data_type": "INTERVAL",
+      "expect": false
+    },
+    {
+      "data_type": "INTEGER",
+      "expect": false
+    },
+    {
+      "data_type": "BIGINT",
+      "expect": false
+    },
+    {
+      "data_type": "NUMERIC(18,2)",
+      "expect": false
+    },
+    {
+      "data_type": "VARCHAR(10)",
+      "expect": false
+    },
+    {
+      "data_type": "TEXT",
+      "expect": false
+    },
+    {
+      "data_type": "update_date_text",
+      "expect": false
+    },
+    {
+      "data_type": "",
+      "expect": false
+    },
+    {
+      "data_type": null,
+      "expect": false
+    }
+  ]
+}

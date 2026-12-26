@@ -1,0 +1,4 @@
+EVALUATE
+	ROW(
+	"base_amount", 'modely'[base_amount]
+)

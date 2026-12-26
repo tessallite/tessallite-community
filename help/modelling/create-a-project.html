@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create a Project — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Modelling</span> / <span>Create a Project</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">modeller</span><span class="updated">Updated 2026-12-22</span></div>
+    <h1>Create a Project</h1>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/create-project-dialog.png" alt="New project window with the identifier and the display name."></figure>
+<h2>What this covers</h2>
+<p>A project is a named place that keeps related work together: the connections to your data, the models built on that data, and the list of people who may use them. This page shows how to create one.</p>
+<p>Think of a project as a folder for one subject. A shop might have a project <strong>Sales</strong> and a project <strong>Stock</strong>. The people who work on sales see the sales models and do not have to look past the stock ones.</p>
+<h2>Before you start</h2>
+<ul><li>You must be a <strong>tenant administrator</strong>. A modeller can work in a project but cannot create one.</li><li>You do not need the details of your database yet. You add the connection after the project exists.</li></ul>
+<h2>Steps</h2>
+<ol><li>Sign in. The list of projects is on the left, under <strong>Projects</strong>.</li><li>Click the plus button beside <strong>Projects</strong> (<strong>Create project</strong>). The <strong>New project</strong> window opens.</li><li>Type a short identifier, for example <code>sales</code>. It becomes part of web addresses, so it may hold only lowercase letters, digits, hyphens and underscores. Two underscores in a row are refused, because Excel and Power BI use them to separate the workspace, project and model names.</li><li>Type a <strong>Display name</strong>, for example <code>Sales</code>. This is the name people see. If you leave it empty, the identifier is shown instead.</li><li>Click <strong>Create</strong>. The project appears in the list on the left.</li></ol>
+<blockquote>A new project is empty. Creating it does not connect to any data and does not cost anything.</blockquote>
+<h2>What to do next</h2>
+<ol><li><strong>Connect your data.</strong> Click the gear beside the project (<strong>Project settings</strong>), open <strong>Connections</strong>, and add the database that holds your data. See <a href="manage-connections.html">Manage Connections</a>.</li><li><strong>Create a model.</strong> Click the plus button beside the project (<strong>New model</strong>).</li><li><strong>Add tables.</strong> Open the model and choose the tables it uses. See <a href="add-tables-to-a-model.html">Add Tables to a Model</a>.</li></ol>
+<p>A project can hold many models and many connections. You do not need a new project for each database or each model. Create a new project when a different group of people should have access, or when the subject is different.</p>
+<h2>Changing a project later</h2>
+<p>These buttons stand beside the project in the list on the left:</p>
+<div class="table-wrapper"><table><thead><tr><th>Button</th><th>What it does</th></tr></thead><tbody><tr><td><strong>Project settings</strong> (gear)</td><td>Opens the connections, the settings and the access list of the project. See <a href="../admin/project-settings.html">Project Settings</a>.</td></tr><tr><td><strong>Rename project</strong> (pencil)</td><td>Changes the display name.</td></tr><tr><td><strong>Delete project</strong> (bin)</td><td>Permanently removes the project with all its models and connections. Your source data is not touched.</td></tr></tbody></table></div>
+<h2>Related</h2>
+<ul><li><a href="../concepts/projects-and-models.html">Projects and Models</a></li><li><a href="add-a-data-source.html">Add a Data Source</a></li><li><a href="../concepts/workspaces-and-tenants.html">Workspaces and Tenants</a></li></ul>
+<nav class="page-nav"><a href="../concepts/kpis.html" class="page-nav-btn prev">&larr; KPIs</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="manage-connections.html" class="page-nav-btn next">Manage Connections &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

@@ -1,0 +1,692 @@
+{
+  "_about": "Definition of the demo model with several fact groups. Read by tessallite/scripts/seed_demo_fact_groups_model.py, which builds the model through the product API. Source tables: deploy/Sample-db/payments-fact-groups.sql. Names of this model live here and in its tests only.",
+  "project_slug": "project1",
+  "model": {
+    "slug": "modelz",
+    "display_name": "Model Z",
+    "description": "Extended copy of modely with three fact groups: payments, settlements and targets.",
+    "copy_of": "modely",
+    "copy_without": [
+      "aggregates",
+      "aggregate_lifecycle_events",
+      "pockets",
+      "conformed_dimensions",
+      "named_queries"
+    ],
+    "aggregations_enabled": false,
+    "agent_enabled": true
+  },
+  "source_schema": "demo_data",
+  "tables": [
+    {
+      "alias": "payment_settlement",
+      "physical_name": "demo_data.payment_settlement",
+      "table_type": "fact",
+      "display_name": "Settlements"
+    },
+    {
+      "alias": "payment_target",
+      "physical_name": "demo_data.payment_target",
+      "table_type": "fact",
+      "display_name": "Targets"
+    },
+    {
+      "alias": "settlement_bank",
+      "physical_name": "demo_data.settlement_bank",
+      "table_type": "dim_aggregate",
+      "display_name": "Settlement bank"
+    },
+    {
+      "alias": "sales_region",
+      "physical_name": "demo_data.sales_region",
+      "table_type": "dim_aggregate",
+      "display_name": "Sales region"
+    },
+    {
+      "alias": "shared_calendar",
+      "physical_name": "demo_data.calendar",
+      "table_type": "dim_aggregate",
+      "display_name": "Calendar"
+    },
+    {
+      "alias": "settlement_calendar",
+      "alias_of": "shared_calendar",
+      "display_name": "Settlement calendar"
+    },
+    {
+      "alias": "target_calendar",
+      "alias_of": "shared_calendar",
+      "display_name": "Target calendar"
+    },
+    {
+      "alias": "settlement_scheme",
+      "alias_of": "dim_payment_scheme",
+      "display_name": "Settlement scheme"
+    }
+  ],
+  "joins": [
+    {
+      "left": "payment_transaction",
+      "left_column": "region_code",
+      "right": "sales_region",
+      "right_column": "region_code"
+    },
+    {
+      "left": "payment_settlement",
+      "left_column": "region_code",
+      "right": "sales_region",
+      "right_column": "region_code"
+    },
+    {
+      "left": "payment_target",
+      "left_column": "region_code",
+      "right": "sales_region",
+      "right_column": "region_code"
+    },
+    {
+      "left": "payment_transaction",
+      "left_column": "business_date",
+      "right": "shared_calendar",
+      "right_column": "date_key"
+    },
+    {
+      "left": "payment_settlement",
+      "left_column": "settlement_date",
+      "right": "settlement_calendar",
+      "right_column": "date_key"
+    },
+    {
+      "left": "payment_target",
+      "left_column": "target_month",
+      "right": "target_calendar",
+      "right_column": "date_key"
+    },
+    {
+      "left": "payment_settlement",
+      "left_column": "settlement_bank_code",
+      "right": "settlement_bank",
+      "right_column": "bank_code"
+    },
+    {
+      "left": "payment_settlement",
+      "left_column": "payment_scheme",
+      "right": "settlement_scheme",
+      "right_column": "payment_scheme_code"
+    },
+    {
+      "left": "payment_settlement",
+      "left_column": "channel_code",
+      "right": "dim_channel_code",
+      "right_column": "channel_code"
+    },
+    {
+      "left": "payment_target",
+      "left_column": "channel_code",
+      "right": "dim_channel_code",
+      "right_column": "channel_code"
+    }
+  ],
+  "fact_groups": [
+    {
+      "name": "Payments",
+      "slug": "payments",
+      "tables": [
+        "sales_region",
+        "shared_calendar"
+      ]
+    },
+    {
+      "name": "Settlements",
+      "slug": "settlements",
+      "tables": [
+        "payment_settlement",
+        "sales_region",
+        "settlement_bank",
+        "settlement_calendar",
+        "settlement_scheme",
+        "dim_channel_code"
+      ]
+    },
+    {
+      "name": "Targets",
+      "slug": "targets",
+      "tables": [
+        "payment_target",
+        "sales_region",
+        "target_calendar",
+        "dim_channel_code"
+      ]
+    }
+  ],
+  "attributes": [
+    {
+      "table": "payment_settlement",
+      "name": "settlement_year",
+      "output_data_type": "integer",
+      "expression": "CAST(EXTRACT(YEAR FROM \"settlement_date\") AS INTEGER)",
+      "description": "Calendar year of the settlement date."
+    },
+    {
+      "table": "payment_settlement",
+      "name": "settlement_year_month",
+      "output_data_type": "integer",
+      "expression": "CAST(EXTRACT(YEAR FROM \"settlement_date\") * 100 + EXTRACT(MONTH FROM \"settlement_date\") AS INTEGER)",
+      "description": "Calendar month of the settlement date as the number YYYYMM, for example 202609."
+    },
+    {
+      "table": "payment_target",
+      "name": "target_year",
+      "output_data_type": "integer",
+      "expression": "CAST(EXTRACT(YEAR FROM \"target_month\") AS INTEGER)",
+      "description": "Calendar year of the target month."
+    },
+    {
+      "table": "payment_target",
+      "name": "target_year_month",
+      "output_data_type": "integer",
+      "expression": "CAST(EXTRACT(YEAR FROM \"target_month\") * 100 + EXTRACT(MONTH FROM \"target_month\") AS INTEGER)",
+      "description": "Target month as the number YYYYMM, for example 202609."
+    }
+  ],
+  "dimensions": [
+    {
+      "name": "region_desk",
+      "display_name": "Region desk",
+      "table": "sales_region",
+      "column": "region_desk"
+    },
+    {
+      "name": "calendar_date",
+      "display_name": "Calendar date",
+      "table": "shared_calendar",
+      "column": "date_key",
+      "time_grain": "day"
+    },
+    {
+      "name": "calendar_year",
+      "display_name": "Calendar year",
+      "table": "shared_calendar",
+      "column": "year_no",
+      "time_grain": "year"
+    },
+    {
+      "name": "calendar_quarter",
+      "display_name": "Calendar quarter",
+      "table": "shared_calendar",
+      "column": "quarter_no",
+      "time_grain": "quarter"
+    },
+    {
+      "name": "calendar_month",
+      "display_name": "Calendar month",
+      "table": "shared_calendar",
+      "column": "month_no",
+      "time_grain": "month"
+    },
+    {
+      "name": "settlement_date",
+      "display_name": "Settlement date",
+      "table": "payment_settlement",
+      "column": "settlement_date",
+      "time_grain": "day"
+    },
+    {
+      "name": "settlement_year",
+      "display_name": "Settlement year",
+      "table": "payment_settlement",
+      "attribute": "settlement_year",
+      "time_grain": "year"
+    },
+    {
+      "name": "settlement_year_month",
+      "display_name": "Settlement month",
+      "table": "payment_settlement",
+      "attribute": "settlement_year_month",
+      "time_grain": "month"
+    },
+    {
+      "name": "settlement_status",
+      "display_name": "Settlement status",
+      "table": "payment_settlement",
+      "column": "settlement_status"
+    },
+    {
+      "name": "settlement_region_code",
+      "display_name": "Settlement region",
+      "table": "payment_settlement",
+      "column": "region_code"
+    },
+    {
+      "name": "settlement_country_code",
+      "display_name": "Settlement country",
+      "table": "payment_settlement",
+      "column": "country_code"
+    },
+    {
+      "name": "tranche_no",
+      "display_name": "Tranche number",
+      "table": "payment_settlement",
+      "column": "tranche_no"
+    },
+    {
+      "name": "bank_name",
+      "display_name": "Settlement bank",
+      "table": "settlement_bank",
+      "column": "bank_name"
+    },
+    {
+      "name": "bank_tier",
+      "display_name": "Bank tier",
+      "table": "settlement_bank",
+      "column": "bank_tier"
+    },
+    {
+      "name": "bank_country",
+      "display_name": "Bank country",
+      "table": "settlement_bank",
+      "column": "bank_country"
+    },
+    {
+      "name": "target_month",
+      "display_name": "Target month start",
+      "table": "payment_target",
+      "column": "target_month",
+      "time_grain": "month"
+    },
+    {
+      "name": "target_year",
+      "display_name": "Target year",
+      "table": "payment_target",
+      "attribute": "target_year",
+      "time_grain": "year"
+    },
+    {
+      "name": "target_year_month",
+      "display_name": "Target month",
+      "table": "payment_target",
+      "attribute": "target_year_month",
+      "time_grain": "month"
+    },
+    {
+      "name": "target_region_code",
+      "display_name": "Target region",
+      "table": "payment_target",
+      "column": "region_code"
+    },
+    {
+      "name": "target_owner",
+      "display_name": "Target owner",
+      "table": "payment_target",
+      "column": "target_owner"
+    },
+    {
+      "name": "target_status",
+      "display_name": "Target status",
+      "table": "payment_target",
+      "column": "target_status"
+    }
+  ],
+  "hierarchies": [
+    {
+      "name": "Shared Calendar",
+      "dimension_kind": "time",
+      "calendar_type": "standard",
+      "description": "Year, quarter and month of the one calendar table. Payments reach it by the business date; settlements and targets reach it through a dimension alias.",
+      "date": {
+        "table": "shared_calendar",
+        "column": "date_key"
+      },
+      "levels": [
+        {
+          "name": "Year",
+          "table": "shared_calendar",
+          "column": "year_no",
+          "time_unit": "year"
+        },
+        {
+          "name": "Quarter",
+          "table": "shared_calendar",
+          "column": "quarter_no",
+          "time_unit": "quarter"
+        },
+        {
+          "name": "Month",
+          "table": "shared_calendar",
+          "column": "month_no",
+          "time_unit": "month"
+        }
+      ]
+    },
+    {
+      "name": "Settlement Date",
+      "dimension_kind": "time",
+      "calendar_type": "standard",
+      "description": "Settlement date by calendar year and month (month key YYYYMM).",
+      "date": {
+        "table": "payment_settlement",
+        "column": "settlement_date"
+      },
+      "levels": [
+        {
+          "name": "Year",
+          "table": "payment_settlement",
+          "attribute": "settlement_year",
+          "time_unit": "year",
+          "key_encoding": "year_integer"
+        },
+        {
+          "name": "Month",
+          "table": "payment_settlement",
+          "attribute": "settlement_year_month",
+          "time_unit": "month",
+          "key_encoding": "year_month_integer"
+        }
+      ]
+    },
+    {
+      "name": "Target Month",
+      "dimension_kind": "time",
+      "calendar_type": "standard",
+      "description": "Target month by calendar year and month (month key YYYYMM).",
+      "date": {
+        "table": "payment_target",
+        "column": "target_month"
+      },
+      "levels": [
+        {
+          "name": "Year",
+          "table": "payment_target",
+          "attribute": "target_year",
+          "time_unit": "year",
+          "key_encoding": "year_integer"
+        },
+        {
+          "name": "Month",
+          "table": "payment_target",
+          "attribute": "target_year_month",
+          "time_unit": "month",
+          "key_encoding": "year_month_integer"
+        }
+      ]
+    }
+  ],
+  "measures": [
+    {
+      "name": "settled_amount",
+      "display_name": "Settled amount",
+      "table": "payment_settlement",
+      "column": "settled_amount",
+      "default_agg": "sum",
+      "default_date": {
+        "table": "payment_settlement",
+        "column": "settlement_date"
+      }
+    },
+    {
+      "name": "interchange_fee",
+      "display_name": "Interchange fee",
+      "table": "payment_settlement",
+      "column": "interchange_fee",
+      "default_agg": "sum",
+      "default_date": {
+        "table": "payment_settlement",
+        "column": "settlement_date"
+      }
+    },
+    {
+      "name": "settlement_count",
+      "display_name": "Settlement tranches",
+      "table": "payment_settlement",
+      "column": "settlement_count",
+      "default_agg": "sum",
+      "default_date": {
+        "table": "payment_settlement",
+        "column": "settlement_date"
+      }
+    },
+    {
+      "name": "avg_settled_amount",
+      "display_name": "Average tranche amount",
+      "table": "payment_settlement",
+      "column": "settled_amount",
+      "default_agg": "avg"
+    },
+    {
+      "name": "target_amount",
+      "display_name": "Target amount",
+      "table": "payment_target",
+      "column": "target_amount",
+      "default_agg": "sum",
+      "default_date": {
+        "table": "payment_target",
+        "column": "target_month"
+      }
+    },
+    {
+      "name": "target_count",
+      "display_name": "Target payments",
+      "table": "payment_target",
+      "column": "target_count",
+      "default_agg": "sum",
+      "default_date": {
+        "table": "payment_target",
+        "column": "target_month"
+      }
+    }
+  ],
+  "time_comparisons": [
+    {
+      "name": "settled_amount_prior_month",
+      "display_name": "Settled amount prior month",
+      "of": "settled_amount",
+      "kind": "prior_month"
+    },
+    {
+      "name": "target_amount_prior_month",
+      "display_name": "Target amount prior month",
+      "of": "target_amount",
+      "kind": "prior_month"
+    },
+    {
+      "name": "settled_amount_prior_month_shared_calendar",
+      "display_name": "Settled amount prior month (shared calendar)",
+      "of": "settled_amount",
+      "kind": "prior_month",
+      "hierarchy": "Shared Calendar"
+    },
+    {
+      "name": "target_amount_prior_month_shared_calendar",
+      "display_name": "Target amount prior month (shared calendar)",
+      "of": "target_amount",
+      "kind": "prior_month",
+      "hierarchy": "Shared Calendar"
+    }
+  ],
+  "conformed_dimensions": [
+    {
+      "name": "fg_region",
+      "display_name": "Region (all fact groups)",
+      "bindings": {
+        "Payments": "region_code",
+        "Settlements": "settlement_region_code",
+        "Targets": "target_region_code"
+      }
+    },
+    {
+      "name": "fg_channel",
+      "display_name": "Channel (all fact groups)",
+      "bindings": {
+        "Payments": "channel_name",
+        "Settlements": "channel_name",
+        "Targets": "channel_name"
+      }
+    },
+    {
+      "name": "fg_scheme",
+      "display_name": "Payment scheme (payments and settlements)",
+      "bindings": {
+        "Payments": "payment_scheme_name",
+        "Settlements": "payment_scheme_name"
+      }
+    },
+    {
+      "name": "fg_year",
+      "display_name": "Calendar year (all fact groups)",
+      "bindings": {
+        "Payments": "calendar_year",
+        "Settlements": "calendar_year",
+        "Targets": "calendar_year"
+      }
+    },
+    {
+      "name": "fg_month",
+      "display_name": "Calendar month (all fact groups)",
+      "bindings": {
+        "Payments": "calendar_month",
+        "Settlements": "calendar_month",
+        "Targets": "calendar_month"
+      }
+    }
+  ],
+  "composite_measures": [
+    {
+      "name": "unsettled_amount",
+      "display_name": "Unsettled amount",
+      "description": "Payments minus settled amount (composite measure across the Payments and Settlements groups).",
+      "op": "sub",
+      "operands": [
+        {
+          "measure": "transaction_amount",
+          "group": "Payments"
+        },
+        {
+          "measure": "settled_amount",
+          "group": "Settlements"
+        }
+      ]
+    },
+    {
+      "name": "target_gap",
+      "display_name": "Gap to target",
+      "description": "Payments minus target amount (composite measure across the Payments and Targets groups).",
+      "op": "sub",
+      "operands": [
+        {
+          "measure": "transaction_amount",
+          "group": "Payments"
+        },
+        {
+          "measure": "target_amount",
+          "group": "Targets"
+        }
+      ]
+    }
+  ],
+  "data_tags": [
+    {
+      "tag_name": "settlement_fees",
+      "description": "Fee income of the settling banks.",
+      "columns": [
+        {
+          "table": "payment_settlement",
+          "column": "interchange_fee"
+        }
+      ]
+    },
+    {
+      "tag_name": "customer_identity",
+      "description": "Fields that identify a customer or an account.",
+      "columns": [
+        {
+          "table": "payment_transaction",
+          "column": "customer_id"
+        },
+        {
+          "table": "payment_transaction",
+          "column": "account_id"
+        }
+      ]
+    }
+  ],
+  "personas": [
+    {
+      "name": "Settlement Analyst",
+      "slug": "settlement_analyst",
+      "description": "A measure list: settlement and payment totals only.",
+      "audience_roles": [
+        "settlement_analyst"
+      ],
+      "measures": [
+        "settled_amount",
+        "settlement_count",
+        "transaction_amount",
+        "transaction_count",
+        "unsettled_amount"
+      ]
+    },
+    {
+      "name": "Regional Desk",
+      "slug": "regional_desk",
+      "description": "A dimension list: region, channel and calendar fields only.",
+      "audience_roles": [
+        "regional_desk"
+      ],
+      "dimensions": [
+        "region_code",
+        "settlement_region_code",
+        "target_region_code",
+        "channel_name",
+        "calendar_year",
+        "calendar_quarter",
+        "calendar_month",
+        "target_owner"
+      ]
+    },
+    {
+      "name": "UK Restricted",
+      "slug": "uk_restricted",
+      "description": "A default filter (the UK regions London, Manchester and Birmingham only, in every fact group), row security with the same limit for the role, and column security (no settlement fees, no customer identity).",
+      "audience_roles": [
+        "uk_restricted"
+      ],
+      "default_filters": {
+        "region_desk": [
+          "UK"
+        ]
+      },
+      "restricted_tags": [
+        "settlement_fees",
+        "customer_identity"
+      ]
+    }
+  ],
+  "row_security": [
+    {
+      "name": "UK desk sees UK payment regions",
+      "dimension_path": "region_code",
+      "rule_type": "role_predicate",
+      "predicate_expression": "in('region_code', 'LON', 'MAN', 'BHM')",
+      "applies_to_roles": [
+        "uk_restricted"
+      ]
+    },
+    {
+      "name": "UK desk sees UK settlement regions",
+      "dimension_path": "settlement_region_code",
+      "rule_type": "role_predicate",
+      "predicate_expression": "in('settlement_region_code', 'LON', 'MAN', 'BHM')",
+      "applies_to_roles": [
+        "uk_restricted"
+      ]
+    },
+    {
+      "name": "UK desk sees UK target regions",
+      "dimension_path": "target_region_code",
+      "rule_type": "role_predicate",
+      "predicate_expression": "in('target_region_code', 'LON', 'MAN', 'BHM')",
+      "applies_to_roles": [
+        "uk_restricted"
+      ]
+    }
+  ]
+}

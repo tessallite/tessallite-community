@@ -1,0 +1,335 @@
+{
+  "postgresql": {
+    "short_name": "pg",
+    "model_slug": "compat_pg",
+    "source_name": "compat_src_pg",
+    "target_name": "compat_target_pg",
+    "acceptance_flag": "ACCEPTANCE_PG",
+    "acceptance_module": "test_pg_acceptance.py",
+    "driver_module": "asyncpg",
+    "credentials_env": {
+      "host": "ACCEPTANCE_PG_HOST",
+      "port": "ACCEPTANCE_PG_PORT",
+      "database": "ACCEPTANCE_PG_DB",
+      "user": "ACCEPTANCE_PG_USER",
+      "password": "ACCEPTANCE_PG_PASSWORD"
+    },
+    "product_credentials_env": {
+      "host": "COMPAT_PG_PRODUCT_HOST",
+      "port": "COMPAT_PG_PRODUCT_PORT"
+    },
+    "config_env": {
+      "time_zone": "COMPAT_PG_TIMEZONE"
+    },
+    "namespace_env": "ACCEPTANCE_PG_SCHEMA",
+    "scratch_namespace_env": "ACCEPTANCE_PG_SCRATCH_SCHEMA",
+    "namespace_template": "compat_seed_v2_pg",
+    "scratch_namespace_template": "compat_{run_key}_pg",
+    "allowlist_env": "COMPAT_PG_ALLOWED_NAMESPACES",
+    "required_features": [
+      "connection",
+      "introspection",
+      "source_sql",
+      "profiling",
+      "governed_queries",
+      "calendar",
+      "named_list",
+      "named_query",
+      "glossary",
+      "aggregate",
+      "pocket",
+      "freshness",
+      "security",
+      "protocol",
+      "native_target"
+    ],
+    "native_pocket_target_supported": true
+  },
+  "bigquery": {
+    "short_name": "bq",
+    "model_slug": "compat_bq",
+    "source_name": "compat_src_bq",
+    "target_name": "compat_target_bq",
+    "acceptance_flag": "ACCEPTANCE_BQ",
+    "acceptance_module": "test_bq_acceptance.py",
+    "driver_module": "google.cloud.bigquery",
+    "credentials_env": {
+      "project_id": "ACCEPTANCE_BQ_PROJECT",
+      "service_account_json": "ACCEPTANCE_BQ_SA_JSON"
+    },
+    "credential_files_env": {
+      "service_account_json": "ACCEPTANCE_BQ_SA_JSON_PATH"
+    },
+    "json_credentials": [
+      "service_account_json"
+    ],
+    "config_env": {
+      "project_id": "ACCEPTANCE_BQ_PROJECT",
+      "location": "ACCEPTANCE_BQ_LOCATION",
+      "time_zone": "COMPAT_BQ_TIMEZONE"
+    },
+    "namespace_env": "ACCEPTANCE_BQ_DATASET",
+    "scratch_namespace_env": "ACCEPTANCE_BQ_SCRATCH_DATASET",
+    "namespace_template": "compat_seed_v2_bq",
+    "scratch_namespace_template": "compat_{run_key}_bq",
+    "allowlist_env": "COMPAT_BQ_ALLOWED_NAMESPACES",
+    "required_features": [
+      "connection",
+      "introspection",
+      "source_sql",
+      "profiling",
+      "governed_queries",
+      "calendar",
+      "named_list",
+      "named_query",
+      "glossary",
+      "aggregate",
+      "pocket",
+      "freshness",
+      "security",
+      "protocol",
+      "native_target",
+      "postgresql_target"
+    ],
+    "native_pocket_target_supported": true
+  },
+  "databricks": {
+    "short_name": "dbx",
+    "catalog_name": "workspace",
+    "model_slug": "compat_dbx",
+    "source_name": "compat_src_dbx",
+    "target_name": "compat_target_dbx",
+    "acceptance_flag": "ACCEPTANCE_DATABRICKS",
+    "acceptance_module": "test_databricks_acceptance.py",
+    "driver_module": "databricks.sql",
+    "credentials_env": {
+      "server_hostname": "ACCEPTANCE_DATABRICKS_HOST",
+      "http_path": "ACCEPTANCE_DATABRICKS_HTTP_PATH",
+      "access_token": "ACCEPTANCE_DATABRICKS_TOKEN"
+    },
+    "config_env": {
+      "catalog": "ACCEPTANCE_DATABRICKS_CATALOG",
+      "schema": "ACCEPTANCE_DATABRICKS_SCHEMA",
+      "time_zone": "COMPAT_DATABRICKS_TIMEZONE"
+    },
+    "namespace_env": "ACCEPTANCE_DATABRICKS_SCHEMA",
+    "scratch_namespace_env": "ACCEPTANCE_DATABRICKS_SCRATCH_SCHEMA",
+    "namespace_template": "compat_seed_v2_dbx",
+    "scratch_namespace_template": "compat_{run_key}_dbx",
+    "allowlist_env": "COMPAT_DATABRICKS_ALLOWED_NAMESPACES",
+    "required_features": [
+      "connection",
+      "introspection",
+      "source_sql",
+      "profiling",
+      "governed_queries",
+      "calendar",
+      "named_list",
+      "named_query",
+      "glossary",
+      "aggregate",
+      "pocket",
+      "freshness",
+      "security",
+      "protocol",
+      "native_target"
+    ],
+    "native_pocket_target_supported": false
+  },
+  "hadoop_spark": {
+    "short_name": "spark",
+    "model_slug": "compat_spark",
+    "source_name": "compat_src_spark",
+    "target_name": "compat_target_spark",
+    "acceptance_flag": "ACCEPTANCE_SPARK",
+    "acceptance_module": "test_hadoop_spark_acceptance.py",
+    "driver_module": "pyhive.hive",
+    "product_credentials_env": {
+      "host": "COMPAT_SPARK_PRODUCT_HOST",
+      "port": "COMPAT_SPARK_PRODUCT_PORT"
+    },
+    "credentials_env": {
+      "host": "ACCEPTANCE_SPARK_HOST",
+      "port": "ACCEPTANCE_SPARK_PORT",
+      "database": "ACCEPTANCE_SPARK_DATABASE",
+      "username": "ACCEPTANCE_SPARK_USER",
+      "password": "ACCEPTANCE_SPARK_PASSWORD",
+      "auth_method": "ACCEPTANCE_SPARK_AUTH"
+    },
+    "optional_credentials": [
+      "username",
+      "password",
+      "auth_method"
+    ],
+    "config_env": {
+      "time_zone": "COMPAT_SPARK_TIMEZONE"
+    },
+    "namespace_env": "ACCEPTANCE_SPARK_DATABASE",
+    "scratch_namespace_env": "ACCEPTANCE_SPARK_SCRATCH_DATABASE",
+    "namespace_template": "compat_seed_v2_spark",
+    "scratch_namespace_template": "compat_{run_key}_spark",
+    "allowlist_env": "COMPAT_SPARK_ALLOWED_NAMESPACES",
+    "required_features": [
+      "connection",
+      "introspection",
+      "source_sql",
+      "profiling",
+      "governed_queries",
+      "calendar",
+      "named_list",
+      "named_query",
+      "glossary",
+      "aggregate",
+      "pocket",
+      "freshness",
+      "security",
+      "protocol",
+      "native_target"
+    ],
+    "native_pocket_target_supported": false
+  },
+  "redshift": {
+    "short_name": "redshift",
+    "model_slug": "compat_redshift",
+    "source_name": "compat_src_redshift",
+    "target_name": "compat_target_redshift",
+    "acceptance_flag": "ACCEPTANCE_REDSHIFT",
+    "acceptance_module": "test_redshift_acceptance.py",
+    "driver_module": "asyncpg",
+    "credentials_env": {
+      "host": "ACCEPTANCE_REDSHIFT_HOST",
+      "port": "ACCEPTANCE_REDSHIFT_PORT",
+      "database": "ACCEPTANCE_REDSHIFT_DATABASE",
+      "user": "ACCEPTANCE_REDSHIFT_USER",
+      "password": "ACCEPTANCE_REDSHIFT_PASSWORD"
+    },
+    "config_env": {
+      "time_zone": "COMPAT_REDSHIFT_TIMEZONE"
+    },
+    "namespace_env": "ACCEPTANCE_REDSHIFT_SCHEMA",
+    "scratch_namespace_env": "ACCEPTANCE_REDSHIFT_SCRATCH_SCHEMA",
+    "namespace_template": "compat_seed_v2_redshift",
+    "scratch_namespace_template": "compat_{run_key}_redshift",
+    "allowlist_env": "COMPAT_REDSHIFT_ALLOWED_NAMESPACES",
+    "required_features": [
+      "connection",
+      "introspection",
+      "source_sql",
+      "profiling",
+      "governed_queries",
+      "calendar",
+      "named_list",
+      "named_query",
+      "glossary",
+      "aggregate",
+      "pocket",
+      "freshness",
+      "security",
+      "protocol",
+      "native_target"
+    ],
+    "native_pocket_target_supported": true
+  },
+  "snowflake": {
+    "short_name": "snowflake",
+    "model_slug": "compat_snowflake",
+    "source_name": "compat_src_snowflake",
+    "target_name": "compat_target_snowflake",
+    "acceptance_flag": "ACCEPTANCE_SNOWFLAKE",
+    "acceptance_module": "test_snowflake_acceptance.py",
+    "driver_module": "snowflake.connector",
+    "credentials_env": {
+      "account": "ACCEPTANCE_SNOWFLAKE_ACCOUNT",
+      "username": "ACCEPTANCE_SNOWFLAKE_USER",
+      "password": "ACCEPTANCE_SNOWFLAKE_PASSWORD",
+      "database": "ACCEPTANCE_SNOWFLAKE_DATABASE",
+      "schema": "COMPAT_SNOWFLAKE_CONNECT_SCHEMA",
+      "warehouse": "ACCEPTANCE_SNOWFLAKE_WAREHOUSE",
+      "role": "ACCEPTANCE_SNOWFLAKE_ROLE"
+    },
+    "optional_credentials": [
+      "warehouse",
+      "role"
+    ],
+    "config_env": {
+      "time_zone": "COMPAT_SNOWFLAKE_TIMEZONE"
+    },
+    "namespace_env": "ACCEPTANCE_SNOWFLAKE_SCHEMA",
+    "scratch_namespace_env": "ACCEPTANCE_SNOWFLAKE_SCRATCH_SCHEMA",
+    "namespace_template": "compat_seed_v2_snowflake",
+    "scratch_namespace_template": "compat_{run_key}_snowflake",
+    "allowlist_env": "COMPAT_SNOWFLAKE_ALLOWED_NAMESPACES",
+    "required_features": [
+      "connection",
+      "introspection",
+      "source_sql",
+      "profiling",
+      "governed_queries",
+      "calendar",
+      "named_list",
+      "named_query",
+      "glossary",
+      "aggregate",
+      "pocket",
+      "freshness",
+      "security",
+      "protocol",
+      "native_target"
+    ],
+    "native_pocket_target_supported": false
+  },
+  "sqlserver": {
+    "short_name": "sqlserver",
+    "model_slug": "compat_sqlserver",
+    "source_name": "compat_src_sqlserver",
+    "target_name": "compat_target_sqlserver",
+    "acceptance_flag": "ACCEPTANCE_SQLSERVER",
+    "acceptance_module": "test_sqlserver_acceptance.py",
+    "driver_module": "aioodbc",
+    "product_credentials_env": {
+      "host": "COMPAT_SQLSERVER_PRODUCT_HOST",
+      "port": "COMPAT_SQLSERVER_PRODUCT_PORT",
+      "driver": "COMPAT_SQLSERVER_PRODUCT_DRIVER"
+    },
+    "credentials_env": {
+      "host": "ACCEPTANCE_SQLSERVER_HOST",
+      "port": "ACCEPTANCE_SQLSERVER_PORT",
+      "database": "ACCEPTANCE_SQLSERVER_DATABASE",
+      "username": "ACCEPTANCE_SQLSERVER_USER",
+      "password": "ACCEPTANCE_SQLSERVER_PASSWORD",
+      "driver": "ACCEPTANCE_SQLSERVER_DRIVER"
+    },
+    "optional_credentials": [
+      "driver"
+    ],
+    "config_env": {
+      "time_zone": "COMPAT_SQLSERVER_TIMEZONE",
+      "encrypt": "ACCEPTANCE_SQLSERVER_ENCRYPT",
+      "trust_server_certificate": "ACCEPTANCE_SQLSERVER_TRUST_SERVER_CERTIFICATE"
+    },
+    "namespace_env": "ACCEPTANCE_SQLSERVER_SCHEMA",
+    "scratch_namespace_env": "ACCEPTANCE_SQLSERVER_SCRATCH_SCHEMA",
+    "namespace_template": "compat_seed_v2_sqlserver",
+    "scratch_namespace_template": "compat_{run_key}_sqlserver",
+    "allowlist_env": "COMPAT_SQLSERVER_ALLOWED_NAMESPACES",
+    "required_features": [
+      "connection",
+      "introspection",
+      "source_sql",
+      "profiling",
+      "governed_queries",
+      "calendar",
+      "named_list",
+      "named_query",
+      "glossary",
+      "aggregate",
+      "pocket",
+      "freshness",
+      "security",
+      "protocol",
+      "native_target",
+      "postgresql_target"
+    ],
+    "native_pocket_target_supported": false
+  }
+}

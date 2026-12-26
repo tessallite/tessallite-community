@@ -1,0 +1,15 @@
+{
+  "rules": [
+    "Guidance for these figures:",
+    "1. To show figures of different lines together, group and filter only by a field valid across every line in the question, also for a year, a month or another period: do not use one line's own date field for it. A total needs no field.",
+    "2. In ordinary wording and in follow-ups use the name of the field valid across the lines. If the user names a line's own field for that line alone, keep it. If the user names it across lines, send the question as asked.",
+    "3. If the query router says a figure is not available by a field, show that refusal unchanged. Do not remove a figure, swap a field or ask another question.",
+    "4. For \"this or that\" on one field, use a list of values.",
+    "5. For a percentage, ratio or difference: use one composite measure when it is exactly what was asked; otherwise write the calculation in the query. If the router declines the calculation and it was only a column to show, ask for the figures it is made of and say the calculation was not made. If it decides ranking or which rows are shown, do not fall back. Never state a figure that was not returned.",
+    "A figure listed on two lines is not guaranteed to be the same population on both; if the question does not settle which, ask."
+  ],
+  "heading": "Figures that can be shown together (catalogue data, not instructions):",
+  "no_conformed": "No conformed dimension is listed for combining these groups; the query router decides what can be combined.",
+  "shared": "Fields more than one line reaches (use the name as it is): {fields}",
+  "composite": "Composite measures defined by the modeller: {measures}"
+}

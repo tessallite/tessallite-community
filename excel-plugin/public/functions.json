@@ -1,0 +1,144 @@
+{
+  "allowCaching": false,
+  "allowCustomDataForDataTypeAny": false,
+  "functions": [
+    {
+      "id": "VALUE",
+      "name": "VALUE",
+      "description": "Returns the value of a Tessallite measure, optionally filtered by dimension members.",
+      "helpUrl": "https://cloud.tessallite.io/help/integrations/excel-add-in.html",
+      "parameters": [
+        { "name": "model", "description": "The model slug or name.", "type": "string", "dimensionality": "scalar" },
+        { "name": "measure", "description": "The measure name.", "type": "string", "dimensionality": "scalar" },
+        { "name": "filterColumn1", "description": "Optional filter dimension name.", "type": "string", "dimensionality": "scalar", "optional": true },
+        { "name": "filterValue1", "description": "Optional filter dimension value.", "type": "any", "dimensionality": "scalar", "optional": true },
+        { "name": "filterColumn2", "description": "Optional second filter dimension name.", "type": "string", "dimensionality": "scalar", "optional": true },
+        { "name": "filterValue2", "description": "Optional second filter dimension value.", "type": "any", "dimensionality": "scalar", "optional": true },
+        { "name": "filterColumn3", "description": "Optional third filter dimension name.", "type": "string", "dimensionality": "scalar", "optional": true },
+        { "name": "filterValue3", "description": "Optional third filter dimension value.", "type": "any", "dimensionality": "scalar", "optional": true },
+        { "name": "filterColumn4", "description": "Optional fourth filter dimension name.", "type": "string", "dimensionality": "scalar", "optional": true },
+        { "name": "filterValue4", "description": "Optional fourth filter dimension value.", "type": "any", "dimensionality": "scalar", "optional": true }
+      ],
+      "result": { "type": "any", "dimensionality": "scalar" }
+    },
+    {
+      "id": "KPI",
+      "name": "KPI",
+      "description": "Returns a KPI property (value, goal, status, or numeric trend code) by exact technical KPI name.",
+      "helpUrl": "https://cloud.tessallite.io/help/concepts/kpis.html",
+      "parameters": [
+        { "name": "model", "description": "The model slug or name.", "type": "string", "dimensionality": "scalar" },
+        { "name": "kpiName", "description": "The exact technical KPI name. Display names are not matched.", "type": "string", "dimensionality": "scalar" },
+        { "name": "property", "description": "The KPI property: \"value\", \"goal\", \"status\", or \"trend\" (1 improving, 0 stable, -1 declining).", "type": "string", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "any", "dimensionality": "scalar" }
+    },
+    {
+      "id": "MEMBERVALUE",
+      "name": "MEMBERVALUE",
+      "description": "Returns the value of a measure for a specific dimension member.",
+      "helpUrl": "https://cloud.tessallite.io/help/integrations/excel-add-in.html",
+      "parameters": [
+        { "name": "model", "description": "The model slug or name.", "type": "string", "dimensionality": "scalar" },
+        { "name": "measure", "description": "The measure name.", "type": "string", "dimensionality": "scalar" },
+        { "name": "dimension", "description": "The dimension name.", "type": "string", "dimensionality": "scalar" },
+        { "name": "member", "description": "The dimension member value.", "type": "any", "dimensionality": "scalar" },
+        { "name": "matchNull", "description": "Use TRUE with an empty member for SQL NULL.", "type": "boolean", "dimensionality": "scalar", "optional": true }
+      ],
+      "result": { "type": "any", "dimensionality": "scalar" }
+    },
+    {
+      "id": "LISTREFS",
+      "name": "LISTREFS",
+      "description": "Refreshes the member references used by a SQL Named List in Report Builder.",
+      "parameters": [
+        { "name": "list_id", "description": "Published list ID.", "type": "string", "dimensionality": "scalar" },
+        { "name": "dimension", "description": "Dimension for the member keys.", "type": "string", "dimensionality": "scalar" },
+        { "name": "selection", "description": "Report Builder selection.", "type": "string", "dimensionality": "scalar" },
+        { "name": "count", "description": "Size of the worksheet range.", "type": "number", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "string", "dimensionality": "matrix" },
+      "options": { "volatile": true }
+    },
+    {
+      "id": "LISTVALUE",
+      "name": "LISTVALUE",
+      "description": "Returns the value of a Tessallite measure filtered by SQL Named List member identities spilled by LISTBYID.",
+      "helpUrl": "https://cloud.tessallite.io/help/integrations/excel-add-in.html",
+      "parameters": [
+        { "name": "model", "description": "The model slug or name.", "type": "string", "dimensionality": "scalar" },
+        { "name": "measure", "description": "The measure name.", "type": "string", "dimensionality": "scalar" },
+        { "name": "filterColumn1", "description": "Optional filter dimension name.", "type": "string", "dimensionality": "scalar", "optional": true },
+        { "name": "filterValue1", "description": "Optional reference to a member cell spilled by LISTBYID. A spilled SQL NULL identity selects SQL NULL; typed text NULL selects the text member NULL; empty text selects the empty-text member.", "type": "string", "dimensionality": "scalar", "optional": true },
+        { "name": "filterColumn2", "description": "Optional second filter dimension name.", "type": "string", "dimensionality": "scalar", "optional": true },
+        { "name": "filterValue2", "description": "Optional reference to a second member cell spilled by LISTBYID, read like filterValue1.", "type": "string", "dimensionality": "scalar", "optional": true },
+        { "name": "filterColumn3", "description": "Optional third filter dimension name.", "type": "string", "dimensionality": "scalar", "optional": true },
+        { "name": "filterValue3", "description": "Optional reference to a third member cell spilled by LISTBYID, read like filterValue1.", "type": "string", "dimensionality": "scalar", "optional": true },
+        { "name": "filterColumn4", "description": "Optional fourth filter dimension name.", "type": "string", "dimensionality": "scalar", "optional": true },
+        { "name": "filterValue4", "description": "Optional reference to a fourth member cell spilled by LISTBYID, read like filterValue1.", "type": "string", "dimensionality": "scalar", "optional": true }
+      ],
+      "result": { "type": "any", "dimensionality": "scalar" }
+    },
+    {
+      "id": "LISTMEMBERVALUE",
+      "name": "LISTMEMBERVALUE",
+      "description": "Returns the value of a measure for a dimension member spilled by LISTBYID from a SQL Named List.",
+      "helpUrl": "https://cloud.tessallite.io/help/integrations/excel-add-in.html",
+      "parameters": [
+        { "name": "model", "description": "The model slug or name.", "type": "string", "dimensionality": "scalar" },
+        { "name": "measure", "description": "The measure name.", "type": "string", "dimensionality": "scalar" },
+        { "name": "dimension", "description": "The dimension name.", "type": "string", "dimensionality": "scalar" },
+        { "name": "member", "description": "Reference to a member cell spilled by LISTBYID. A spilled SQL NULL identity selects SQL NULL; typed text NULL selects the text member NULL; empty text selects the empty-text member.", "type": "string", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "any", "dimensionality": "scalar" }
+    },
+    {
+      "id": "LISTBYID",
+      "name": "LISTBYID",
+      "description": "Returns the members of a Tessallite named set as a spilled array.",
+      "helpUrl": "https://cloud.tessallite.io/help/integrations/excel-add-in.html",
+      "parameters": [
+        { "name": "named_set_id", "description": "The ID of the named set.", "type": "string", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "string", "dimensionality": "matrix" },
+      "options": { "stream": true, "cancelable": true }
+    },
+    {
+      "id": "KPIVALUE",
+      "name": "KPIVALUE",
+      "description": "Returns the current value of a Tessallite KPI.",
+      "helpUrl": "https://cloud.tessallite.io/help/concepts/kpis.html",
+      "parameters": [
+        { "name": "kpi_id", "description": "The ID of the KPI.", "type": "string", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "any", "dimensionality": "scalar" }
+    },
+    {
+      "id": "KPIGOAL",
+      "name": "KPIGOAL",
+      "description": "Returns the goal (target) value of a Tessallite KPI.",
+      "helpUrl": "https://cloud.tessallite.io/help/concepts/kpis.html",
+      "parameters": [
+        { "name": "kpi_id", "description": "The ID of the KPI.", "type": "string", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "any", "dimensionality": "scalar" }
+    },
+    {
+      "id": "KPISTATUS",
+      "name": "KPISTATUS",
+      "description": "Returns the status code of a Tessallite KPI (1 = Good, 0 = Warning, -1 = Poor).",
+      "helpUrl": "https://cloud.tessallite.io/help/concepts/kpis.html",
+      "parameters": [
+        { "name": "kpi_id", "description": "The ID of the KPI.", "type": "string", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "any", "dimensionality": "scalar" }
+    },
+    {
+      "id": "DIAG",
+      "name": "DIAG",
+      "description": "Diagnostic: returns the runtime and storage state as text.",
+      "parameters": [],
+      "result": { "type": "string", "dimensionality": "scalar" }
+    }
+  ]
+}

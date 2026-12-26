@@ -1,0 +1,10 @@
+DEFINE
+VAR __L = SELECTCOLUMNS({("a", 1), (BLANK(), 2), ("c", 3)}, "k", [Value1], "v", [Value2])
+VAR __A = SUMMARIZECOLUMNS('modely'[country], "x", 'modely'[base_amount])
+VAR __B = SUMMARIZECOLUMNS('modely'[country], 'modely'[auth_method], "y", 'modely'[base_amount])
+VAR __S = TOPN(1, SUMMARIZE(__B, 'modely'[auth_method]), 'modely'[auth_method], 1)
+EVALUATE NATURALLEFTOUTERJOIN(__A, SUBSTITUTEWITHINDEX(__B, "ColumnIndex", __S, 'modely'[auth_method], ASC))
+EVALUATE SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL(ROLLUPGROUP('modely'[account_type], 'modely'[auth_method]), "t", 'modely'[country], "u"), "m", 'modely'[base_amount])
+EVALUATE FILTER(SUMMARIZECOLUMNS(ROLLUPADDISSUBTOTAL('modely'[account_type], "t"), "m", 'modely'[base_amount]), [m] > 10)
+EVALUATE SELECTCOLUMNS(SUMMARIZECOLUMNS('modely'[account_type], "m", 'modely'[base_amount]), "zz", 'modely'[account_type], "m2", [m] * 2)
+EVALUATE TOPN(0, SUMMARIZECOLUMNS('modely'[account_type], "m", 'modely'[base_amount]), [m])

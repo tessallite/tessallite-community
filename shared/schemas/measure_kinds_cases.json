@@ -1,0 +1,335 @@
+{
+  "description": "Truth table for the three measure properties (backing, time, derivation). Read by shared/schemas/measure_kinds.py tests and by the TypeScript mirror tests. Edit here only.",
+  "derivation_tokens": {
+    "plain": "standard",
+    "calculated": "calculated",
+    "composite": "composite"
+  },
+  "backing_token_on_import": "physical",
+  "predicate_cases": [
+    {
+      "case": "physical, standard, plain",
+      "measure": {
+        "name": "amount",
+        "measure_type": "standard",
+        "source_column_id": "11111111-1111-1111-1111-111111111111",
+        "user_defined_attribute_id": null,
+        "variant_kind": null,
+        "variant_of_measure_id": null,
+        "expression": null
+      },
+      "expect": {
+        "is_calculated": false,
+        "is_composite": false,
+        "is_derived": false,
+        "is_uda_backed": false,
+        "is_time_variant": false,
+        "is_plain_physical_standard": true
+      }
+    },
+    {
+      "case": "user-defined attribute, standard, plain",
+      "measure": {
+        "name": "net_amount",
+        "measure_type": "standard",
+        "source_column_id": null,
+        "user_defined_attribute_id": "22222222-2222-2222-2222-222222222222",
+        "variant_kind": null,
+        "variant_of_measure_id": null,
+        "expression": null
+      },
+      "expect": {
+        "is_calculated": false,
+        "is_composite": false,
+        "is_derived": false,
+        "is_uda_backed": true,
+        "is_time_variant": false,
+        "is_plain_physical_standard": false
+      }
+    },
+    {
+      "case": "physical, time variant, plain",
+      "measure": {
+        "name": "amount_prior_year",
+        "measure_type": "standard",
+        "source_column_id": "11111111-1111-1111-1111-111111111111",
+        "user_defined_attribute_id": null,
+        "variant_kind": "prior_year",
+        "variant_of_measure_id": "33333333-3333-3333-3333-333333333333",
+        "expression": null
+      },
+      "expect": {
+        "is_calculated": false,
+        "is_composite": false,
+        "is_derived": false,
+        "is_uda_backed": false,
+        "is_time_variant": true,
+        "is_plain_physical_standard": false
+      }
+    },
+    {
+      "case": "time variant with no column of its own",
+      "measure": {
+        "name": "amount_ytd",
+        "measure_type": "standard",
+        "source_column_id": null,
+        "user_defined_attribute_id": null,
+        "variant_kind": "ytd",
+        "variant_of_measure_id": "33333333-3333-3333-3333-333333333333",
+        "expression": null
+      },
+      "expect": {
+        "is_calculated": false,
+        "is_composite": false,
+        "is_derived": false,
+        "is_uda_backed": false,
+        "is_time_variant": true,
+        "is_plain_physical_standard": false
+      }
+    },
+    {
+      "case": "user-defined attribute, time variant, plain",
+      "measure": {
+        "name": "net_amount_prior_year",
+        "measure_type": "standard",
+        "source_column_id": null,
+        "user_defined_attribute_id": "22222222-2222-2222-2222-222222222222",
+        "variant_kind": "prior_year",
+        "variant_of_measure_id": "33333333-3333-3333-3333-333333333333",
+        "expression": null
+      },
+      "expect": {
+        "is_calculated": false,
+        "is_composite": false,
+        "is_derived": false,
+        "is_uda_backed": true,
+        "is_time_variant": true,
+        "is_plain_physical_standard": false
+      }
+    },
+    {
+      "case": "calculated",
+      "measure": {
+        "name": "margin_pct",
+        "measure_type": "calculated",
+        "source_column_id": null,
+        "user_defined_attribute_id": null,
+        "variant_kind": null,
+        "variant_of_measure_id": null,
+        "expression": "measure(\"a\") / measure(\"b\")"
+      },
+      "expect": {
+        "is_calculated": true,
+        "is_composite": false,
+        "is_derived": true,
+        "is_uda_backed": false,
+        "is_time_variant": false,
+        "is_plain_physical_standard": false
+      }
+    },
+    {
+      "case": "composite",
+      "measure": {
+        "name": "group_revenue",
+        "measure_type": "composite",
+        "source_column_id": null,
+        "user_defined_attribute_id": null,
+        "variant_kind": null,
+        "variant_of_measure_id": null,
+        "expression": null
+      },
+      "expect": {
+        "is_calculated": false,
+        "is_composite": true,
+        "is_derived": true,
+        "is_uda_backed": false,
+        "is_time_variant": false,
+        "is_plain_physical_standard": false
+      }
+    },
+    {
+      "case": "measure type omitted is plain",
+      "measure": {
+        "name": "legacy",
+        "source_column_id": "11111111-1111-1111-1111-111111111111"
+      },
+      "expect": {
+        "is_calculated": false,
+        "is_composite": false,
+        "is_derived": false,
+        "is_uda_backed": false,
+        "is_time_variant": false,
+        "is_plain_physical_standard": true
+      }
+    },
+    {
+      "case": "time variant marked by its base reference alone",
+      "measure": {
+        "name": "amount_lag",
+        "measure_type": "standard",
+        "source_column_id": "11111111-1111-1111-1111-111111111111",
+        "variant_of_measure_id": "33333333-3333-3333-3333-333333333333"
+      },
+      "expect": {
+        "is_calculated": false,
+        "is_composite": false,
+        "is_derived": false,
+        "is_uda_backed": false,
+        "is_time_variant": true,
+        "is_plain_physical_standard": false
+      }
+    }
+  ],
+  "import_cases": [
+    {
+      "case": "declared tokens are kept",
+      "row": {
+        "name": "a",
+        "measure_type": "calculated",
+        "source_column_id": null,
+        "user_defined_attribute_id": null,
+        "variant_kind": null,
+        "variant_of_measure_id": null,
+        "expression": "x"
+      },
+      "accept_backing_token": true,
+      "result": "calculated"
+    },
+    {
+      "case": "declared token, letter case normalised",
+      "row": {
+        "name": "a",
+        "measure_type": "Standard",
+        "source_column_id": "11111111-1111-1111-1111-111111111111",
+        "user_defined_attribute_id": null,
+        "variant_kind": null,
+        "variant_of_measure_id": null,
+        "expression": null
+      },
+      "accept_backing_token": false,
+      "result": "standard"
+    },
+    {
+      "case": "omitted token is plain",
+      "row": {
+        "name": "a",
+        "measure_type": null,
+        "source_column_id": "11111111-1111-1111-1111-111111111111"
+      },
+      "accept_backing_token": false,
+      "result": "standard"
+    },
+    {
+      "case": "physical with a source column becomes plain on import",
+      "row": {
+        "name": "avg_transaction",
+        "measure_type": "physical",
+        "source_column_id": "11111111-1111-1111-1111-111111111111",
+        "user_defined_attribute_id": null,
+        "variant_kind": null,
+        "variant_of_measure_id": null,
+        "expression": null
+      },
+      "accept_backing_token": true,
+      "result": "standard"
+    },
+    {
+      "case": "physical time variant with a source column becomes plain on import",
+      "row": {
+        "name": "v",
+        "measure_type": "physical",
+        "source_column_id": "11111111-1111-1111-1111-111111111111",
+        "user_defined_attribute_id": null,
+        "variant_kind": "prior_year",
+        "variant_of_measure_id": "33333333-3333-3333-3333-333333333333",
+        "expression": null
+      },
+      "accept_backing_token": true,
+      "result": "standard"
+    },
+    {
+      "case": "physical without a source column is refused",
+      "row": {
+        "name": "orphan",
+        "measure_type": "physical",
+        "source_column_id": null,
+        "user_defined_attribute_id": null,
+        "variant_kind": null,
+        "variant_of_measure_id": null,
+        "expression": null
+      },
+      "accept_backing_token": true,
+      "error_names": "orphan"
+    },
+    {
+      "case": "physical on a user-defined attribute is refused",
+      "row": {
+        "name": "net_amount",
+        "measure_type": "physical",
+        "source_column_id": "11111111-1111-1111-1111-111111111111",
+        "user_defined_attribute_id": "22222222-2222-2222-2222-222222222222",
+        "variant_kind": null,
+        "variant_of_measure_id": null,
+        "expression": null
+      },
+      "accept_backing_token": true,
+      "error_names": "net_amount"
+    },
+    {
+      "case": "physical with an expression is refused",
+      "row": {
+        "name": "ratio",
+        "measure_type": "physical",
+        "source_column_id": "11111111-1111-1111-1111-111111111111",
+        "user_defined_attribute_id": null,
+        "variant_kind": null,
+        "variant_of_measure_id": null,
+        "expression": "a/b"
+      },
+      "accept_backing_token": true,
+      "error_names": "ratio"
+    },
+    {
+      "case": "physical is refused by the create and update API",
+      "row": {
+        "name": "amount",
+        "measure_type": "physical",
+        "source_column_id": "11111111-1111-1111-1111-111111111111",
+        "user_defined_attribute_id": null,
+        "variant_kind": null,
+        "variant_of_measure_id": null,
+        "expression": null
+      },
+      "accept_backing_token": false,
+      "error_names": "amount"
+    },
+    {
+      "case": "an unknown token is refused on import",
+      "row": {
+        "name": "odd",
+        "measure_type": "variant",
+        "source_column_id": "11111111-1111-1111-1111-111111111111",
+        "user_defined_attribute_id": null,
+        "variant_kind": null,
+        "variant_of_measure_id": null,
+        "expression": null
+      },
+      "accept_backing_token": true,
+      "error_names": "odd"
+    },
+    {
+      "case": "an alias is refused",
+      "row": {
+        "name": "odd",
+        "measure_type": "calc",
+        "source_column_id": "11111111-1111-1111-1111-111111111111",
+        "user_defined_attribute_id": null,
+        "variant_kind": null,
+        "variant_of_measure_id": null,
+        "expression": null
+      },
+      "accept_backing_token": true,
+      "error_names": "odd"
+    }
+  ]
+}

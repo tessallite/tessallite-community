@@ -1,0 +1,12 @@
+DEFINE
+	VAR __DS0Core = 
+		SUMMARIZECOLUMNS('modely'[event_type], "net_amount", 'modely'[net_amount])
+
+	VAR __DS0BodyLimited = 
+		TOPN(1002, __DS0Core, 'modely'[event_type], 1)
+
+EVALUATE
+	__DS0BodyLimited
+
+ORDER BY
+	'modely'[event_type]

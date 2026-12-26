@@ -1,0 +1,6 @@
+{
+  "cached_clients": 32,
+  "thinking_models": ["gemini-2.5", "gemini-3"],
+  "minimum_thinking_tokens": 128,
+  "maximum_thinking_tokens": 8192
+}

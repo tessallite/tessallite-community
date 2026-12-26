@@ -1,0 +1,267 @@
+<?xml version="1.0" ?>
+<Schema xmlns="http://schemas.microsoft.com/ado/2008/09/edm" xmlns:edm_annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:bi="http://schemas.microsoft.com/sqlbi/2010/10/edm/extensions" bi:Version="2.0" Namespace="Sandbox">
+ <EntityContainer Name="Sandbox">
+  <EntitySet Name="Product" EntityType="Sandbox.Product">
+   <bi:EntitySet/>
+  </EntitySet>
+  <EntitySet Name="Date" EntityType="Sandbox.Date">
+   <bi:EntitySet/>
+  </EntitySet>
+  <EntitySet Name="Sales" EntityType="Sandbox.Sales">
+   <bi:EntitySet/>
+  </EntitySet>
+  <AssociationSet Name="Sales_Product_Product_ProductKey" Association="Sandbox.Sales_Product_Product_ProductKey">
+   <End EntitySet="Sales"/>
+   <End EntitySet="Product"/>
+   <bi:AssociationSet/>
+  </AssociationSet>
+  <AssociationSet Name="Sales_Date_Date_Date" Association="Sandbox.Sales_Date_Date_Date">
+   <End EntitySet="Sales"/>
+   <End EntitySet="Date"/>
+   <bi:AssociationSet/>
+  </AssociationSet>
+  <bi:EntityContainer Caption="Ref" Culture="en-US" PreferOrdinalStringEquality="true">
+   <bi:CompareOptions IgnoreCase="true"/>
+   <bi:ModelCapabilities>
+    <bi:DiscourageCompositeModels>0</bi:DiscourageCompositeModels>
+    <bi:EncourageIsEmptyDAXFunctionUsage>true</bi:EncourageIsEmptyDAXFunctionUsage>
+    <bi:QueryBatching>1</bi:QueryBatching>
+    <bi:Variables>1</bi:Variables>
+    <bi:InOperator>1</bi:InOperator>
+    <bi:TableConstructor>1</bi:TableConstructor>
+    <bi:ExecutionMetrics>1</bi:ExecutionMetrics>
+    <bi:VirtualColumns>1</bi:VirtualColumns>
+    <bi:VisualCalculations>1</bi:VisualCalculations>
+    <bi:DAXFunctions>
+     <bi:SummarizeColumns>1</bi:SummarizeColumns>
+     <bi:SubstituteWithIndex>1</bi:SubstituteWithIndex>
+     <bi:LeftOuterJoin>1</bi:LeftOuterJoin>
+     <bi:StringMinMax>1</bi:StringMinMax>
+     <bi:BinaryMinMax>1</bi:BinaryMinMax>
+     <bi:VariantMinxMaxx>1</bi:VariantMinxMaxx>
+     <bi:TreatAs>1</bi:TreatAs>
+     <bi:Error>1</bi:Error>
+     <bi:SampleAxisWithLocalMinMax>1</bi:SampleAxisWithLocalMinMax>
+     <bi:SampleCartesianPointsByCover>1</bi:SampleCartesianPointsByCover>
+     <bi:OptimizedNotInOperator>1</bi:OptimizedNotInOperator>
+     <bi:NonVisual>1</bi:NonVisual>
+     <bi:IsAfter>1</bi:IsAfter>
+     <bi:FormatByLocale>1</bi:FormatByLocale>
+    </bi:DAXFunctions>
+   </bi:ModelCapabilities>
+  </bi:EntityContainer>
+ </EntityContainer>
+ <EntityType Name="Product">
+  <Key>
+   <PropertyRef Name="RowNumber_2662979B_1795_4F74_8F37_6A1BA8059B61"/>
+  </Key>
+  <Property Name="RowNumber_2662979B_1795_4F74_8F37_6A1BA8059B61" Type="Int64" Nullable="false">
+   <bi:Property Caption="RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61" Hidden="true" ReferenceName="RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61" Contents="RowNumber" Stability="RowNumber">
+    <bi:Statistics DistinctValueCount="3">
+     <bi:MinValue>0</bi:MinValue>
+     <bi:MaxValue>2</bi:MaxValue>
+    </bi:Statistics>
+   </bi:Property>
+  </Property>
+  <Property Name="ProductKey" Type="Int64" Nullable="false">
+   <bi:Property Hidden="true">
+    <bi:Statistics DistinctValueCount="3">
+     <bi:MinValue>1</bi:MinValue>
+     <bi:MaxValue>3</bi:MaxValue>
+    </bi:Statistics>
+   </bi:Property>
+  </Property>
+  <Property Name="Category" Type="String" MaxLength="Max" Unicode="true" FixedLength="false">
+   <Documentation>
+    <Summary>Product category</Summary>
+   </Documentation>
+   <bi:Property>
+    <bi:Statistics DistinctValueCount="2" StringValueMaxLength="5">
+     <bi:MinValue>Bikes</bi:MinValue>
+     <bi:MaxValue>Gear</bi:MaxValue>
+    </bi:Statistics>
+   </bi:Property>
+  </Property>
+  <Property Name="Product_Name" Type="String" MaxLength="Max" Unicode="true" FixedLength="false">
+   <bi:Property Caption="Product Name" ReferenceName="Product Name">
+    <bi:Statistics DistinctValueCount="3" StringValueMaxLength="8">
+     <bi:MinValue>Helmet</bi:MinValue>
+     <bi:MaxValue>Road</bi:MaxValue>
+    </bi:Statistics>
+   </bi:Property>
+  </Property>
+  <bi:EntityType>
+   <bi:Statistics RowCount="3"/>
+  </bi:EntityType>
+ </EntityType>
+ <EntityType Name="Date">
+  <Key>
+   <PropertyRef Name="Date2"/>
+  </Key>
+  <Property Name="RowNumber_2662979B_1795_4F74_8F37_6A1BA8059B61" Type="Int64" Nullable="false">
+   <bi:Property Caption="RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61" Hidden="true" ReferenceName="RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61" Contents="RowNumber" Stability="RowNumber">
+    <bi:Statistics DistinctValueCount="3">
+     <bi:MinValue>0</bi:MinValue>
+     <bi:MaxValue>2</bi:MaxValue>
+    </bi:Statistics>
+   </bi:Property>
+  </Property>
+  <Property Name="Date2" Type="DateTime" Nullable="false">
+   <bi:Property Caption="Date" ReferenceName="Date" FormatString="yyyy\-MM\-dd">
+    <bi:Statistics DistinctValueCount="3">
+     <bi:MinValue>2024-01-15T00:00:00</bi:MinValue>
+     <bi:MaxValue>2025-01-15T00:00:00</bi:MaxValue>
+    </bi:Statistics>
+   </bi:Property>
+  </Property>
+  <Property Name="Year" Type="Int64">
+   <bi:Property DefaultAggregateFunction="None">
+    <bi:Statistics DistinctValueCount="2">
+     <bi:MinValue>2024</bi:MinValue>
+     <bi:MaxValue>2025</bi:MaxValue>
+    </bi:Statistics>
+   </bi:Property>
+  </Property>
+  <Property Name="Month" Type="String" MaxLength="Max" Unicode="true" FixedLength="false">
+   <bi:Property>
+    <bi:OrderBy>
+     <bi:PropertyRef Name="MonthNo"/>
+    </bi:OrderBy>
+    <bi:Statistics DistinctValueCount="2" StringValueMaxLength="3">
+     <bi:MinValue>Jan</bi:MinValue>
+     <bi:MaxValue>Feb</bi:MaxValue>
+    </bi:Statistics>
+   </bi:Property>
+  </Property>
+  <Property Name="MonthNo" Type="Int64">
+   <bi:Property Hidden="true" DefaultAggregateFunction="None">
+    <bi:Statistics DistinctValueCount="2">
+     <bi:MinValue>1</bi:MinValue>
+     <bi:MaxValue>2</bi:MaxValue>
+    </bi:Statistics>
+   </bi:Property>
+  </Property>
+  <bi:EntityType Contents="Time">
+   <bi:Hierarchy Name="Calendar">
+    <bi:Level Name="Year">
+     <bi:Source>
+      <bi:PropertyRef Name="Year"/>
+     </bi:Source>
+    </bi:Level>
+    <bi:Level Name="Month">
+     <bi:Source>
+      <bi:PropertyRef Name="Month"/>
+     </bi:Source>
+    </bi:Level>
+   </bi:Hierarchy>
+   <bi:Statistics RowCount="3"/>
+  </bi:EntityType>
+ </EntityType>
+ <EntityType Name="Sales">
+  <Key>
+   <PropertyRef Name="RowNumber_2662979B_1795_4F74_8F37_6A1BA8059B61"/>
+  </Key>
+  <Property Name="RowNumber_2662979B_1795_4F74_8F37_6A1BA8059B61" Type="Int64" Nullable="false">
+   <bi:Property Caption="RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61" Hidden="true" ReferenceName="RowNumber-2662979B-1795-4F74-8F37-6A1BA8059B61" Contents="RowNumber" Stability="RowNumber">
+    <bi:Statistics DistinctValueCount="4">
+     <bi:MinValue>0</bi:MinValue>
+     <bi:MaxValue>3</bi:MaxValue>
+    </bi:Statistics>
+   </bi:Property>
+  </Property>
+  <Property Name="OrderDate" Type="DateTime">
+   <bi:Property>
+    <bi:Statistics DistinctValueCount="3">
+     <bi:MinValue>2024-01-15T00:00:00</bi:MinValue>
+     <bi:MaxValue>2025-01-15T00:00:00</bi:MaxValue>
+    </bi:Statistics>
+   </bi:Property>
+  </Property>
+  <Property Name="ProductKey" Type="Int64">
+   <bi:Property Hidden="true">
+    <bi:Statistics DistinctValueCount="3">
+     <bi:MinValue>1</bi:MinValue>
+     <bi:MaxValue>3</bi:MaxValue>
+    </bi:Statistics>
+   </bi:Property>
+  </Property>
+  <Property Name="Amount" Type="Decimal" Precision="19" Scale="4">
+   <bi:Property FormatString="\$#,0.00">
+    <bi:Statistics DistinctValueCount="4">
+     <bi:MinValue>40</bi:MinValue>
+     <bi:MaxValue>250</bi:MaxValue>
+    </bi:Statistics>
+   </bi:Property>
+  </Property>
+  <Property Name="Qty" Type="Int64">
+   <bi:Property>
+    <bi:Statistics DistinctValueCount="3">
+     <bi:MinValue>1</bi:MinValue>
+     <bi:MaxValue>4</bi:MaxValue>
+    </bi:Statistics>
+   </bi:Property>
+  </Property>
+  <Property Name="Rate" Type="Double">
+   <bi:Property>
+    <bi:Statistics DistinctValueCount="4">
+     <bi:MinValue>2.5E-1</bi:MinValue>
+     <bi:MaxValue>1.5</bi:MaxValue>
+    </bi:Statistics>
+   </bi:Property>
+  </Property>
+  <Property Name="Shipped" Type="Boolean">
+   <bi:Property>
+    <bi:Statistics DistinctValueCount="2">
+     <bi:MinValue>false</bi:MinValue>
+     <bi:MaxValue>true</bi:MaxValue>
+    </bi:Statistics>
+   </bi:Property>
+  </Property>
+  <Property Name="Total_Sales" Type="Decimal" Precision="19" Scale="4">
+   <Documentation>
+    <Summary>Sum of amount</Summary>
+   </Documentation>
+   <bi:Measure Caption="Total Sales" ReferenceName="Total Sales" FormatString="\$#,0.00">
+    <bi:ContainsDetailRows>false</bi:ContainsDetailRows>
+    <bi:DistributiveBy AggregationKind="Sum">
+     <bi:EntityRef Name="Sales"/>
+    </bi:DistributiveBy>
+   </bi:Measure>
+  </Property>
+  <Property Name="Units" Type="Int64">
+   <bi:Measure>
+    <bi:ContainsDetailRows>false</bi:ContainsDetailRows>
+    <bi:DistributiveBy AggregationKind="Sum">
+     <bi:EntityRef Name="Sales"/>
+    </bi:DistributiveBy>
+   </bi:Measure>
+  </Property>
+  <Property Name="Avg_Rate" Type="Double">
+   <bi:Measure Caption="Avg Rate" Hidden="true" ReferenceName="Avg Rate">
+    <bi:ContainsDetailRows>false</bi:ContainsDetailRows>
+   </bi:Measure>
+  </Property>
+  <NavigationProperty Name="Product_ProductKey" Relationship="Sandbox.Sales_Product_Product_ProductKey" FromRole="Sales_ProductKey" ToRole="Product_ProductKey">
+   <bi:NavigationProperty/>
+  </NavigationProperty>
+  <NavigationProperty Name="Date_Date" Relationship="Sandbox.Sales_Date_Date_Date" FromRole="Sales_OrderDate" ToRole="Date_Date">
+   <bi:NavigationProperty/>
+  </NavigationProperty>
+  <bi:EntityType>
+   <bi:DisplayFolders>
+    <bi:DisplayFolder Name="Volume">
+     <bi:PropertyRef Name="Units"/>
+    </bi:DisplayFolder>
+   </bi:DisplayFolders>
+   <bi:Statistics RowCount="4"/>
+  </bi:EntityType>
+ </EntityType>
+ <Association Name="Sales_Product_Product_ProductKey">
+  <End Role="Sales_ProductKey" Type="Sandbox.Sales" Multiplicity="*"/>
+  <End Role="Product_ProductKey" Type="Sandbox.Product" Multiplicity="0..1"/>
+ </Association>
+ <Association Name="Sales_Date_Date_Date">
+  <End Role="Sales_OrderDate" Type="Sandbox.Sales" Multiplicity="*"/>
+  <End Role="Date_Date" Type="Sandbox.Date" Multiplicity="0..1"/>
+ </Association>
+</Schema>

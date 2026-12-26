@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Excel Catalogues per Fact Group — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Integrations</span> / <span>Excel Catalogues per Fact Group</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">analyst</span><span class="updated">Updated 2026-10-15</span></div>
+    <h1>Excel Catalogues per Fact Group</h1>
+<h2 id="what-this-covers">What this covers</h2>
+<p>A model with several fact groups appears in Excel and other XMLA tools as several catalogues: one for the whole model and one for each fact group. This article explains what each catalogue holds, how they are named, which one to connect to, and what the related refusals mean.</p>
+<h2 id="the-idea">The idea</h2>
+<p>A PivotTable lets you drag any field next to any measure. In a model with several lines of figures, many of those combinations have no meaning: a target set by month and region cannot be shown by merchant. In the whole-model catalogue such a combination is refused when you drop the field.</p>
+<p>A fact group catalogue shows one line only: its measures and the fields those measures can be shown by. Everything in its field list works with everything else in it, so the PivotTable behaves like one over a single-fact model.</p>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>Catalogue</th>
+<th>Holds</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Whole model</td>
+<td>Every measure and field you are allowed to see</td>
+<td>Comparing lines on the fields they share, for example payments against targets by month</td>
+</tr>
+<tr>
+<td>One fact group</td>
+<td>That group's measures and the fields they can be shown by</td>
+<td>Detailed analysis of one line, down to its own fields</td>
+</tr>
+</tbody>
+</table></div>
+<p>The catalogues are views of the same deployed model. The numbers, the security rules and your persona's limits are the same through every one of them.</p>
+<p>Shared fields, such as Region, can group figures from several fact groups. In the whole-model catalogue, the field lists the values visible to you across those groups. In a fact group's catalogue, it lists only that group's values. A region present in actuals but absent from budget has an empty budget figure; it does not disappear from the comparison. Values hidden by your security rules do not appear.</p>
+<h2 id="how-the-catalogues-are-named">How the catalogues are named</h2>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>View</th>
+<th>Catalogue name</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Whole model</td>
+<td><code>tenant__project__model</code></td>
+<td><code>acme__p1__modelz</code></td>
+</tr>
+<tr>
+<td>One fact group</td>
+<td><code>tenant__project__model__factgroup</code></td>
+<td><code>acme__p1__modelz__payments</code></td>
+</tr>
+<tr>
+<td>A persona's view</td>
+<td><code>tenant__project__model__persona</code></td>
+<td><code>acme__p1__modelz__analyst</code></td>
+</tr>
+<tr>
+<td>A persona's view of one fact group</td>
+<td><code>tenant__project__model__persona__factgroup</code></td>
+<td><code>acme__p1__modelz__analyst__payments</code></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>The cube inside each catalogue has the catalogue's name.</li>
+<li>The description says it in words, for example <em>Model Z Payments (Analyst)</em>.</li>
+<li>A model with one fact group is listed exactly as before: the whole model and its persona views, nothing more.</li>
+<li>The list is always in the same order: the whole model, its fact groups, then each persona with its fact groups.</li>
+<li>A persona's list holds only the fact groups that persona has at least one measure of. A group it cannot use is not listed and cannot be reached by typing its name.</li>
+</ul>
+<h2 id="connect-to-a-fact-group-catalogue">Connect to a fact group catalogue</h2>
+<ol>
+<li>Follow the <a href="excel-xmla-connection-guide.html">Excel XMLA Connection Guide</a> up to the database list.</li>
+<li>Choose the catalogue of the fact group, for example <code>acme__p1__modelz__payments</code>, and its cube.</li>
+<li>Build the PivotTable. The field list holds that group's measures and fields only.</li>
+</ol>
+<p>A workbook can hold several connections. A common layout is one sheet per fact group for detail, and one sheet on the whole-model catalogue for the comparison between lines.</p>
+<h2 id="what-can-go-wrong">What can go wrong</h2>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>Message or symptom</th>
+<th>Cause</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Model metadata is temporarily unavailable. Retry the request; Tessallite did not return an incomplete catalogue."</td>
+<td>Tessallite could not read the model's field list at that moment. It shows no list instead of a partial one, so a missing field is never mistaken for a field that does not exist.</td>
+<td>Refresh or reconnect. If the message stays, tell your administrator.</td>
+</tr>
+<tr>
+<td>"Catalog not found" for a fact group name</td>
+<td>The persona you connect as has no measure of that group, or the group was renamed</td>
+<td>Pick the catalogue from the list instead of typing it. Ask the modeller if a group you expect is missing.</td>
+</tr>
+<tr>
+<td>"Catalog ... is ambiguous: it fits more than one view of the model (...). Give the persona and the fact group different names."</td>
+<td>A persona and a fact group of the same model have the same name, so one catalogue name stands for two views</td>
+<td>The modeller renames the persona or the fact group. Tessallite does not guess between them.</td>
+</tr>
+<tr>
+<td>A saved workbook points at a catalogue that is no longer listed</td>
+<td>The fact group was removed or renamed in a later deployed version</td>
+<td>Reconnect the workbook to the catalogue with the new name.</td>
+</tr>
+<tr>
+<td>In the whole-model catalogue, a field dropped next to a measure is refused with "The measures [list] are not available by the dimensions [list] in model [name]."</td>
+<td>The measure is not recorded by that field</td>
+<td>Use a field the lines share, or open the fact group's own catalogue. See <a href="../querying/questions-across-fact-groups.html">Questions Across Fact Groups</a>.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="good-practice">Good practice</h2>
+<ul>
+<li>Give fact groups short, plain names. The name becomes part of the catalogue name users see.</li>
+<li>Keep persona names and fact group names different within a model.</li>
+<li>Use the fact group catalogue for everyday PivotTables on one line. Use the whole-model catalogue when the purpose is the comparison.</li>
+<li>After a fact group is renamed, tell workbook owners: a catalogue name is saved in each workbook connection.</li>
+</ul>
+<h2 id="related">Related</h2>
+<ul>
+<li><a href="excel-xmla-connection-guide.html">Excel XMLA Connection Guide</a></li>
+<li><a href="../querying/questions-across-fact-groups.html">Questions Across Fact Groups</a></li>
+<li><a href="../modelling/fact-groups-and-drill-across.html">Fact Groups and Drill-Across</a></li>
+<li><a href="excel-pivottable-features.html">Excel PivotTable Features</a></li>
+</ul>
+    <nav class="page-nav"><a href="excel-xmla-connection-guide.html" class="page-nav-btn prev">&larr; Excel XMLA Connection Guide</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="excel-pivottable-features.html" class="page-nav-btn next">Excel PivotTable Features &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>
