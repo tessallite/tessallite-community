@@ -1,0 +1,19 @@
+DEFINE
+	VAR __H0FilterTable = 
+		TREATAS({"CREDIT"}, 'modely'[account_type])
+
+	VAR __DS0Core = 
+		SUMMARIZECOLUMNS(
+			'modely'[device_type],
+			"transaction_count", 'modely'[transaction_count],
+			"modelytransaction_count", IGNORE(CALCULATE('modely'[transaction_count], KEEPFILTERS(__H0FilterTable)))
+		)
+
+	VAR __DS0PrimaryWindowed = 
+		TOPN(1001, __DS0Core, 'modely'[device_type], 1)
+
+EVALUATE
+	__DS0PrimaryWindowed
+
+ORDER BY
+	'modely'[device_type]

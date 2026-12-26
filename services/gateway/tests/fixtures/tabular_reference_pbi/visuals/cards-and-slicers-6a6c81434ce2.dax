@@ -1,0 +1,6 @@
+EVALUATE
+	ROW(
+		"base_amount", 'modely'[base_amount],
+		"transaction_count", 'modely'[transaction_count],
+		"avg_base_amount", 'modely'[avg_base_amount]
+	)

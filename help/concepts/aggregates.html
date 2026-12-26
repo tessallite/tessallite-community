@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aggregates — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Concepts</span> / <span>Aggregates</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">modeller</span><span class="updated">Updated 2026-12-15</span></div>
+    <h1>Aggregates</h1>
+<figure class="illustration"><img class="illustration" src="../assets/illustrations/aggregate-lifecycle.svg" alt="Aggregate lifecycle state diagram: query miss leads to Optimizer scoring, then Building, Ready, Stale, Refreshing back to Ready, and Retired for unused aggregates."></figure>
+<h2>What this covers</h2>
+<p>This article explains what aggregate tables are, how they are created and maintained, when the Query Router uses them, and how the Optimizer and Scheduler manage their lifecycle.</p>
+<h2>What an aggregate is</h2>
+<p>An aggregate is a pre-computed summary table stored in a target schema. Where the fact table might contain hundreds of millions of individual transaction rows, an aggregate compresses that data into thousands of summary rows — one per unique combination of grouped dimensions. A query that previously required a full scan of the fact table can instead read a small number of aggregate rows.</p>
+<p>Aggregates are physical tables, not views. They exist in the target schema until the Optimizer retires them. Tessallite manages their creation, refresh, and deletion through the Scheduler and Optimizer services.</p>
+<h2>Grain and measures</h2>
+<p>Each aggregate is defined by two things:</p>
+<ul><li><strong>Grain</strong> — the set of dimensions at which the data was grouped. Example: {Region, Product Category, Month}.</li><li><strong>Measures</strong> — the aggregated values stored at that grain. Example: SUM(order_total), COUNT(order_id).</li></ul>
+<p>The aggregate table has one column per grain dimension and multiple columns per measure &mdash; one for each type-compatible aggregation. For example, a SUM-default measure also stores COUNT, MIN, and MAX so that queries requesting any of those stat types can route to the aggregate instead of falling back to the source. The example above would produce columns like: <code>region</code>, <code>product_category</code>, <code>month</code>, <code>order_total__sum</code>, <code>order_total__count</code>, <code>order_total__min</code>, <code>order_total__max</code>, <code>order_id__count</code>, <code>order_id__min</code>, <code>order_id__max</code>.</p>
+<h2>The aggregate lifecycle</h2>
+<div class="table-wrapper"><table><thead><tr><th>Situation</th><th>How Tessallite answers</th></tr></thead><tbody><tr><td>Initial build is pending</td><td>The router uses another eligible route until the first build succeeds.</td></tr><tr><td>An eligible summary is ready</td><td>The router can use it and reports its last successful refresh.</td></tr><tr><td>A scheduled refresh is overdue, skipped or fails</td><td>The last valid build can still answer. The result can report that it is overdue or that the latest refresh failed. Explicit freshness requirements still apply.</td></tr><tr><td>The summary is stale (invalidated)</td><td>A relevant model deployment, detected source structure change or reported source update can withdraw the old build. Queries use another eligible route, including the source, until a fresh build succeeds.</td></tr><tr><td>A refresh is running</td><td>A separate replacement can leave a valid build serving. An in-place rebuild marks the summary pending before modifying the table. While pending, it cannot answer.</td></tr><tr><td>The aggregate is disabled or retired</td><td>It cannot answer queries.</td></tr></tbody></table></div>
+<h2>Manual vs automated aggregates</h2>
+<p>Create a manual aggregate in Model Builder when you know the grain and measures a report needs. New manual aggregates are protected against automatic retirement or replacement. Change protection from the aggregate card.</p>
+<p>The Optimiser analyses recorded demand and model statistics to decide what to build within the model&#x27;s configured limits. Automatic aggregates are unprotected by default. See <a href="../modelling/use-the-ai-optimiser.html">Use the AI Optimiser</a>.</p>
+<h2>Refresh policy</h2>
+<p>Set the schedule for each aggregate in <a href="../modelling/manage-aggregate-schedules.html">Manage Aggregate Schedules</a>. To invalidate affected summaries and request fresh builds after a data load, have the load pipeline <a href="../modelling/report-source-update.html">report a source table update</a> after the load commits.</p>
+<p>For example, a daily sales summary last refreshed at 02:00 may still serve at 11:00 if the morning load sends no event. The result identifies the 02:00 build. If the pipeline reports its committed 10:00 load, the router skips that summary until a rebuild includes the new data.</p>
+<h2>Aggregates stored on another connection</h2>
+<p>An aggregate is usually stored in the source database itself. It can also be stored on another connection (a different database or engine). The rule is the same either way: an aggregate gives exactly the answer the source would give, or it does not answer.</p>
+<ul>
+<li><strong>Text.</strong> A query that filters, groups or sorts on a text field is answered from the source unless both connections were measured to compare text the same way (see <a href="../modelling/add-a-data-source.html#measured-behaviour">Measured behaviour</a>). Different databases can disagree on upper and lower case, accents, trailing spaces and sort order.</li>
+<li><strong>Empty values in a sort.</strong> Empty (NULL) values are placed as PostgreSQL places them (last when ascending, first when descending), whatever the storing database&#x27;s default.</li>
+<li><strong>Time zone.</strong> A daily or monthly roll-up of a time-zone-aware value is answered from the aggregate only when both connections were measured to fall in the same day and month (see the optional <strong>Time zone</strong> in <a href="../modelling/add-a-data-source.html#measured-behaviour">Measured behaviour</a>).</li>
+<li><strong>Numbers.</strong> See <a href="known-limitations.html#data-types-and-numbers-on-another-connection">Known limitations: data types and numbers on another connection</a>.</li>
+</ul>
+<p>The route reason on the result tells you when a query went to the source for one of these reasons.</p>
+<h2>Related</h2>
+<ul><li><a href="dimensions-and-measures.html">Dimensions and measures</a></li><li><a href="query-routing.html">Query routing</a></li><li><a href="exact-numbers.html">Exact numbers from every route</a></li><li><a href="../modelling/configure-aggregates.html">Configure aggregates</a></li><li><a href="../modelling/run-a-refresh.html">Run a refresh</a></li><li><a href="../modelling/use-the-ai-optimiser.html">Use the AI Optimizer</a></li></ul>
+<nav class="page-nav"><a href="dimensions-and-measures.html" class="page-nav-btn prev">&larr; Dimensions and Measures</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="query-routing.html" class="page-nav-btn next">Query Routing &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

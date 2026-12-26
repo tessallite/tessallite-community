@@ -1,0 +1,1 @@
+{"query": {"model_id": "{model_id}", "measures": ["max_amount", "min_amount", "avg_amount"], "dimensions": [], "sort": [], "limit": null, "where": [], "having": []}}

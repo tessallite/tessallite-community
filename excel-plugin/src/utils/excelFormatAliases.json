@@ -1,0 +1,13 @@
+{
+  "currency_eur": "#,##0.00 €",
+  "currency_gbp": "£#,##0.00",
+  "percent_1dp": "0.0%",
+  "number": "#,##0",
+  "decimal": "#,##0.00",
+  "decimal_1dp": "#,##0.0",
+  "decimal_3dp": "#,##0.000",
+  "date": "yyyy-mm-dd",
+  "datetime": "yyyy-mm-dd hh:mm:ss",
+  "time": "hh:mm:ss",
+  "quantity": "#,##0"
+}

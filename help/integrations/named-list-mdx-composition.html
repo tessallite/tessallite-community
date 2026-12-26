@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Named List MDX Composition — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Integrations</span> / <span>Named List MDX Composition</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">analyst</span><span class="updated">Updated 2026-12-21</span></div>
+    <h1>Named List MDX Composition</h1>
+<h2>What this covers</h2>
+<p>Named lists (called named sets in the underlying OLAP model) define reusable groups of dimension members. The Report Builder offers four builder types — Fixed Members, Top N, Filter, and Advanced MDX. This page explains the MDX expression that each builder type produces, how to read and hand-edit it, and how the resulting set is consumed by Excel CUBE formulas.</p>
+<h2>How named lists become MDX</h2>
+<p>Every named list ultimately resolves to an MDX set expression stored in the <code>expression</code> field. The visual builders generate this expression automatically; Advanced MDX lets you type it directly.</p>
+<div class="table-wrapper"><table><thead><tr><th>Builder type</th><th>What it does</th><th>Generated MDX pattern</th></tr></thead><tbody><tr><td>Fixed Members</td><td>Enumerates specific members by key</td><td><code>{[Dimension].[Hierarchy].[Member1], [Dimension].[Hierarchy].[Member2], ...}</code></td></tr><tr><td>Top N</td><td>Picks the top or bottom N members ranked by a measure</td><td><code>TopCount([Dimension].[Hierarchy].Members, N, [Measures].[Measure Name])</code> or <code>BottomCount(...)</code></td></tr><tr><td>Filter</td><td>Keeps members matching one or more conditions</td><td><code>Filter([Dimension].[Hierarchy].Members, [Measures].[Revenue] &gt; 1000)</code></td></tr><tr><td>Advanced MDX</td><td>Freeform expression</td><td>Whatever you type — the engine validates it at save time</td></tr></tbody></table></div>
+<p>A Fixed Members, Top N or Filter list is saved with its expression and its definition (the field, the measure, and the count or the conditions you chose in the builder). Fixed Members keeps the authored values. Calculated Top N and Filter lists are evaluated for the person asking, using their perspective and data restrictions. In a PivotTable, report filters also narrow the ranking or filter query before members are chosen. The preview, the Excel add-in formula <code>TESSALLITE.LISTBYID</code> and the add-in zones use the governed definition; Advanced MDX keeps its authored expression.</p>
+<p>Tessallite does not save or import a list of one of these three types without its definition. The message names the list and says the definition is missing. This matters when a list is created by a script through the API or comes from an imported file: send the definition (<code>builder_definition</code>) with the list, or save the list as Advanced MDX if it is an expression only.</p>
+<p>A revert is not refused for a missing definition. If you revert a list, or the model, to a version that was saved before this rule and holds such a list without its definition, the revert succeeds. Model Health then shows an alert that names the list, and the list preview shows the same message instead of an empty result. To repair the list, open it in the list editor, complete its definition and save.</p>
+<p>An Advanced MDX list has no definition. Its members show in a PivotTable and in CUBE formulas. <code>TESSALLITE.LISTBYID</code> cannot list them: the formula returns <code>#N/A</code> with the reason. The Report Builder pane asks the gateway to evaluate a published Advanced MDX list for your persona. When the complete membership belongs to one flat dimension, the pane shows the members and you can place the list in Rows, Columns or Filters. Otherwise the pane says why the list cannot be placed: access to the list is denied, the complete membership could not be retrieved, the list could not be evaluated, or its members do not form a filter on one flat dimension. The list is never placed with part of its members, and you can still insert it as a CUBESET. A list saved without its definition shows <code>#N/A</code> with the reason in <code>TESSALLITE.LISTBYID</code> and a message in the pane until it is repaired.</p>
+<p>In a hand-written expression, name the dimension, the hierarchy and the level: <code>[Dimension].[Hierarchy].[Level].Members</code>. For a plain dimension all three have the same name, for example <code>[Customer].[Customer].[Customer].Members</code>. This means every customer, without the total, in every OLAP tool. The short form <code>[Customer].Members</code> puts no members on a PivotTable axis. A Top N or Filter list saved in the list editor before the builders wrote the full form keeps the short form in its expression: open it in the list editor and save it once, then save and deploy the model, and it works in a PivotTable.</p>
+<h2>Fixed Members</h2>
+<p>Fixed Members is the simplest builder. You pick dimension members from a list, and Tessallite wraps them in an MDX set literal.</p>
+<p><strong>Example:</strong> A named list called &quot;Top Regions&quot; containing three specific regions:</p>
+<pre><code>{[Region].[Region].[North America],
+ [Region].[Region].[Europe],
+ [Region].[Region].[Asia Pacific]}</code></pre>
+<p>This expression is static — it always returns the same three members regardless of underlying data changes. Use Fixed Members when the list is curated by a human and should not change automatically.</p>
+<h2>Top N (Dynamic)</h2>
+<p>Top N selects the N highest- or lowest-ranked members by a measure. The result changes when the data changes — if a new region overtakes an existing one, it appears in the list on the next query.</p>
+<p>A generated Top N list cannot use a dimension and measure with the same name. Tessallite refuses the ambiguous definition and names both fields. Rename one field, select its new name in the list, and save the list again. Save and deploy the model to publish the corrected definition.</p>
+<p><strong>Example:</strong> Top 5 products by revenue:</p>
+<pre><code>TopCount(
+  [Category].[Category].Members,
+  5,
+  [Measures].[Total Revenue]
+)</code></pre>
+<p>For bottom-ranking (e.g. worst-performing stores), the builder uses <code>BottomCount</code>:</p>
+<pre><code>BottomCount(
+  [Store].[Store].Members,
+  10,
+  [Measures].[Profit Margin]
+)</code></pre>
+<h2>Filter</h2>
+<p>Filter keeps every member that satisfies one or more conditions. Use it when &quot;top N&quot; is too rigid — for example, &quot;all products with revenue above $10,000&quot; regardless of how many there are.</p>
+<p><strong>Example:</strong> Customers with order count above 50:</p>
+<pre><code>Filter(
+  [Customer].[Customer].Members,
+  [Measures].[Order Count] &gt; 50
+)</code></pre>
+<p>Multiple conditions are combined with <code>AND</code>:</p>
+<pre><code>Filter(
+  [Customer].[Customer].Members,
+  [Measures].[Order Count] &gt; 50
+    AND [Measures].[Total Revenue] &gt; 10000
+)</code></pre>
+<h2>Advanced MDX</h2>
+<p>Advanced MDX accepts any valid MDX set expression. Use it when the visual builders cannot express what you need — for example, a CrossJoin, an Except, or a time-relative calculation.</p>
+<p><strong>Common patterns:</strong></p>
+<p>Cross-join two dimensions:</p>
+<pre><code>CrossJoin(
+  {[Region].[Region].[North America], [Region].[Region].[Europe]},
+  [Category].[Category].[Category].Members
+)</code></pre>
+<p>Exclude specific members:</p>
+<pre><code>Except(
+  [Category].[Category].[Category].Members,
+  {[Category].[Category].[Discontinued]}
+)</code></pre>
+<p>Last 12 months:</p>
+<pre><code>LastPeriods(12, [Calendar].[Calendar].[Month].&amp;[2026].&amp;[5])</code></pre>
+<h2>How named lists appear in CUBE formulas</h2>
+<p><strong>Insert as CUBESET</strong> in the Report Builder writes one of three layouts, starting at the selected cell. The examples start in A1 and use the connection name <code>Tessallite</code>.</p>
+<p>If the MDX name exceeds 255 characters after brackets are added and closing brackets doubled, Excel reads the full expression from a text cell below the inserted formulas. Keep that cell intact. For an Advanced MDX list starting in A1, the helper is in A2. For three ranked members, it is in A5. The add-in asks before replacing existing content there.</p>
+<p><strong>Advanced MDX list.</strong> One cell names the published set; Excel evaluates it through your connection:</p>
+<div class="table-wrapper"><table><thead><tr><th>Cell</th><th>Formula</th></tr></thead><tbody><tr><td>A1</td><td><code>=CUBESET(&quot;Tessallite&quot;,&quot;[Top Regions]&quot;,&quot;Top Regions&quot;)</code></td></tr></tbody></table></div>
+<p>To show its members, add <code>=CUBERANKEDMEMBER(&quot;Tessallite&quot;,$A$1,1)</code>, <code>=CUBERANKEDMEMBER(&quot;Tessallite&quot;,$A$1,2)</code> and so on in empty cells, leaving any helper cell intact.</p>
+<p><strong>Fixed Members, Top N or Filter list.</strong> The published set by name, followed by one <code>CUBERANKEDMEMBER</code> per member in the preview:</p>
+<div class="table-wrapper"><table><thead><tr><th>Cell</th><th>Formula</th></tr></thead><tbody><tr><td>A1</td><td><code>=CUBESET(&quot;Tessallite&quot;,&quot;[Top Regions]&quot;,&quot;Top Regions&quot;)</code></td></tr><tr><td>A2</td><td><code>=CUBERANKEDMEMBER(&quot;Tessallite&quot;,A1,1)</code></td></tr><tr><td>A3</td><td><code>=CUBERANKEDMEMBER(&quot;Tessallite&quot;,A1,2)</code></td></tr><tr><td>A4</td><td><code>=CUBERANKEDMEMBER(&quot;Tessallite&quot;,A1,3)</code></td></tr></tbody></table></div>
+<p>To add a measure column, use <code>CUBEVALUE</code> referencing the same dimension member:</p>
+<div class="table-wrapper"><table><thead><tr><th>Cell</th><th>Formula</th></tr></thead><tbody><tr><td>B2</td><td><code>=CUBEVALUE(&quot;Tessallite&quot;,&quot;[Measures].[Total Revenue]&quot;,A2)</code></td></tr><tr><td>B3</td><td><code>=CUBEVALUE(&quot;Tessallite&quot;,&quot;[Measures].[Total Revenue]&quot;,A3)</code></td></tr></tbody></table></div>
+<p><strong>SQL Named List.</strong> Select the dimension the list values belong to when the pane asks. The add-in writes native <code>CUBEMEMBER</code> cells and a live helper in the column to their right. For a list of two members inserted at A1:</p>
+<div class="table-wrapper"><table><thead><tr><th>Cell</th><th>Formula</th></tr></thead><tbody><tr><td>A1</td><td><code>=CUBESET(&quot;Tessallite&quot;,A2:A3,&quot;Chosen Accounts&quot;)</code></td></tr><tr><td>A2</td><td><code>=CUBEMEMBER(&quot;Tessallite&quot;,B2)</code></td></tr><tr><td>A3</td><td><code>=CUBEMEMBER(&quot;Tessallite&quot;,B3)</code></td></tr><tr><td>B2</td><td><code>=TESSALLITE.LISTREFS(...)</code>, which spills the member references into B2:B3</td></tr></tbody></table></div>
+<p>Keep B2:B3 free: it holds the helper's spill, and the <code>CUBEMEMBER</code> cells read their members from it. Writing over it, for example a measure in B2, removes the members of the set. Put measure columns to the right of the helper:</p>
+<div class="table-wrapper"><table><thead><tr><th>Cell</th><th>Formula</th></tr></thead><tbody><tr><td>C2</td><td><code>=CUBEVALUE(&quot;Tessallite&quot;,&quot;[Measures].[Total Revenue]&quot;,A2)</code></td></tr><tr><td>C3</td><td><code>=CUBEVALUE(&quot;Tessallite&quot;,&quot;[Measures].[Total Revenue]&quot;,A3)</code></td></tr></tbody></table></div>
+<p>The helper refreshes the member references while the add-in uses the model, persona and fact group the list was inserted with; otherwise it returns <code>#N/A</code>. If the list then has a different number of members, the helper returns <code>#N/A</code> instead of filling only part of the range: preview the list and insert it again to resize the range.</p>
+<p>The <code>CUBESET</code> recalculates on workbook refresh. For dynamic lists (Top N, Filter, calculated SQL lists), the members returned may change each time.</p>
+<h2>Validation</h2>
+<p>The engine validates the MDX expression when you save a named list:</p>
+<ul><li><strong>Syntax check:</strong> The expression must parse as a valid MDX set expression.</li><li><strong>Member resolution:</strong> Every field, hierarchy, level, measure and other named list in the expression must exist in the model you are working in. If you are signed in with a persona, only the names your persona has count, and the message is the same whether a name is hidden from you or does not exist.</li><li><strong>Evaluation:</strong> A preview query runs the expression and returns the first 100 members so you can confirm the result before saving.</li></ul>
+<p>If a name is not available, the list is not saved and the message shows every such name. For example, <code>{[Shop].[Shop].Members}</code> is refused in a model that has no Shop field. Correct the name, or add the field to the model first.</p>
+<p>The same rule applies when you revert a list or the model to an earlier version, or import a model or a project. The names are then checked against the model that is restored or imported. One list with an unknown name stops the whole revert or import, and the message names the list. To import such a file, correct the list in the model it comes from and export again. In an imported project, an older saved version that holds such a list is marked as unavailable, and the import tells you which version it is.</p>
+<h2>Who can see a named list</h2>
+<p>A named list is offered to a user only when every dimension and measure its expression references is inside that user's perspective. A Top N list ranked by a measure a perspective does not include is therefore not listed for that perspective, and a query that names it is refused with a message saying so rather than returning an empty result.</p>
+<p>When Excel runs a query, Tessallite matches names in that query to exact deployed named-list names before it checks access. Normal field names and Excel functions do not make it check unrelated lists. If one named list uses another, Tessallite checks both. If access cannot be checked, the query stops with a readable server error instead of returning empty or misleading data.</p>
+<h2>Related</h2>
+<ul><li><a href="excel-add-in.html">Tessallite Excel Add-in</a></li><li><a href="named-list-parameterisation.html">Named List Parameterisation</a></li><li><a href="../modelling/define-dimensions.html">Define Dimensions</a></li><li><a href="../modelling/define-measures.html">Define Measures</a></li></ul>
+<nav class="page-nav"><a href="excel-add-in.html" class="page-nav-btn prev">&larr; Excel Add-in</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="named-list-parameterisation.html" class="page-nav-btn next">Named List Parameterisation &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

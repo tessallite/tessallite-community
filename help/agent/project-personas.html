@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Model Personas in Agent Chat — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Agent</span> / <span>Model Personas in Agent Chat</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">tenant-admin</span><span class="updated">Updated 2026-10-09</span></div>
+    <h1>Model Personas in Agent Chat</h1>
+<h2>Model persona authority</h2>
+<p>Agent Chat uses model personas defined by model-service. Model-service owns personas, column security, matching, binding and model safety checks. Chat hosts send identities and honor its returned scope or denial.</p>
+<h2>Selected model and composite measures</h2>
+<p>Ordinary questions stay pinned to the selected model. A composite measure reads its operand models, each under that model&#x27;s own persona and security. Selecting a persona for one model does not select it for another.</p>
+<h2 id="fact-groups-belong-to-the-current-turn">Fact groups belong to the current turn</h2>
+<p>The web Agent pairs a Fact group choice with the selected model's persona when several groups exist. Composite operand models retain independent persona/group choices. Automatic retains existing caller access and supported model selection; a missing group or failed metadata blocks use rather than widening the turn.</p>
+<p>Conversation <strong>model_personas</strong> remains the persisted persona authority. Fact-group choices are optional current-message/turn context, not new conversation grants. Send, create and retry must match the current persona write barrier; grounding, describe, query, KPI, named-object and result-reuse checks receive that same context.</p>
+<p>An answer already in the conversation remains historical evidence of its original execution. Changing group does not recalculate or relabel it. A fresh access/reuse decision must qualify the requested current context; a response from an older in-flight turn is not delivered as the new context's answer.</p>
+<h2>Existing conversations</h2>
+<p>An unavailable or denied persona blocks further use; it does not become unrestricted access. Conversations with a legacy project-persona restriction require a new conversation. The project-persona API is retired.</p>
+<h2>Related</h2>
+<ul><li><a href="agent-chat.html">Agent Chat</a></li><li><a href="configure-agent.html">Configure your project agent</a></li><li><a href="../modelling/configure-personas.html">Configure model-level personas</a></li><li><a href="../modelling/column-level-security.html">Column-Level Security</a></li></ul>
+<nav class="page-nav"><a href="configure-agent.html" class="page-nav-btn prev">&larr; Configure your project agent</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="glossary-alias-map.html" class="page-nav-btn next">Author the glossary alias map &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

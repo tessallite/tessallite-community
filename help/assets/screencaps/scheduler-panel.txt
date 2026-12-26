@@ -1,0 +1,1 @@
+Screenshot of the Scheduler panel in the Model Builder with the sections Rule-based Optimisation, AI Optimiser and Aggregate Refresh. Dimensions: 1280x800px.

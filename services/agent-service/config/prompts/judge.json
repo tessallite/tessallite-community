@@ -1,0 +1,16 @@
+{
+  "rubric": "Score each section 0.0-1.0:\n\n{rubric}",
+  "history": "\n\n### B) Conversation history\n\n{history}",
+  "context": "\n\n### C) Agent context (models, grounding, glossary the planner saw)\n\n{evidence}",
+  "anchor": "\n\n### D) Date anchor (the current date the planner resolved relative dates against)\n\n## DATE ANCHOR\n{anchor_block}",
+  "orientation": "\n\n### B) Orientation metadata (no data query)\n\nUse the governed definition_receipt when present and the supplied agent context. Its model_id anchors the current conversation; topic=models uses the caller's SELECTABLE MODEL CATALOGUE. No source rows were requested. Verify the answer against the question and context, not as an empty query result.",
+  "facts": "\n\n### B2) Platform facts (computed by the platform over all {total_rows} rows — verified evidence, not produced by the assistant)\n\n{facts}",
+  "confirmed": "\n\n### Exact numeric matches\nCheck the field, row, unit and context of each occurrence.\n{matches}",
+  "display_currency": "\n\n### Display currency\nThe platform shows these columns in this currency; its symbol or code on their figures is part of the governed format, not invented: {columns}",
+  "decimals": "\n\nExact decimals encoded as strings: {columns}",
+  "data": "\n\n### B) Data returned ({total_rows} total, showing {count})\n\n{rows}",
+  "cardinality": "\n\nOutput cardinality describes returned result rows, never the count of contributing source records. A source population claim requires a governed count fact in the returned cells.",
+  "sample": "\n\n**NOTE — PARTIAL SAMPLE:** Only {count} of {total_rows} total result rows are shown above. Claims beyond this sample (peaks, tails, outliers, rankings) can be verified ONLY against the PLATFORM FACTS section, which covers all {total_rows} rows. If it does not support a claim, note it as unverifiable in your reasoning and reduce metric scores proportionally.",
+  "default_rubric": "(no rubric configured — apply your default judgement.)",
+  "no_query": "\n\n### B) No query executed. Evaluate the reply against the question, policy and available models."
+}

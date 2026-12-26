@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Query Panel — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Modelling</span> / <span>Query Panel</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">modeller</span><span class="updated">Updated 2026-10-09</span></div>
+    <h1>Query Panel</h1>
+    <h2>What this covers</h2>
+    <p>The <strong>Query</strong> panel is a SQL workbench inside Model Builder. Paste a SQL statement, choose a dialect, validate it, explain the route, or execute it against the model. Use it when you need to test the query router directly instead of building a pivot in the Measure Query Panel.</p>
+    <h2>Main controls</h2>
+    <div class="table-wrapper"><table><thead><tr><th>Control</th><th>Purpose</th></tr></thead><tbody><tr><td>SQL editor</td><td>Holds the raw query sent to the router.</td></tr><tr><td>Dialect</td><td>Tells the validator how to parse the query.</td></tr><tr><td>Force route</td><td>Optional override for source, aggregate, or pocket routing during investigation.</td></tr><tr><td>Persona</td><td>Runs the query as a selected persona so security and parameter filters can be checked.</td></tr><tr><td>Fact group</td><td>Automatic uses the governed selection owner; an explicit declared group constrains the current query.</td></tr><tr><td>Validate</td><td>Parses and checks the query without execution.</td></tr><tr><td>Explain</td><td>Shows the route and compiler trace without returning result rows.</td></tr><tr><td>Execute</td><td>Runs the query and displays rows, timing, route, and trace output. Under the result, a line states how current the data is: read live from the source, served from the result cache without another source read, or as of the time the stored summary was built (flagged when it may be behind). Combined results show Hit, Partial or Miss according to the routes of their parts.</td></tr></tbody></table></div>
+    <h2 id="current-working-context">Current working context</h2>
+<p>The paired Persona/Fact group controls use the same model selection as the <a href="model-canvas-tour.html#working-persona-and-fact-group">canvas</a>. Validate, Explain and Execute carry that context to the existing governed owner. An explicit group is a constraint, not a display filter; manual SQL that cannot bind in it is refused.</p>
+<p>Use the field names published by the deployed model throughout SQL, including in filters, grouping, aggregate arguments, and sorting. If the model publishes <code>Sales Region</code> for the source column <code>region_code</code>, write <code>"Sales Region"</code> in every clause that reads that field. Use the model name shown in your connection. If you include a schema or catalogue, it must identify that same model.</p>
+<p>Saved SQL is qualified again in the current context before run or mutation. It is not silently rewritten to remove excluded fields or replace a missing group. Scratchpad validation likewise uses the current persona and home/per-model group choices before saving; an unavailable validator or a stale verdict cannot authorize a save.</p>
+<p>After a model, principal, persona, group or deployed-version change, an older validation/result is not fresh evidence. Wait for the current verdict and run again. Loading or failed metadata does not silently switch to Automatic.</p>
+<p>When the model has measures that use other models, the panel shows a persona control for each of those models, even when Automatic works and whatever the SQL names, so a query that reads such a measure through a Named Query (for example <code>SELECT * FROM @BoardSummary</code>) can use the persona you choose. Leave a control on Automatic to let the server resolve your access, including when no persona applies; if it cannot, the query is refused with a message and you choose a persona. Execute does not wait for another model's details to load. Every persona you chose for another model is sent with each query, and the server applies it only where the query reads that model. If a chosen persona is no longer assigned to you, only queries that read that model are refused, with a message, until you choose again; your other queries keep working.</p>
+<h2>When to use it</h2>
+    <p>Use the Query panel to reproduce a BI-tool query, debug routing, compare forced routes, inspect generated SQL, and confirm row-security behavior for a persona. Use the Measure Query Panel when the question starts from one model measure and a few dimensions.</p>
+    <h2>Add up only some of the rows</h2>
+    <p>Sometimes you want a total that leaves small values out. "Sales by region, counting only payments over 100" is one example. Put the condition on the measure in <code>WHERE</code>:</p>
+<pre><code>SELECT region, SUM(sales) AS sales
+FROM shop
+WHERE sales &gt; 100
+GROUP BY region</code></pre>
+    <p>Think of a pile of receipts. <code>WHERE</code> throws away every receipt of 100 or less. Then the rest are added up for each region.</p>
+<div class="table-wrapper"><table><thead><tr><th>Region</th><th>Receipts</th><th>Without the condition</th><th>With <code>WHERE sales &gt; 100</code></th></tr></thead><tbody><tr><td>North</td><td>40, 150, 300</td><td>490</td><td>450</td></tr><tr><td>South</td><td>90, 200</td><td>290</td><td>200</td></tr></tbody></table></div>
+    <p><code>HAVING</code> asks a different question. It looks at the finished total of each region and keeps or drops the whole region: <code>HAVING SUM(sales) &gt; 300</code> keeps North (490) and drops South (290).</p>
+    <p>Write the function around each measure, as in <code>SUM(sales)</code>. Counts, closing balances and calculated measures cannot be used in <code>WHERE</code>, because a single row has no such value. Use <code>HAVING</code> for those.</p>
+    <h2>Reading the route</h2>
+    <p>The web Query Panel and Excel query trace show generated SQL and physical route details for models you can author. Viewers and embedded users see the route summary and query timings. When a query combines models, Explain shows each model's generated SQL according to your authoring access to that model.</p>
+    <p>When the source serves a query because acceleration could change the answer, the route summary names the difference or the behaviour that could not be verified. When complex SQL or time comparisons are answered in separate governed parts, the Execute API reports each part's route and any known last refresh time.</p>
+    <p>The route trace explains whether Tessallite used an aggregate, a pocket table, or the live source. If the route is unexpected, run <strong>Explain</strong> first, then use <strong>Force route</strong> only for diagnosis. A forced route is not a model setting and should not be used to hide incomplete modelling.</p>
+    <p>When the source answered, two short lines under the route chip say why the fast paths were not used: <strong>Why no aggregate was used</strong> and <strong>Why no pocket was used</strong>, each with the router's reasons in plain words (for example, <em>Not available at this level of detail</em> or <em>Table links could change the rows</em>). They appear only when the router recorded a reason.</p>
+    <h2>Saving and reusing a query</h2>
+    <p>A query you run often can be saved to the model's <strong>Saved Queries</strong> without retyping it. Give the query a name and an optional description. New saved queries are <strong>personal by default</strong>. The sharing option marks a query <strong>Shared</strong>. A teammate sees it when its SQL or DAX binds under their selected persona and they have unrestricted row access to the deployed model and every model used by its composite measures. The Saved Queries list refreshes when the working context changes. A query whose scope Tessallite cannot verify stays visible to its author.</p>
+    <p>Saved SQL uses PostgreSQL syntax. Before saving, select PostgreSQL in the editor and adjust the SQL to that syntax. Saving another declared dialect or invalid PostgreSQL SQL is refused. Play uses PostgreSQL even if the editor previously used another dialect; the governed query path still renders the SQL for the model’s source. Existing definitions are never converted by guessing their source dialect.</p>
+    <p>Select <strong>Play</strong> to open Query Panel and run the saved SQL immediately through the current governed model context.</p>
+    <p>Select <strong>Run DAX</strong> to run a saved DAX query through the Gateway and see its result tables. The query uses your current model and persona.</p>
+    <p>Changing or deleting a saved query is governed:</p>
+    <ul><li>You may always edit or delete a query <strong>you</strong> created.</li><li>Only the owner can publish a personal query or make a shared query personal again.</li><li>A <strong>Modeller</strong> (or higher) may edit or delete another user's <strong>shared</strong> query if they can see it.</li><li>A Viewer who did not create a query cannot change or delete it — the panel shows the server's message ("Only the query owner or a modeler can modify this saved query") rather than failing silently.</li></ul>
+    <p>Deleting always asks you to <strong>confirm first</strong>, because a delete cannot be undone.</p>
+    <h2>Scratchpad measures</h2>
+    <p>The <strong>Scratchpad</strong> panel, next to the Query panel in the Toolbelt, holds your own private calculations. A scratchpad measure is just a name and a SQL expression — <code>SUM(amount) / COUNT(DISTINCT customer_id)</code>, say — that you can then drop into the Measure Query Panel like any other measure. Nobody else sees your scratchpad measures, and they are not part of the deployed model, so this is the safe place to try an idea out before proposing it as a real measure.</p>
+    <p>The scratchpad needs a binding verdict before saving an expression. If validation is unavailable, retry the save. Use a name of up to 255 characters without quotation marks. A custom number format is optional and can contain up to 255 characters.</p>
+    <h3>What happens when you click Save</h3>
+    <p>Before the measure is stored, Tessallite runs your expression past the model to check that everything it mentions actually exists. Three things can happen:</p>
+    <div class="table-wrapper"><table><thead><tr><th>What you see</th><th>What it means</th><th>What to do</th></tr></thead><tbody><tr><td>The measure appears in the list</td><td>The expression checked out against the model</td><td>Nothing — go and use it</td></tr><tr><td>A message naming something in your expression, e.g. <em>unknown column <code>custmer_id</code></em></td><td>A real verdict: the expression refers to something the model does not have</td><td>Fix the expression. Saving again without changing it will fail the same way</td></tr><tr><td><em>"Your measure was not saved because the query validator could not be reached... Try saving again in a moment."</em></td><td>Nothing is wrong with your expression — the service that does the checking was momentarily unavailable and could not look at it</td><td>Wait a few seconds and click <strong>Save</strong> again</td></tr></tbody></table></div>
+    <p>That third case is worth understanding, because it looks like a failure but it is not a judgement on your work.</p>
+    <h3>Why Tessallite refuses instead of saving it anyway</h3>
+    <p>It would be easy for Tessallite to shrug and save your measure unchecked. It deliberately does not, and the reason is what happens next if it did.</p>
+    <p>An expression that does not really work does not announce itself. It does not produce an error in the pivot. It produces a <strong>column full of blanks</strong> — and a column of blanks looks like a genuine answer ("there were no sales in that region"). You would not know to doubt it, because there is nothing on screen to doubt. That is the single worst outcome in a reporting tool: a wrong number wearing the costume of a right one.</p>
+    <p>Compare the two costs honestly:</p>
+    <ul><li><strong>Save it unchecked:</strong> you are inconvenienced by nothing today, and possibly misled next month, permanently and silently.</li><li><strong>Refuse to save it:</strong> you are inconvenienced for a few seconds today, you can see exactly why, and you fix it by clicking again.</li></ul>
+    <p>The second is a much better trade, so that is the one Tessallite makes. Note that only <em>saving a new measure</em> is affected — the outage does not touch measures you saved earlier, and it does not stop anyone querying or reporting. Nothing is broken for people reading your dashboards; you simply cannot add a new scratchpad measure until the checker is back.</p>
+    <p>If the message keeps appearing for more than a couple of minutes, it is not your model — tell your administrator that the query service is unreachable.</p>
+    <h2>Related</h2>
+    <ul><li><a href="measure-query-panel.html">Measure Query Panel</a></li><li><a href="../querying/live-vs-aggregate.html">Live vs Aggregate</a></li><li><a href="configure-row-security.html">Configure Row Security</a></li></ul>
+    <nav class="page-nav"><a href="pivot-conditional-formatting.html" class="page-nav-btn prev">&larr; Pivot Conditional Formatting</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="../querying/live-vs-aggregate.html" class="page-nav-btn next">Live vs Aggregate &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

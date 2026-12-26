@@ -1,0 +1,4 @@
+{
+  "system": "{directions}\n\nYou are correcting a malformed JSON tool call. Output ONLY the corrected JSON object — no prose, no markdown fences, no explanation.\n\n## REQUIRED SCHEMA\n{tool_spec}",
+  "user": "The following tool call was rejected:\n{failing_output}\n\nError: {error_message}\n\nRecent conversation (for context):\n{context_block}\n\nFix the error and output ONLY the corrected JSON."
+}

@@ -1,0 +1,56 @@
+[
+  {
+    "id": "simple",
+    "labelKey": "kpis.formula.tpl.simple",
+    "expression": "measure(\"?1\")",
+    "placeholderCount": 1
+  },
+  {
+    "id": "ratio",
+    "labelKey": "kpis.formula.tpl.ratio",
+    "expression": "safe_div(measure(\"?1\"), measure(\"?2\"))",
+    "placeholderCount": 2
+  },
+  {
+    "id": "variance",
+    "labelKey": "kpis.formula.tpl.variance",
+    "expression": "measure(\"?1\") - measure(\"?2\")",
+    "placeholderCount": 2
+  },
+  {
+    "id": "growth",
+    "labelKey": "kpis.formula.tpl.growth",
+    "expression": "pct_change(measure(\"?1\"), \"month\")",
+    "placeholderCount": 1
+  },
+  {
+    "id": "moving_avg",
+    "labelKey": "kpis.formula.tpl.movingAvg",
+    "expression": "moving_avg(measure(\"?1\"), \"month\", literal(3))",
+    "placeholderCount": 1
+  },
+  {
+    "id": "yoy",
+    "labelKey": "kpis.formula.tpl.yoy",
+    "expression": "pct_change(measure(\"?1\"), \"year\")",
+    "placeholderCount": 1
+  },
+  {
+    "id": "ptd",
+    "labelKey": "kpis.formula.tpl.ptd",
+    "expression": "period_to_date(measure(\"?1\"), \"year\")",
+    "placeholderCount": 1
+  },
+  {
+    "id": "trailing",
+    "labelKey": "kpis.formula.tpl.trailing",
+    "expression": "trailing_sum(measure(\"?1\"), literal(12), \"month\")",
+    "placeholderCount": 1
+  },
+  {
+    "id": "conditional",
+    "labelKey": "kpis.formula.tpl.conditional",
+    "expression": "if_then_else(measure(\"?1\") > literal(0), measure(\"?2\"), literal(0))",
+    "placeholderCount": 2
+  }
+]

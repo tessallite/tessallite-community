@@ -1,0 +1,16 @@
+{
+  "float32": "FLOAT",
+  "float64": "DOUBLE",
+  "int8": "BIGINT",
+  "uint16": "SMALLINT UNSIGNED",
+  "uint32": "UINT",
+  "uint64": "BIGINT UNSIGNED",
+  "datetime2": "TIMESTAMP",
+  "datetimeoffset": "TIMESTAMPTZ",
+  "smalldatetime": "TIMESTAMP",
+  "timestamp_tz": "TIMESTAMPTZ",
+  "money": "DECIMAL",
+  "smallmoney": "DECIMAL",
+  "varbit": "TEXT",
+  "bit varying": "TEXT"
+}

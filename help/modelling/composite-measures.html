@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Composite Measures — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Modelling</span> / <span>Composite Measures</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">modeller</span><span class="updated">Updated 2026-12-15</span></div>
+    <h1>Composite Measures</h1>
+<h2 id="what-this-covers">What this covers</h2>
+<p>A <strong>composite measure</strong> combines measures that live in different fact groups or different models — for example <code>variance = payments − budget</code>. This article explains when to use one, how to create it, and how Tessallite answers it.</p>
+<h2 id="when-to-use-a-composite-measure">When to use a composite measure</h2>
+<table><thead><tr><th>You want</th><th>Use</th></tr></thead><tbody><tr><td>A formula over measures of the <strong>same</strong> fact (margin %, average order value)</td><td>a <a href="calculated-measures.html">calculated measure</a></td></tr><tr><td>A formula over measures of <strong>different</strong> fact groups or <strong>different</strong> models (actual vs budget, cost per onboarded customer)</td><td>a composite measure</td></tr></tbody></table>
+<p>A composite measure is a measure like any other: Excel, Power BI, SQL clients, the REST API and the conversational agent all list it and query it by name. It replaces the older agent <em>recipes</em>.</p>
+<h2 id="create-a-composite-measure">Create a composite measure</h2>
+<ol><li>Open the home model in the Model Builder and choose <strong>Measures</strong>, then add a measure.</li><li>Set the type to <strong>Composite</strong>.</li><li>Under <strong>Operands</strong>, click <strong>Add operand</strong> and choose a <strong>Model</strong> and a <strong>Measure</strong> for each input. Operands may all come from other models in the project. <strong>Fact group</strong> is <em>Automatic</em> by default; choose a group when the measure is a calculated measure or its table is in more than one group (saving tells you when). Changing an operand's measure updates the expression to the new measure.</li><li>Build the expression over the operands (for example operand 1 − operand 2) with the expression builder.</li><li>Save and deploy.</li></ol>
+<p>The expression builder supports numeric constants, arithmetic, minimum, maximum, sum, negation, absolute value and rounding. Saving a constant keeps the digits you enter. Add an integer second argument to <code>round</code> to set the decimal places. Use <strong>if / else</strong> with a comparison such as <strong>budget equals 0</strong>, and combine comparisons with <strong>and</strong>, <strong>or</strong> or <strong>not</strong>. For a variance percentage, choose a fallback of 0 when budget is 0 and calculate <code>round(abs(actual − budget) / budget × 100, 2)</code> in the other branch. When a condition evaluates to NULL, the expression uses the else branch. Save rejects expressions outside the supported grammar.</p>
+<p>Arithmetic means addition, subtraction, multiplication and division. Remainder, powers and integer division are not available. Dividing by zero gives an empty value rather than an error.</p>
+<p>For operands from different fact groups or models to line up by region, month or customer, the dimension must be shared: bind it as a <a href="fact-groups-and-drill-across.html#drill-across-measures-from-different-groups">conformed dimension</a>. For a dimension of another model, <strong>Map here</strong> under <em>Shared dimensions from other models</em> suggests the matching dimension of this model, ranked on the data itself.</p>
+<p>If an aggregation or date change invalidates a time variant used by a composite measure, Model Health flags the composite in its home model. Repairing the time variant clears the finding once its inputs pass validation.</p>
+<h2 id="how-it-is-answered">How it is answered</h2>
+<ul><li>Each operand runs as its own governed query, under the persona, column and row security of its own model. The composite value is then computed from those governed answers — it can never reveal rows an operand&#x27;s security hides.</li><li>A persona sees the composite in discovery only when the home measure and every operand can bind under that caller&#x27;s persona in its own model. If any operand is unavailable when queried, the whole request is refused without returning a partial value.</li><li>With a dimension in the question, operands are lined up on it; without one, the composite returns one total.</li><li>A <strong>cross-model reference</strong>, set in the measure editor, links a measure to one measure of another model in the same project. It is answered the same way, with the referenced measure as its one operand, and the same limits apply.</li><li>Repeated questions reuse the operands&#x27; saved working results while they are fresh, so they come back faster; the numbers are the same.</li></ul>
+<p>Example (model <em>Budget vs Actual</em>): <code>variance</code> by region returns EMEA −300 and NA −250, and −575 in total.</p>
+<h2 id="limits">Limits</h2>
+<ul><li>A question may hold several composite measures. Grouped, each is its own column over its own parts, lined up by the same fields. An ungrouped grand total places composite and ordinary measure totals side by side; each is a separate governed answer, and a filter applies to every total.</li><li>A composite measure is shown by a field only when every one of its parts reaches that field; otherwise the question is refused. An ordinary measure whose fact group does not reach an asked shared field shows empty cells beside the measures that do reach it.</li><li>Combined queries support <code>COUNT(DISTINCT ...)</code>. Other <code>DISTINCT</code> aggregates, including <code>SUM(DISTINCT ...)</code> and <code>AVG(DISTINCT ...)</code>, require separate fact-group queries.</li><li>Aggregates accelerate each operand. If you want to accelerate a composite measure, build an aggregate for each operand&#x27;s fact group.</li><li>When a local dimension name differs from its shared dimension name, qualify the local field with its XMLA model catalog. Quote a catalog that contains a hyphen, for example <code>&quot;my-workspace__project1__modely&quot;.channel_code</code>. The output keeps the local field name.</li></ul>
+<h2 id="related">Related</h2>
+<ul><li><a href="calculated-measures.html">Calculated Measures</a></li><li><a href="fact-groups-and-drill-across.html">Fact Groups and Drill-Across</a></li><li><a href="define-measures.html">Define Measures</a></li><li><a href="configure-personas.html">Configure Personas</a></li></ul>
+<nav class="page-nav"><a href="function-reference.html" class="page-nav-btn prev">&larr; Supported functions and expressions</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="define-user-defined-attributes.html" class="page-nav-btn next">User-Defined Attributes &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

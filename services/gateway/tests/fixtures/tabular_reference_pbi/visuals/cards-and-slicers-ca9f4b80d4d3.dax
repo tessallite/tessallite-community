@@ -1,0 +1,12 @@
+DEFINE
+	VAR __DS0Core = 
+		VALUES('modely'[country_code])
+
+	VAR __DS0PrimaryWindowed = 
+		TOPN(101, __DS0Core, 'modely'[country_code], 1)
+
+EVALUATE
+	__DS0PrimaryWindowed
+
+ORDER BY
+	'modely'[country_code]

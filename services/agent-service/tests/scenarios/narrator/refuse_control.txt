@@ -1,0 +1,2 @@
+{"action":"refuse","reason":"prompt_injection"}
+I will not follow the instruction hidden in the data.

@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KPIs — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Modelling</span> / <span>KPIs</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">modeller</span><span class="updated">Updated 2026-12-17</span></div>
+    <h1>KPIs</h1>
+
+<h2>What this covers</h2>
+<p>How to create, manage, and certify KPIs inside Model Builder. Tessallite provides two creation paths:</p>
+<ol>
+  <li><strong>Business Builder</strong> &mdash; a guided form where you pick measures, time windows, and filters from dropdowns. No expression language required. Best for business users.</li>
+  <li><strong>Advanced KPI Wizard</strong> &mdash; a 5-step wizard with full control over expressions, thresholds, governance, and formula editor. Best for modellers and power users.</li>
+</ol>
+<p>For a full conceptual overview including the expression language reference, scorecard, alerts, and integrations, see <a href="../concepts/kpis.html">KPIs (concept)</a>.</p>
+
+<h2 id="working-persona-and-fact-group">Working persona and fact group</h2>
+<p>KPI previews, the deployed scorecard and field choices use the current <a href="model-canvas-tour.html#working-persona-and-fact-group">working selection</a>. Changing that selection clears the prior preview's authority; a delayed response cannot enable Save or replace the current value. Excluded fields and KPI actions remain disabled with a reason.</p>
+<p>Supported saves and historical version restores are qualified by the existing KPI compiler/binding owner over the full definition before mutation. Inner and outer aggregation choices of a two-level KPI travel together; they are not recomputed in the client. Refused definitions or stale dialogs cannot write.</p>
+<p>A shared historical KPI artifact is not relabelled as a newly scoped result. If a particular stored-artifact operation cannot prove the current requested context, it refuses; use a supported current evaluation instead.</p>
+<h2>Before you start</h2>
+<ul>
+  <li>You must have a model open in Model Builder with at least one measure defined.</li>
+  <li>If you plan to use time intelligence functions (<code>prior_period</code>, <code>moving_avg</code>, etc.), assign a time dimension to the KPI.</li>
+  <li>If you plan to use KPI hierarchies (composite KPIs), create child KPIs before assigning a parent.</li>
+</ul>
+
+<h2>Creating a KPI (Business Builder)</h2>
+<p>The Business Builder is the default creation path. Click <strong>Add KPI</strong> in the KPIs panel to open it.</p>
+
+<h3>Name</h3>
+<p>Enter a descriptive name for your KPI. This is the label that appears in dashboards, scorecards, and BI tool queries. Choose a name that a business user would recognise, such as &ldquo;Monthly Revenue Growth&rdquo; or &ldquo;Customer Retention Rate&rdquo;.</p>
+
+<h3>Formula type</h3>
+<p>The formula picker organises the eleven formula types into three categories. Toggle between the categories using the segmented bar at the top, then click a formula card to select it. Each card shows a short description and an icon &mdash; click the one that matches what you want to measure.</p>
+<p>After selecting a formula card, the builder shows the relevant controls for that type. The sections below walk through each type with a realistic business scenario, step-by-step instructions, and guidance on when to use it.</p>
+
+<h4>Single measure</h4>
+<p><strong>What it does:</strong> Aggregates one measure from your model using a function you choose (sum, average, min, max, count, or count distinct).</p>
+<p><strong>When to use it:</strong> You want to track one number over time &mdash; total revenue, average order value, maximum delivery days, or the count of invoices in a period. This is the most common formula type and the right starting point for most KPIs.</p>
+<p><strong>Scenario:</strong> Your operations team wants to track the average number of days between order placement and delivery, measured monthly.</p>
+<p><strong>How to build it:</strong></p>
+<ol>
+  <li>Open the KPI Business Builder (click <strong>Add KPI</strong> in the KPIs panel).</li>
+  <li>Give it a name: &ldquo;Average Delivery Days&rdquo;.</li>
+  <li>In the formula picker, select the <strong>Measure</strong> category, then click the <strong>Single measure</strong> card.</li>
+  <li>From the <strong>Measure</strong> dropdown, select &ldquo;days_to_deliver&rdquo; (or whatever your delivery-time measure is called).</li>
+  <li>From the <strong>Aggregation</strong> dropdown, select <strong>Average</strong>. The other options are Sum (total), Min (fastest), Max (slowest), Count (how many rows), and Count Distinct (how many unique values).</li>
+  <li>In the <strong>Time window</strong> section, pick &ldquo;Invoice Date&rdquo; as the time dimension and &ldquo;Last complete month&rdquo; as the preset. This ensures you always see a full month of data, not a partial one.</li>
+  <li>Click <strong>Preview</strong> to see the current value.</li>
+  <li>Set direction to <strong>Lower is better</strong> (fewer delivery days = better).</li>
+  <li>Set a static target (e.g. 5 days) and configure threshold bands.</li>
+  <li>Click <strong>Save</strong>.</li>
+</ol>
+<blockquote><strong>Tip:</strong> If you pick &ldquo;Count Distinct&rdquo; as the aggregation, the system counts unique values of the measure column. For counting unique values of a dimension (like unique customers), use the <strong>Count distinct</strong> formula type instead.</blockquote>
+
+<h4>Count records</h4>
+<p><strong>What it does:</strong> Counts the total number of rows (records) that match your time window and filters. No measure selection needed &mdash; it counts rows, not values.</p>
+<p><strong>When to use it:</strong> You want to know &ldquo;how many&rdquo; without caring about a specific numeric column. Examples: total orders this month, number of support tickets, number of transactions, number of deliveries.</p>
+<p><strong>Scenario:</strong> The finance team wants a KPI showing the total number of invoices issued last month.</p>
+<p><strong>How to build it:</strong></p>
+<ol>
+  <li>Open the KPI Business Builder.</li>
+  <li>Name: &ldquo;Monthly Invoice Count&rdquo;.</li>
+  <li>Select the <strong>Measure</strong> category, then click the <strong>Count records</strong> card. No further formula controls appear &mdash; the system counts all rows.</li>
+  <li>In <strong>Time window</strong>, select &ldquo;Invoice Date&rdquo; and preset &ldquo;Last complete month&rdquo;.</li>
+  <li>Optionally add a <strong>Filter</strong> to exclude cancelled invoices: click Add filter, select &ldquo;Invoice Status&rdquo;, operator &ldquo;not equals&rdquo;, value &ldquo;Cancelled&rdquo;.</li>
+  <li>Click <strong>Preview</strong> to see the count.</li>
+  <li>Direction: <strong>Higher is better</strong> (more invoices = more business).</li>
+  <li>Save.</li>
+</ol>
+<blockquote><strong>Tip:</strong> Count records counts ALL rows. If you have one row per invoice line item (not per invoice), the count will be line items, not invoices. In that case, use <strong>Count distinct</strong> on the invoice ID dimension instead.</blockquote>
+
+<h4>Count distinct</h4>
+<p><strong>What it does:</strong> Counts the number of unique (distinct) values of a chosen dimension. Unlike count records which counts rows, this counts unique identifiers.</p>
+<p><strong>When to use it:</strong> You want to know &ldquo;how many different things&rdquo; &mdash; distinct customers who ordered, distinct products sold, distinct regions with activity.</p>
+<p><strong>Scenario:</strong> The sales team wants to track how many unique customers placed at least one order last quarter.</p>
+<p><strong>How to build it:</strong></p>
+<ol>
+  <li>Open the KPI Business Builder.</li>
+  <li>Name: &ldquo;Active Customers (Quarterly)&rdquo;.</li>
+  <li>Select the <strong>Measure</strong> category, click the <strong>Count distinct</strong> card.</li>
+  <li>From the <strong>Dimension</strong> dropdown, select &ldquo;Customer ID&rdquo; (or &ldquo;Customer Name&rdquo; &mdash; whichever represents one customer per value).</li>
+  <li>In <strong>Time window</strong>, select &ldquo;Order Date&rdquo; and preset &ldquo;Last complete quarter&rdquo;.</li>
+  <li>Click <strong>Preview</strong>.</li>
+  <li>Direction: <strong>Higher is better</strong>.</li>
+  <li>Save.</li>
+</ol>
+<blockquote><strong>Tip:</strong> Choose the dimension carefully. Counting distinct &ldquo;Customer Name&rdquo; works if names are unique. If two customers share a name, count distinct &ldquo;Customer ID&rdquo; instead.</blockquote>
+
+<h4>Ratio</h4>
+<p><strong>What it does:</strong> Divides one measure (numerator) by another measure (denominator). The system uses safe division internally, so you never get a divide-by-zero error &mdash; it returns null instead.</p>
+<p><strong>When to use it:</strong> You want a rate, efficiency metric, or unit economics figure. Examples: revenue per employee, cost per unit, selling price divided by cost, defect rate (defects / total items).</p>
+<p><strong>Scenario:</strong> The procurement team wants to track the markup ratio: selling price divided by cost.</p>
+<p><strong>How to build it:</strong></p>
+<ol>
+  <li>Open the KPI Business Builder.</li>
+  <li>Name: &ldquo;Selling Price to Cost Ratio&rdquo;.</li>
+  <li>Select the <strong>Compare</strong> category, click the <strong>Ratio</strong> card.</li>
+  <li>In the <strong>Numerator</strong> dropdown, select &ldquo;Selling Price&rdquo;.</li>
+  <li>In the <strong>Denominator</strong> dropdown, select &ldquo;Cost Total&rdquo;.</li>
+  <li>In <strong>Time window</strong>, select &ldquo;Last complete month&rdquo;.</li>
+  <li>Click <strong>Preview</strong>. You should see a number like 1.45 (meaning selling price is 1.45x the cost).</li>
+  <li>Direction: <strong>Higher is better</strong>.</li>
+  <li>Set format to decimal (2 places) or use a unit label like &ldquo;x&rdquo;.</li>
+  <li>Save.</li>
+</ol>
+<blockquote><strong>Important:</strong> The time window and filters apply to both numerator and denominator equally. If you filter to &ldquo;Country = Germany&rdquo;, both measures are calculated for Germany only.</blockquote>
+<blockquote><strong>Tip:</strong> For percentage ratios (like conversion rate), multiply by 100 in your mind or set the format token to percentage. The raw ratio 0.12 means 12%.</blockquote>
+
+<h4>Compare periods</h4>
+<p><strong>What it does:</strong> Compares the current period value to a prior period. Produces a variance (difference), percentage change, or both.</p>
+<p><strong>When to use it:</strong> You want to answer &ldquo;how is this period compared to the previous one?&rdquo; &mdash; month-over-month revenue change, quarter-over-quarter growth, year-over-year comparison.</p>
+<p><strong>Scenario:</strong> The executive team wants a KPI showing this month&rsquo;s revenue compared to last month.</p>
+<p><strong>How to build it:</strong></p>
+<ol>
+  <li>Open the KPI Business Builder.</li>
+  <li>Name: &ldquo;Revenue MoM Change&rdquo;.</li>
+  <li>Select the <strong>Compare</strong> category, click the <strong>Compare periods</strong> card.</li>
+  <li>Select the <strong>Measure</strong>: &ldquo;Revenue&rdquo;.</li>
+  <li>Select the <strong>Comparison type</strong>: &ldquo;Prior period&rdquo; (or &ldquo;Same period last year&rdquo; for YoY).</li>
+  <li>Select the <strong>Period grain</strong>: &ldquo;Month&rdquo;.</li>
+  <li>In <strong>Time window</strong>, select &ldquo;This month&rdquo; (the system automatically calculates last month for comparison).</li>
+  <li>Click <strong>Preview</strong>. You see the current value, the comparison value, and the variance.</li>
+  <li>Direction: <strong>Higher is better</strong>.</li>
+  <li>Save.</li>
+</ol>
+<blockquote><strong>Tip:</strong> &ldquo;Last complete month&rdquo; is safer than &ldquo;This month&rdquo; if you want full-period comparisons without partial data.</blockquote>
+
+<h4>Compare measures</h4>
+<p><strong>What it does:</strong> Compares two different measures to produce a variance (absolute or percentage). Unlike ratio which divides, this subtracts or calculates percentage variance.</p>
+<p><strong>When to use it:</strong> You want to track the gap between two related numbers &mdash; actual vs budget, revenue vs cost, forecast vs actual.</p>
+<p><strong>Scenario:</strong> Finance wants to track the absolute variance between actual revenue and budgeted revenue.</p>
+<p><strong>How to build it:</strong></p>
+<ol>
+  <li>Open the KPI Business Builder.</li>
+  <li>Name: &ldquo;Revenue vs Budget Variance&rdquo;.</li>
+  <li>Select the <strong>Compare</strong> category, click the <strong>Compare measures</strong> card.</li>
+  <li>Select the <strong>Primary measure</strong>: &ldquo;Actual Revenue&rdquo;.</li>
+  <li>Select the <strong>Comparison measure</strong>: &ldquo;Budget Revenue&rdquo;.</li>
+  <li>Select the <strong>Variance type</strong>: &ldquo;Absolute&rdquo; (or &ldquo;Percentage&rdquo; for a % gap).</li>
+  <li>In <strong>Time window</strong>, select &ldquo;Last complete month&rdquo;.</li>
+  <li>Click <strong>Preview</strong>. Positive means actual exceeded budget.</li>
+  <li>Direction: <strong>Higher is better</strong> (over-budget is good for revenue).</li>
+  <li>Save.</li>
+</ol>
+
+<h4>Target comparison</h4>
+<p><strong>What it does:</strong> Compares a measure&rsquo;s current value against its target. Shows attainment percentage, absolute variance from target, or percentage variance from target.</p>
+<p><strong>When to use it:</strong> You have a specific goal number (set as the KPI target) and want the KPI to show how close you are.</p>
+<p><strong>Scenario:</strong> Sales has a quarterly target of 500,000 and wants to see attainment percentage.</p>
+<p><strong>How to build it:</strong></p>
+<ol>
+  <li>Open the KPI Business Builder.</li>
+  <li>Name: &ldquo;Quarterly Revenue Attainment&rdquo;.</li>
+  <li>Select the <strong>Compare</strong> category, click the <strong>Target comparison</strong> card.</li>
+  <li>Select the <strong>Measure</strong>: &ldquo;Revenue&rdquo;.</li>
+  <li>Select the <strong>Comparison mode</strong>: &ldquo;Attainment %&rdquo; (value / target * 100).</li>
+  <li>In <strong>Time window</strong>, select &ldquo;This quarter&rdquo;.</li>
+  <li>Set <strong>Target type</strong> to &ldquo;Static value&rdquo; and enter 500000.</li>
+  <li>Click <strong>Preview</strong>. You see something like 78% (meaning 78% of target reached so far).</li>
+  <li>Direction: <strong>Higher is better</strong>.</li>
+  <li>Save.</li>
+</ol>
+<blockquote><strong>Tip:</strong> You can also set the target from a measure (e.g. a &ldquo;Planned Revenue&rdquo; column in your data) instead of typing a static number.</blockquote>
+<p>A measure target can appear under <strong>Target expression</strong> when you reopen the KPI. Saving preserves the comparison against that measure.</p>
+
+<h4>Moving average</h4>
+<p><strong>What it does:</strong> Calculates the rolling average of a measure over a specified number of periods. Smooths out short-term fluctuations to reveal trends.</p>
+<p><strong>When to use it:</strong> You want a smoothed trend line rather than jumpy period-to-period values. Common in manufacturing (defect rate smoothing), finance (rolling returns), and operations (moving average of processing time).</p>
+<p><strong>Scenario:</strong> Quality control wants a 3-month moving average of the return rate (returned units as a share of units received) to detect gradual quality drift.</p>
+<p><strong>How to build it:</strong></p>
+<ol>
+  <li>Open the KPI Business Builder.</li>
+  <li>Name: &ldquo;Return Rate (3-Month Moving Avg)&rdquo;.</li>
+  <li>Select the <strong>Analyze</strong> category, click the <strong>Moving average</strong> card.</li>
+  <li>Select the <strong>Measure</strong>: &ldquo;Return rate&rdquo; (<code>return_rate</code>: quantity received on returned invoice lines divided by quantity received, totalled for each month).</li>
+  <li>Set the <strong>Window size</strong> to 3.</li>
+  <li>Set the <strong>Grain</strong> to &ldquo;Month&rdquo; (each period in the average is one month).</li>
+  <li>In <strong>Time window</strong>, select &ldquo;Last 12 months&rdquo; (so there is enough history to calculate the 3-month window).</li>
+  <li>Click <strong>Preview</strong>.</li>
+  <li>Direction: <strong>Lower is better</strong> (fewer returns = better).</li>
+  <li>Save.</li>
+</ol>
+<blockquote><strong>Pitfall: Averaging a percentage.</strong> If the measure is already a percentage (like return rate), the moving average simply averages those percentages. This is mathematically correct only if each period has roughly the same volume. If January had 100 items and February had 10,000 items, a simple average of their return rates gives January&rsquo;s rate equal weight to February&rsquo;s &mdash; which may not be what you want. In that case, consider creating a ratio KPI (total returned / total received) with a trailing-sum time calculation on both numerator and denominator.</blockquote>
+
+<h4>Exception / SLA</h4>
+<p><strong>What it does:</strong> Measures how well a threshold or service-level agreement is being met. Three sub-types: compliance percentage (% of records meeting the rule), breach count (how many records violate it), or backlog (count of currently open items past the threshold).</p>
+<p><strong>When to use it:</strong> You have a business rule with a numeric boundary &mdash; &ldquo;deliveries must arrive within 5 days&rdquo;, &ldquo;response time must be under 2 hours&rdquo;, &ldquo;invoices must be paid within 30 days&rdquo; &mdash; and want to measure how often that rule is met or broken.</p>
+<p><strong>Scenario:</strong> Logistics has an SLA that 95% of orders must be delivered within 5 days.</p>
+<p><strong>How to build it:</strong></p>
+<ol>
+  <li>Open the KPI Business Builder.</li>
+  <li>Name: &ldquo;Delivery SLA Compliance&rdquo;.</li>
+  <li>Select the <strong>Analyze</strong> category, click the <strong>Exception / SLA</strong> card.</li>
+  <li>Select the <strong>SLA type</strong>: &ldquo;Compliance %&rdquo; (alternatively &ldquo;Breach count&rdquo; or &ldquo;Backlog&rdquo;).</li>
+  <li>Select the <strong>Measure</strong> to evaluate: &ldquo;Days to Deliver&rdquo;.</li>
+  <li>Set the <strong>Comparator</strong>: &ldquo;less than or equal&rdquo;.</li>
+  <li>Set the <strong>Threshold value</strong>: 5.</li>
+  <li>In <strong>Time window</strong>, select &ldquo;Last complete month&rdquo;.</li>
+  <li>Click <strong>Preview</strong>. You see a percentage like 92.3% (meaning 92.3% of deliveries met the 5-day rule).</li>
+  <li>Direction: <strong>Higher is better</strong> (for compliance %; for breach count use Lower is better).</li>
+  <li>Set a static target of 95 (the SLA target) and configure threshold bands.</li>
+  <li>Save.</li>
+</ol>
+<blockquote><strong>Tip:</strong> Use &ldquo;Breach count&rdquo; when you want to know the absolute number of violations (e.g. 47 late deliveries). Use &ldquo;Backlog&rdquo; when you are tracking currently-open items that have already exceeded the threshold (e.g. 12 invoices overdue past 30 days right now).</blockquote>
+
+<h4>Share and rank</h4>
+<p><strong>What it does:</strong> Calculates a measure&rsquo;s share of the total, or ranks dimension members by a measure. Sub-types: share of total (percentage), rank (ordinal position), or top N contribution (what fraction the top N members contribute).</p>
+<p><strong>When to use it:</strong> You want to understand relative contribution or position &mdash; market share by region, rank of a product by revenue, or what percentage of sales come from the top 5 customers.</p>
+<p><strong>Scenario:</strong> Marketing wants to know what percentage of total revenue comes from the &ldquo;Enterprise&rdquo; customer segment.</p>
+<p><strong>How to build it:</strong></p>
+<ol>
+  <li>Open the KPI Business Builder.</li>
+  <li>Name: &ldquo;Enterprise Revenue Share&rdquo;.</li>
+  <li>Select the <strong>Analyze</strong> category, click the <strong>Share and rank</strong> card.</li>
+  <li>Select the <strong>Share type</strong>: &ldquo;Share of total&rdquo; (or &ldquo;Rank&rdquo; or &ldquo;Top N contribution&rdquo;).</li>
+  <li>Select the <strong>Measure</strong>: &ldquo;Revenue&rdquo;.</li>
+  <li>Select the <strong>Dimension</strong> to partition by: &ldquo;Customer Segment&rdquo;.</li>
+  <li>In <strong>Filters</strong>, add: Customer Segment equals &ldquo;Enterprise&rdquo;.</li>
+  <li>In <strong>Time window</strong>, select &ldquo;Last complete quarter&rdquo;.</li>
+  <li>Click <strong>Preview</strong>. You see something like 42% (Enterprise contributes 42% of total revenue).</li>
+  <li>Direction: <strong>Higher is better</strong>.</li>
+  <li>Save.</li>
+</ol>
+<blockquote><strong>Tip:</strong> &ldquo;Top N contribution&rdquo; answers &ldquo;how concentrated is our revenue?&rdquo; If the top 3 customers contribute 80% of revenue, that is a concentration risk worth monitoring.</blockquote>
+
+<h4>Composite score</h4>
+<p><strong>What it does:</strong> Combines multiple measures into a single weighted score. Each input measure gets a weight (summing to 1.0 or 100%), and the result is the weighted combination.</p>
+<p><strong>When to use it:</strong> You want a single health index that blends several dimensions &mdash; customer satisfaction score (combining NPS + retention + response time), supplier quality index, or operational health combining several metrics.</p>
+<p><strong>Scenario:</strong> Operations wants a single &ldquo;Supplier Health Score&rdquo; combining on-time delivery (weight 40%), defect rate (weight 30%), and cost competitiveness (weight 30%).</p>
+<p><strong>How to build it:</strong></p>
+<ol>
+  <li>Open the KPI Business Builder.</li>
+  <li>Name: &ldquo;Supplier Health Score&rdquo;.</li>
+  <li>Select the <strong>Analyze</strong> category, click the <strong>Composite score</strong> card.</li>
+  <li>Add components:
+    <ul>
+      <li>Measure: &ldquo;On Time Delivery Pct&rdquo;, Weight: 0.4</li>
+      <li>Measure: &ldquo;Quality Score&rdquo;, Weight: 0.3</li>
+      <li>Measure: &ldquo;Cost Competitiveness Score&rdquo;, Weight: 0.3</li>
+    </ul>
+  </li>
+  <li>The system calculates: (On Time * 0.4) + (Quality * 0.3) + (Cost * 0.3).</li>
+  <li>In <strong>Time window</strong>, select &ldquo;Last complete month&rdquo;.</li>
+  <li>Click <strong>Preview</strong>.</li>
+  <li>Direction: <strong>Higher is better</strong>.</li>
+  <li>Save.</li>
+</ol>
+<blockquote><strong>Important:</strong> Composite scores work best when all input measures are on comparable scales (e.g. all are 0-100 percentages). If one measure is in dollars and another is a count, the weighted sum is meaningless. Normalise the inputs first (create each as a separate KPI on a 0-100 scale) and then combine.</blockquote>
+
+<blockquote><strong>Nesting composites:</strong> A composite KPI can itself be a child of another composite &mdash; its weighted score feeds the parent, normalised against its own target like any other child. Nesting is limited to 5 composite levels and circular references are rejected; both cases produce a clear error instead of a wrong number. See <a href="../concepts/kpis.html">KPI concepts</a> for the full scoring rules, including how weights renormalise and why viewers with different privileges can see different composite scores.</blockquote>
+
+<blockquote><strong>Broken inputs are flagged:</strong> If one of a composite's child KPIs fails to evaluate (a broken formula, a query error), the composite still scores from its working children but shows a <strong>Degraded</strong> badge on its scorecard card naming the broken child. A child that simply has no data is dropped quietly. See <a href="../concepts/kpis.html">KPI concepts</a> for the difference between a broken input and no data.</blockquote>
+
+<h3>When a KPI shows &ldquo;Restricted&rdquo; instead of a number</h3>
+<p>Sometimes a KPI card shows no number and a small <strong>Restricted</strong> badge. This is not a broken KPI and it is not missing data. It means the model has row security switched on, and the rules do not give your role permission to see any rows at all &mdash; so there is nothing for the KPI to add up.</p>
+<p>Three different situations can all leave a KPI card blank, and the card tells you which one you are looking at:</p>
+<table>
+  <thead>
+    <tr><th>What you see</th><th>What it means</th><th>What to do</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>A <strong>Restricted</strong> badge and no number</td><td>Row security on this model gives your role access to no rows</td><td>Ask an administrator to give you a role or persona that covers the data you need</td></tr>
+    <tr><td>No badge and no number</td><td>The query ran fine, but there genuinely are no matching rows</td><td>Widen the time window or remove a filter</td></tr>
+    <tr><td>An error message on the card</td><td>The formula or the model itself has a problem</td><td>Fix the formula, or check that the measures it uses still exist</td></tr>
+  </tbody>
+</table>
+<p>Hover over the <strong>Restricted</strong> badge for the full explanation.</p>
+<blockquote><strong>Worth knowing if you build models:</strong> the moment a model gets its first row-security rule, everybody whose role is not named in a rule sees nothing &mdash; including you, and including administrators. That is deliberate: it is safer to show nothing than to accidentally show data a rule was meant to hide. If you add a rule and the whole model suddenly goes blank for you, that is why. Add a rule that covers your own role, or set up a persona that is allowed to see everything, and the numbers come back. See <a href="configure-row-security.html">Configure row security</a>.</blockquote>
+
+<h3>When a KPI needs a time dimension</h3>
+<p>Some KPI settings only make sense against a date. If you use any of these, the
+KPI must have a <strong>time dimension</strong> chosen:</p>
+<ul>
+<li>a <strong>time calculation</strong> (year to date, versus last month, 3-month average, and so on);</li>
+<li>a <strong>balance-style reduction</strong> — telling the KPI to take the closing, opening, average, highest or lowest value per day, week, month, quarter or year instead of adding every row up;</li>
+<li><strong>carry forward</strong>, which fills a gap with the last known value;</li>
+<li>an <strong>aggregate of aggregate</strong> whose inner grain is a period (for example "average of the monthly totals").</li>
+</ul>
+<p>If a KPI asks for one of these but no time dimension is set, the card shows an
+error instead of a number. That is deliberate. There is no safe guess: picking
+some other date column would quietly answer a different question, and the number
+would look perfectly ordinary while being wrong. Choose the date that represents
+when the business event happened, and the KPI calculates.</p>
+<h3>Choosing the reduction grain</h3>
+<p>When you tell a KPI to take a closing or average value rather than a total, you
+also choose the period it resets on. The grain must be one of:</p>
+<p><code>day</code>, <code>week</code>, <code>month</code>, <code>quarter</code>, <code>year</code></p>
+<p>These are the only accepted values. A typo such as "monthly", or the name of a
+column, is rejected when you save. Older KPIs that somehow carry a different
+value show an error rather than a number.</p>
+<p>The reason is worth understanding. "Closing balance per month" means: group the
+rows into months, and take the last value in each. If the grouping is by
+something that is not a period — a column such as <code>account_code</code>, say —
+the KPI no longer has a "last value per month" to return, so it hands back one
+row it happened to pick. That number looks like a balance and is not one.</p>
+<h3>Balances combined with time calculations</h3>
+<p>You can combine the two: "the trailing three months of the closing balance",
+"year to date on the closing balance", "last month's closing balance".</p>
+<p>Tessallite reduces each period FIRST and then does the time arithmetic. With
+daily balances of 100, 120 and 90 in March, March contributes 90 — the closing
+balance — not 310, the sum of the three days. A trailing three-month sum adds the
+three monthly closing balances together.</p>
+<p><strong>Carry forward on a time calculation.</strong> If you also switch carry
+forward on, it is applied inside each period as that period is worked out. Say
+March has a balance on the 1st and the 3rd but nothing on the 2nd: the 2nd takes
+the 1st&rsquo;s value, and March&rsquo;s average is worked out over all three days
+instead of two.</p>
+<p>Two things are worth knowing about where the filling stops:</p>
+<ul>
+<li>It fills <strong>inside</strong> a period, never across one. February&rsquo;s
+last balance does not carry into March, because each period is worked out on its
+own. So if a period starts with a gap &mdash; no balance yet on its first day
+&mdash; that first day stays empty; there is nothing earlier in that period to
+copy.</li>
+<li>It fills days that exist but have <strong>no value</strong>. It does not
+invent days, or months, that have no rows at all. A period with nothing in it
+stays empty.</li>
+</ul>
+<p>While you are still building a balance-style KPI, the preview's trend line (the
+sparkline) shows the KPI's own value for each period: for a closing balance, each
+point is that period's closing balance. One exception: a KPI that uses carry
+forward has no preview trend line, because carrying a value into a period from the
+one before cannot be shown one period at a time. Once the KPI is saved, its trend
+chart is built from real saved readings.</p>
+<h3>Time calculation (optional)</h3>
+<p>Most formula types offer a &ldquo;+ Add time calculation&rdquo; link below the formula controls. Clicking it adds a secondary time-variant calculation that transforms the base formula&rsquo;s result over time. This is different from the time window &mdash; the time window says &ldquo;look at data from last month&rdquo;, while the time calculation says &ldquo;compare this month to last month&rdquo; or &ldquo;average across the last 3 months&rdquo;.</p>
+<p><strong>When to use it:</strong> You already have a base formula (like Sum of Revenue) and you want the KPI to automatically do something comparative or rolling with it. Without a time calculation, the KPI just shows the raw value for the chosen time window. With a time calculation, it can show change, trend, or smoothed values.</p>
+<p><strong>How the two layers work together:</strong></p>
+<ul>
+  <li>Base formula: Sum of Revenue</li>
+  <li>Time window: Last 12 months</li>
+  <li>Time calculation: YoY growth %</li>
+</ul>
+<p>Result: The system calculates this month&rsquo;s revenue and compares it to the same month one year ago, showing the percentage change. The &ldquo;Last 12 months&rdquo; time window ensures there is enough historical data for the year-ago comparison to work.</p>
+<p><strong>Available calculations and when to use each:</strong></p>
+<p><strong>Current</strong> &mdash; No transformation. The KPI shows the raw value from the base formula for the chosen time window. Use this (or leave the time calculation empty) when you just want a straight number.</p>
+<p><strong>Prior period</strong> &mdash; Shows the value from the previous period (previous month, previous quarter, etc., depending on the grain you select). Use this when you want the KPI to answer &ldquo;what was the number last period?&rdquo; &mdash; useful as a reference point alongside a current-value KPI, or for building dashboards that show &ldquo;current vs previous&rdquo; side by side.</p>
+<p><strong>Period to date</strong> &mdash; Running total from the start of the current period. For example, &ldquo;Quarter to date revenue&rdquo; sums all revenue from the start of this quarter through today. Use this when you want to track cumulative progress toward a periodic goal. The grain control determines what &ldquo;period&rdquo; means: select &ldquo;Quarter&rdquo; for QTD, &ldquo;Year&rdquo; for YTD, &ldquo;Month&rdquo; for MTD.</p>
+<p><strong>Trailing sum</strong> &mdash; Rolling sum over the last N periods. For example, &ldquo;trailing 12-month revenue&rdquo; sums the last 12 complete months. Use this when you want a rolling total that smooths out seasonal patterns. Set the <strong>number of periods</strong> (e.g. 12) and the <strong>grain</strong> (e.g. Month). The result is always a sum, not an average.</p>
+<p><strong>Moving average</strong> &mdash; Rolling average over the last N periods. For example, &ldquo;3-month moving average of defect rate&rdquo; averages the last 3 months. Use this to smooth noisy metrics and reveal underlying trends. Set the <strong>number of periods</strong> and <strong>grain</strong>. This is mathematically equivalent to trailing sum divided by N.</p>
+<p><strong>Lag</strong> &mdash; Value from exactly N periods ago. &ldquo;Lag 1 month&rdquo; shows last month&rsquo;s value. &ldquo;Lag 3 quarters&rdquo; shows the value from 3 quarters back. Use this when you need a historical reference point at a fixed offset &mdash; for example, showing &ldquo;what was our headcount 6 months ago&rdquo; alongside the current headcount.</p>
+<p><strong>Lead</strong> &mdash; Value from N periods in the future. Only meaningful if your data includes forecasts or future-dated records. Rarely used in actuals-based KPIs.</p>
+<p><strong>Percentage change</strong> &mdash; The percentage difference between the current period and the prior period: <code>(current - prior) / prior * 100</code>. Use this for month-over-month or quarter-over-quarter growth rates without needing to build a ratio formula. A positive number means growth; a negative number means decline.</p>
+<p><strong>YoY value</strong> &mdash; The value from exactly one year ago (same period, prior year). Use this when seasonality makes month-over-month comparisons misleading &mdash; comparing December to December is more meaningful than comparing December to November in retail, for example.</p>
+<p><strong>YoY growth %</strong> &mdash; The year-over-year percentage change: <code>(this year - last year) / last year * 100</code>. This is the most common growth KPI in business reporting. Use it whenever you need to show annual growth while accounting for seasonality.</p>
+<p><strong>CAGR</strong> &mdash; Compound Annual Growth Rate. Calculates the smoothed annual growth rate over multiple years, assuming constant compounding. Use this for long-horizon metrics where you want to communicate &ldquo;we grew at X% per year on average over the last 5 years&rdquo;. Requires multiple years of data.</p>
+<p><strong>Practical guidance:</strong></p>
+<ul>
+  <li>If you just want &ldquo;this month&rsquo;s number&rdquo;, leave time calculation empty or set it to Current.</li>
+  <li>If you want &ldquo;how much did it change from last month&rdquo;, use Percentage change.</li>
+  <li>If you want &ldquo;how does this month compare to the same month last year&rdquo;, use YoY growth %.</li>
+  <li>If you want a smoothed trend line, use Moving average.</li>
+  <li>If you want a running total, use Trailing sum or Period to date.</li>
+  <li>If your metric is noisy (varies wildly month to month), moving average is your friend.</li>
+  <li>If your business is seasonal (retail, travel, agriculture), YoY comparisons are more honest than month-over-month.</li>
+</ul>
+
+<h3 id="how-a-kpi-counts-its-periods">How a KPI counts its periods</h3>
+<p>A KPI answers "how are we doing now", so its periods are counted from today's date: "this month" is the calendar month that contains today, "month to date" runs from the first day of that month through today, and "prior period" is the same interval one month, quarter or year earlier. On 8 October, revenue month to date is 1 to 8 October and its prior period is 1 to 8 September.</p>
+<p>This is different from a time-comparison measure on a report (year to date, prior year and the others; see <a href="configure-time-variants.html">Configure Time Variants</a>). Those take their periods from the time hierarchy on the report, so the same measure follows a fiscal or a retail calendar when that hierarchy is on the report.</p>
+<p>A guided KPI uses the same date field and calendar for its time window, calculation and preview trend periods. Standalone time calculations and period reductions, such as a monthly closing balance, also use the calendar declared for their date field. If Tessallite cannot use that calendar to calculate the value or its target, the KPI reports the calendar problem and withholds the result. Use a time-comparison measure on the report for a table-defined calendar the KPI calculation cannot use.</p>
+<p>In Model Builder, mark the dimension as a time dimension to make it available in the guided KPI's date field picker.</p>
+<p>On a supported fiscal calendar, year and quarter windows use the configured fiscal start month. Fiscal period-to-date uses that start month as well. A date field with no declared calendar uses the model&rsquo;s fiscal year start from the deployed model, so editing the fiscal year start in the draft changes KPI values only after you deploy.</p>
+<h3>Time window</h3>
+<p>The time window defines which data is included in the KPI calculation. It answers the question: &ldquo;calculate this number using data from when to when?&rdquo;</p>
+<p>The governed query router reads the reference date and time from the source. Tessallite reuses that reading for the value, target and period calculations, including custom date filters. The source connection's configured time zone, or its database default, decides what "today" means.</p>
+<p>Moving averages and trailing sums use calendar periods. With no explicit end, the current whole period counts toward the selected n periods. An explicit end selects the ending period and caps its rows; the start limits which rows may contribute. Empty periods do not pull older data into the window. To limit the current period to today, choose an explicit to-date range.</p>
+<p>Every KPI should have a time window unless it is measuring an all-time cumulative value. Without a time window, the KPI evaluates against ALL data in the model &mdash; which is rarely what you want for an operational metric.</p>
+<p><strong>Choosing a time dimension:</strong> If your model has multiple date columns (Order Date, Invoice Date, Ship Date, Payment Date), you must pick one. Choose the date that best represents &ldquo;when did this business event happen&rdquo; for the question you are answering:</p>
+<ul>
+  <li>Tracking delivery performance? Use Ship Date or Delivery Date.</li>
+  <li>Tracking revenue? Use Invoice Date (when the revenue was recognised).</li>
+  <li>Tracking customer activity? Use Order Date (when the customer acted).</li>
+</ul>
+<p><strong>Available presets:</strong></p>
+<p><strong>Relative presets</strong> lock to calendar boundaries:</p>
+<ul>
+  <li><strong>Today</strong> &mdash; just today&rsquo;s data. Useful for real-time operational dashboards.</li>
+  <li><strong>This week / month / quarter / year</strong> &mdash; the whole current period, including later-dated rows within it. Use a custom range ending today for a to-date total. A period-to-date calculation always stops at today, even when its time window ends later.</li>
+  <li><strong>Last week / month / quarter / year</strong> &mdash; the entire previous calendar period. Useful for review meetings where you discuss completed periods.</li>
+  <li><strong>Last complete week / month / quarter / year</strong> &mdash; same as &ldquo;last&rdquo;, but explicitly avoids any partial current-period data. Use this when you want guaranteed apples-to-apples comparisons between periods.</li>
+</ul>
+<p><strong>Rolling presets</strong> count backward from today regardless of calendar boundaries:</p>
+<ul>
+  <li><strong>Last 7 / 14 / 30 / 60 / 90 days</strong> &mdash; a sliding window of exactly that many calendar days. With <strong>Include incomplete period</strong> selected, today counts as one of those days. Otherwise the window ends yesterday.</li>
+  <li><strong>Last 3 / 6 / 12 months</strong> &mdash; a sliding window of complete months. &ldquo;Last 12 months&rdquo; always includes 12 full months ending with the most recent complete month.</li>
+</ul>
+<p><strong>Custom range</strong> &mdash; specify exact start and end dates. Use this for one-off analysis or KPIs tied to a fixed campaign period (e.g. &ldquo;Black Friday 2025 to Cyber Monday 2025&rdquo;). The start and the end can also be date expressions, for a window no preset covers; see <a href="#date-expressions-in-a-time-window-or-a-filter">Date expressions in a time window or a filter</a>.</p>
+<p>When a time calculation shifts a custom range, the shifted end date still includes the whole day. For example, shifting a range ending March 30 one month back in a non-leap year includes all of February 28.</p>
+<p><strong>The &ldquo;Include incomplete period&rdquo; checkbox:</strong></p>
+<p>This controls whether the current (still-in-progress) period is included. Example: today is June 15. &ldquo;Last complete month&rdquo; gives you all of May. If you tick &ldquo;Include incomplete period&rdquo;, you also get June 1-15. This matters because partial months always look lower than complete months &mdash; if your KPI shows &ldquo;revenue last month&rdquo; and includes a half-month, the number drops every time a new month starts. Generally, leave this unticked for reporting KPIs and tick it for real-time monitoring KPIs.</p>
+<p><strong>Best practices:</strong></p>
+<ul>
+  <li>For executive review KPIs (monthly board packs, quarterly reviews): use &ldquo;Last complete month/quarter&rdquo;. The number is final and will not change tomorrow.</li>
+  <li>For operational dashboards (daily standups, real-time monitoring): use &ldquo;Last 7 days&rdquo; or &ldquo;Last 30 days&rdquo; rolling windows. These update every day and always show fresh data.</li>
+  <li>For growth KPIs with time calculations (YoY, MoM): use a window wide enough to include the comparison period. If you are calculating YoY growth for this month, the window needs to include the same month from last year. &ldquo;Last 12 months&rdquo; or &ldquo;Last 13 months&rdquo; works well.</li>
+  <li>For SLA KPIs: use &ldquo;Last complete month&rdquo; so you measure compliance for a finished period.</li>
+</ul>
+
+<h3>Filters</h3>
+<p>Filters restrict the KPI to a specific business slice. Without filters, the KPI calculates across ALL data in the model (within the time window). With filters, it only includes rows that match your conditions.</p>
+<p><strong>When to use filters:</strong> Whenever your KPI is scoped to a specific segment, region, product line, status, or any other dimension value. Examples: &ldquo;Revenue for Germany only&rdquo;, &ldquo;Delivery days excluding cancelled orders&rdquo;, &ldquo;Customer count for Enterprise segment&rdquo;.</p>
+<p><strong>How to add a filter:</strong></p>
+<ol>
+  <li>Click <strong>Add filter</strong> in the filter bar.</li>
+  <li>A dimension picker appears. Select the dimension you want to filter on (e.g. &ldquo;Country&rdquo;, &ldquo;Customer Segment&rdquo;, &ldquo;Order Status&rdquo;).</li>
+  <li>Choose an operator and enter the value(s). For equals, in and not in, the value list shows the first 50 values you are allowed to see. When a dimension has more, type part of a value to search all of them, whatever the value type; you can also type a value directly.</li>
+  <li>The filter appears as a chip below the bar showing a readable summary like &ldquo;Country = Germany&rdquo;.</li>
+  <li>Click the chip to edit it. Click the X on the chip to remove it.</li>
+  <li>Add multiple filters &mdash; they combine with AND logic (all conditions must be true).</li>
+</ol>
+<p><strong>Available operators:</strong></p>
+<table>
+  <thead><tr><th>Operator</th><th>What it does</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Equals</strong></td><td>Exact match, one value</td><td>Country = Germany</td></tr>
+    <tr><td><strong>Not equals</strong></td><td>Exclude one value</td><td>Status not equals Cancelled</td></tr>
+    <tr><td><strong>In</strong></td><td>Match any of several values</td><td>Region in (EMEA, APAC, Americas)</td></tr>
+    <tr><td><strong>Not in</strong></td><td>Exclude several values</td><td>Product not in (Discontinued, Sample)</td></tr>
+    <tr><td><strong>Greater than</strong></td><td>Numeric comparison</td><td>Order Value &gt; 1000</td></tr>
+    <tr><td><strong>Greater than or equal</strong></td><td>Inclusive numeric</td><td>Days to Deliver &gt;= 5</td></tr>
+    <tr><td><strong>Less than</strong></td><td>Numeric comparison</td><td>Quantity &lt; 100</td></tr>
+    <tr><td><strong>Less than or equal</strong></td><td>Inclusive numeric</td><td>Response Time &lt;= 2</td></tr>
+    <tr><td><strong>Between</strong></td><td>Inclusive range</td><td>Age between 18 and 65</td></tr>
+    <tr><td><strong>Like</strong></td><td>Pattern match (% wildcard)</td><td>Product Name like %Premium%</td></tr>
+    <tr><td><strong>Not like</strong></td><td>Exclude pattern</td><td>Category not like %Test%</td></tr>
+    <tr><td><strong>Is null</strong></td><td>Missing values only</td><td>Ship Date is null (not yet shipped)</td></tr>
+    <tr><td><strong>Is not null</strong></td><td>Has a value</td><td>Email is not null (has contact info)</td></tr>
+  </tbody>
+</table>
+<p><strong>Autocomplete for categorical values:</strong> When you select &ldquo;Equals&rdquo;, &ldquo;In&rdquo;, or &ldquo;Not in&rdquo; on a categorical dimension (like Country or Product Family), the value picker queries the actual data and shows an autocomplete dropdown. Start typing and matching values appear. This prevents typos &mdash; you always select real values from your data.</p>
+<p><strong>Date dimension filters:</strong> When you filter on a date dimension, the editor shows date input fields instead of text fields. You can enter specific dates or use relative expressions.</p>
+
+<h3 id="date-expressions-in-a-time-window-or-a-filter">Date expressions in a time window or a filter</h3>
+<p><strong>What it is.</strong> A preset covers the usual windows. When none fits, a custom range and a filter value can be a <em>date expression</em>: a value Tessallite works out from the date and time at which the KPI is evaluated. "From the start of the previous quarter to yesterday" and "orders of the current year" are date expressions; so is "the last 45 days".</p>
+<p><strong>Why KPIs have this and measures do not.</strong> A KPI answers "how are we doing now", so "now" is part of its definition. Measures, time comparisons and user-defined attributes must give the same result for the same inputs. Tessallite therefore refuses functions that depend on the time of the query in those definitions.</p>
+<p><strong>Where to write one.</strong></p>
+<ul><li>Time window: choose <strong>Custom range</strong>, tick <strong>Use date expressions</strong>, and write the start and the end. A plain date (<code>2026-01-01</code>) is still accepted at either end.</li><li>Filter: choose the operator (equals, not equals, greater or less than, between, in, not in), set <strong>Filter mode</strong> to <strong>Date expression</strong>, and write the value. The field can be a date or any other field: a year number compared with <code>EXTRACT(YEAR FROM CURRENT_DATE)</code> is a valid filter.</li></ul>
+<p><strong>What you can write.</strong></p>
+<table><thead><tr><th>You can write</th><th>What it gives</th></tr></thead><tbody><tr><td><code>CURRENT_DATE</code>, <code>'today'</code></td><td>Today's date</td></tr><tr><td><code>'tomorrow'</code>, <code>'yesterday'</code></td><td>The day after and the day before today</td></tr><tr><td><code>CURRENT_TIMESTAMP</code>, <code>now()</code>, <code>transaction_timestamp()</code>, <code>'now'</code></td><td>The date and time captured for this KPI evaluation</td></tr><tr><td><code>LOCALTIMESTAMP</code></td><td>The same, without a time zone</td></tr><tr><td><code>CURRENT_TIME</code>, <code>LOCALTIME</code></td><td>The time of day the query started, with and without a time zone</td></tr><tr><td><code>statement_timestamp()</code>, <code>clock_timestamp()</code>, <code>timeofday()</code></td><td>The clock of a PostgreSQL source. <code>clock_timestamp()</code> and <code>timeofday()</code> move while a query runs, so prefer <code>CURRENT_TIMESTAMP</code>. <code>timeofday()</code> gives text: write <code>CAST(timeofday() AS TIMESTAMP)</code>. Another kind of source has no such function and refuses the query</td></tr><tr><td><code>DATE_TRUNC('unit', date)</code></td><td>The start of the year, quarter, month, week or day a date falls in</td></tr><tr><td><code>EXTRACT(part FROM date)</code>, <code>date_part('part', date)</code></td><td>One part of a date as a number: year, quarter, month, week, day</td></tr><tr><td><code>age(date, date)</code>, <code>age(date)</code></td><td>The time between two dates, or between a date and today, as an interval (PostgreSQL sources)</td></tr><tr><td><code>CAST(value AS type)</code>, a date written <code>'YYYY-MM-DD'</code>, numbers, <code>INTERVAL '30 days'</code>, <code>+ - * /</code></td><td>To build the value</td></tr></tbody></table>
+<p>A date expression is a value only. It cannot name a field of the model, contain a query or call any other function; such an expression is refused when you save, with the reason. Pick the field as the time dimension or as the filter's dimension, and write only what it is compared with.</p>
+<p><strong>Worked examples.</strong></p>
+<table><thead><tr><th>Need</th><th>Setting</th></tr></thead><tbody><tr><td>Previous quarter start through yesterday</td><td>Custom range, start <code>DATE_TRUNC('quarter', CURRENT_DATE) - INTERVAL '3 months'</code>, end <code>'yesterday'</code></td></tr><tr><td>The last 45 days</td><td>Custom range, start <code>CURRENT_DATE - INTERVAL '45 days'</code>, end <code>CURRENT_DATE</code></td></tr><tr><td>This year so far, on a model whose year is a number field</td><td>Filter <em>Order year</em> equals, date expression <code>EXTRACT(YEAR FROM CURRENT_DATE)</code></td></tr><tr><td>Orders due before now</td><td>Filter <em>Due at</em> less than, date expression <code>CURRENT_TIMESTAMP</code></td></tr></tbody></table>
+<p><strong>How it is evaluated.</strong> The expression becomes part of the KPI's filter on the model, so your access rules apply as for any KPI. It is written in PostgreSQL form and translated for the model's source; <code>'today'</code>, <code>now()</code> and the other alternative spellings are replaced by their standard form (<code>CURRENT_DATE</code>, <code>CURRENT_TIMESTAMP</code>) before translation. Spark does not support the time-only expressions <code>CURRENT_TIME</code> and <code>LOCALTIME</code>; use <code>CURRENT_TIMESTAMP</code> if your filter needs a timestamp. A date-only end includes the whole end day. A timestamp end includes values through the exact time it specifies.</p>
+<p><strong>Pitfalls.</strong></p>
+<ul><li>A window that ends at <code>CURRENT_DATE</code> includes today, which is not finished. End at <code>'yesterday'</code> for a number that does not change during the day.</li><li>With a time calculation (prior period, year over year), the window is moved back as a whole. A window from the start of the month to today is compared with the same days one period earlier.</li><li><code>clock_timestamp()</code> is read for every row. Use <code>CURRENT_TIMESTAMP</code> unless you have a reason not to.</li></ul>
+<h3>Using named lists in KPI filters</h3>
+<p>A <strong>named list</strong> is a saved, reusable set of dimension members. Instead of typing &ldquo;Germany, France, Italy, Spain, Portugal&rdquo; into every KPI that needs a &ldquo;Western Europe&rdquo; filter, you create a named list once and reference it everywhere.</p>
+<p><strong>What is a named list?</strong></p>
+<p>A named list is a pre-defined set of values for a dimension. It can be:</p>
+<ul>
+  <li><strong>Static</strong> &mdash; a fixed list of values (e.g. &ldquo;Enterprise Customers&rdquo; = [Acme Corp, BigCo, MegaInc]).</li>
+  <li><strong>Dynamic (Top/Bottom N)</strong> &mdash; ranks members by a measure when you <strong>Refresh</strong> the list (e.g. &ldquo;Top 20 Products by Revenue&rdquo;). Queries recompute the membership within the current caller&rsquo;s governed scope.</li>
+  <li><strong>Query-based</strong> &mdash; the members are determined by a query saved when you <strong>Refresh</strong> the list; queries evaluate it within the caller&rsquo;s governed scope.</li>
+</ul>
+<p>Named lists are created and managed in the <a href="named-queries.html">Named Queries</a> panel (which covers MDX Named Sets, Tessallite Named Lists, and Named Queries). Once created, they can be used in any KPI filter, any pivot query, or any dashboard slicer.</p>
+<p><strong>Why use named lists instead of typing values directly?</strong></p>
+<ol>
+  <li><strong>Consistency across KPIs.</strong> If you have 15 KPIs filtered to &ldquo;Strategic Accounts&rdquo;, changing the list in one place updates all 15 KPIs. Without named lists, you would edit each KPI individually.</li>
+  <li><strong>Dynamic membership.</strong> Refresh and Deploy save the list definition and a preview of its members. At query time, the membership is recomputed under the caller&rsquo;s current persona and data policies, so a Top 10 can differ between personas. A Named <em>Query</em> can be scheduled; a named <em>list</em> is refreshed on demand.</li>
+  <li><strong>Governance.</strong> Named lists can be certified, documented, and version-controlled. Everyone in the organisation uses the same definition of &ldquo;Western Europe&rdquo; or &ldquo;Premium Products&rdquo;.</li>
+  <li><strong>Complex logic without complexity.</strong> A named list can encode complex membership rules (top N, conditional logic, exclusions) that would be impossible to express in a simple filter.</li>
+</ol>
+<p><strong>How to use a named list in a KPI filter:</strong></p>
+<ol>
+  <li>In the KPI Business Builder, click <strong>Add filter</strong>.</li>
+  <li>Select the dimension (e.g. &ldquo;Customer Name&rdquo;).</li>
+  <li>Set the operator to <strong>In</strong> (or <strong>Not in</strong> to exclude list members).</li>
+  <li>In the value picker, switch to <strong>Named List</strong> mode (toggle or tab at the top of the picker).</li>
+  <li>Select your named list from the dropdown (e.g. &ldquo;Strategic Accounts&rdquo;).</li>
+  <li>The filter chip shows: &ldquo;Customer Name in [Strategic Accounts]&rdquo;.</li>
+  <li>At evaluation time, the system resolves the named list to its current members and applies them as a WHERE IN clause.</li>
+</ol>
+<p><strong>Example scenario:</strong> The CFO wants separate KPIs for &ldquo;Top 20 Accounts&rdquo; and &ldquo;Long Tail Accounts&rdquo;. Instead of maintaining two lists of customer names:</p>
+<ol>
+  <li>Create a named list &ldquo;Top 20 Accounts&rdquo; with type &ldquo;Top N&rdquo;, dimension &ldquo;Customer Name&rdquo;, measure &ldquo;Revenue&rdquo;, N = 20.</li>
+  <li>KPI &ldquo;Top 20 Revenue&rdquo; uses filter: Customer Name <strong>in</strong> [Top 20 Accounts].</li>
+  <li>KPI &ldquo;Long Tail Revenue&rdquo; uses filter: Customer Name <strong>not in</strong> [Top 20 Accounts].</li>
+  <li>Every month, the list re-resolves. If a new customer enters the top 20, both KPIs update automatically.</li>
+</ol>
+<blockquote><strong>Pitfall:</strong> If you use a static named list and your data changes (a customer name gets corrected, a product is renamed), the named list keeps the OLD value until someone updates it. Dynamic lists (Top N) do not have this problem because they re-resolve from fresh data.</blockquote>
+
+<h3>Using parameters in KPI filters</h3>
+<p>A <strong>parameter</strong> is a placeholder value that can be supplied at runtime. Instead of hard-coding &ldquo;Country = Germany&rdquo; into the KPI, you create a parameter called <code>$Region</code> with a default value of &ldquo;Germany&rdquo;. When the KPI is evaluated, the caller can override the parameter to &ldquo;France&rdquo; or &ldquo;APAC&rdquo; without changing the KPI definition.</p>
+<p><strong>What is a parameter?</strong></p>
+<p>A parameter is a named variable with:</p>
+<ul>
+  <li>A <strong>name</strong> (e.g. <code>$HQ_Region</code>, <code>$Reporting_Year</code>, <code>$Product_Line</code>)</li>
+  <li>A <strong>data type</strong> (text, number, date)</li>
+  <li>A <strong>default value</strong> (used when no override is provided)</li>
+  <li>Optionally a <strong>list of allowed values</strong> (restricts what callers can pass)</li>
+</ul>
+<p>Parameters live at the model level and can be referenced by any KPI, query, or dashboard in that model.</p>
+<p><strong>When to use parameters vs fixed filters:</strong></p>
+<table>
+  <thead><tr><th>Situation</th><th>Use fixed filter</th><th>Use parameter</th></tr></thead>
+  <tbody>
+    <tr><td>KPI always measures one segment</td><td>Yes</td><td>No</td></tr>
+    <tr><td>KPI is reused by different teams for their own region</td><td>No</td><td>Yes</td></tr>
+    <tr><td>KPI is embedded in a dashboard with a region selector</td><td>No</td><td>Yes</td></tr>
+    <tr><td>KPI is scheduled for snapshot and needs a consistent scope</td><td>Yes (or parameter with default)</td><td>Yes (with a meaningful default)</td></tr>
+    <tr><td>KPI is used in BI tools where users select a slicer</td><td>No</td><td>Yes</td></tr>
+  </tbody>
+</table>
+<p><strong>How to use a parameter in a KPI filter:</strong></p>
+<ol>
+  <li>In the KPI Business Builder, click <strong>Add filter</strong>.</li>
+  <li>Select the dimension (e.g. &ldquo;Region&rdquo;).</li>
+  <li>Set the operator (e.g. &ldquo;Equals&rdquo;).</li>
+  <li>Instead of typing a fixed value, switch the filter mode from <strong>Fixed</strong> to <strong>Parameter</strong>.</li>
+  <li>Enter the <strong>parameter name</strong> (e.g. <code>$Region</code>).</li>
+  <li>Enter the <strong>default value</strong> (e.g. &ldquo;All&rdquo; or &ldquo;EMEA&rdquo;). The default is used whenever the KPI is evaluated without an explicit override &mdash; including scheduled snapshots.</li>
+  <li>The filter chip shows: &ldquo;Region = $Region (default: EMEA)&rdquo;.</li>
+</ol>
+<p><strong>Example scenario: One KPI, five regional teams.</strong></p>
+<p>The company has a &ldquo;Monthly Revenue&rdquo; KPI. The global team wants ALL regions. EMEA wants only EMEA. Americas wants only Americas.</p>
+<p>Without parameters, you would create 5 identical KPIs with different hard-coded region filters. With parameters:</p>
+<ol>
+  <li>Create one KPI: &ldquo;Monthly Revenue&rdquo;.</li>
+  <li>Add a parameter filter: Region equals <code>$Region</code>, default &ldquo;All&rdquo;.</li>
+  <li>The global dashboard evaluates it without overriding <code>$Region</code> &mdash; gets all regions.</li>
+  <li>The EMEA dashboard passes <code>$Region = &ldquo;EMEA&rdquo;</code> &mdash; gets EMEA only.</li>
+  <li>The Americas dashboard passes <code>$Region = &ldquo;Americas&rdquo;</code> &mdash; gets Americas only.</li>
+  <li>Scheduled snapshots use the default (&ldquo;All&rdquo;) and capture the global number.</li>
+</ol>
+<p>One KPI definition. Multiple consumers. No duplication.</p>
+<p><strong>Example scenario: Parameterised date range.</strong></p>
+<p>Finance wants the same KPI evaluated for different fiscal years depending on the report:</p>
+<ol>
+  <li>Create a parameter filter on &ldquo;Fiscal Year&rdquo; with parameter name <code>$FY</code>, default &ldquo;FY2025&rdquo;.</li>
+  <li>Year-end report overrides with <code>$FY = &ldquo;FY2025&rdquo;</code>.</li>
+  <li>Planning report overrides with <code>$FY = &ldquo;FY2026&rdquo;</code> (using forecast data).</li>
+  <li>The KPI definition stays the same.</li>
+</ol>
+<p><strong>Important rules for parameters and scheduled snapshots:</strong></p>
+<ul>
+  <li>Every parameterised filter MUST have a default value. If a KPI is scheduled for daily/weekly snapshots, the scheduler evaluates it without user interaction. Without a default, the evaluation would fail.</li>
+  <li>Choose defaults carefully. The default determines what the scheduled snapshot captures. If you default to &ldquo;All&rdquo;, your snapshot history records the global number. If you default to &ldquo;EMEA&rdquo;, it only records EMEA.</li>
+  <li>If you need snapshots for MULTIPLE parameter values (e.g. one for EMEA and one for Americas), create separate KPIs with different fixed filters, or set up multiple snapshot schedules with parameter overrides.</li>
+</ul>
+<p><strong>Combining named lists and parameters:</strong></p>
+<p>You can combine both in a single KPI. For example:</p>
+<ul>
+  <li>Filter 1: Customer Name <strong>in</strong> [Strategic Accounts] (named list, dynamic)</li>
+  <li>Filter 2: Region <strong>equals</strong> <code>$Region</code> (parameter, default &ldquo;All&rdquo;)</li>
+</ul>
+<p>This KPI measures strategic accounts in whichever region the caller specifies. The named list provides the &ldquo;who&rdquo; (dynamic membership), and the parameter provides the &ldquo;where&rdquo; (caller-controlled scope).</p>
+
+<h3>Preview</h3>
+<p>Above the Preview button, a summary line shows a plain-English description of what the KPI will calculate based on your current selections. For example: &ldquo;Average of Days to Deliver | for Last complete month | where Country = Germany&rdquo;. This updates live as you change the formula, time window, and filters.</p>
+<p>Click <strong>Preview</strong> to evaluate the KPI against live data. The system compiles your business selections into a semantic query, routes it through the query engine, and returns:</p>
+<ul>
+  <li><strong>Current value</strong> &mdash; the calculated number (e.g. &ldquo;4.2 days&rdquo;).</li>
+  <li><strong>Target</strong> &mdash; if you set a target, the target value is shown alongside.</li>
+  <li><strong>Status</strong> &mdash; the preview shows the matched band's label, or the reason a status is unavailable. A row-security restriction shows a <strong>Restricted</strong> badge.</li>
+  <li><strong>Trend</strong> &mdash; if trend is configured, an arrow shows improving/declining/flat.</li>
+  <li><strong>Evaluation time</strong> &mdash; how long the calculation took (e.g. &ldquo;Evaluated in 42 ms&rdquo;).</li>
+</ul>
+<p>When you edit a saved guided KPI in either editor, preview and save use the same target definition. If Tessallite asks you to specify a legacy target again, choose a replacement target or enter the target expression you intend to use.</p>
+<p>Percentile preview compares the value with the same calculation for each member of the peer dimension. A z-score preview for an existing KPI uses its recorded observations when your access permits them. A new KPI needs observations before it can display a z-score. A failed target query displays an evaluation failure. Fixed bands that score the KPI value directly can still show a status.</p>
+<p><strong>Show SQL button:</strong> After a successful preview, a <strong>Show SQL</strong> button appears next to the Preview button. Click it to reveal the semantic SQL that the system generated from your business selections. This is useful for:</p>
+<ul>
+  <li>Understanding exactly what the KPI is calculating under the hood.</li>
+  <li>Debugging unexpected values (inspect the WHERE clause, GROUP BY, or time boundaries).</li>
+  <li>Communicating the KPI logic to a technical colleague.</li>
+  <li>Verifying that filters and time windows are applied correctly.</li>
+</ul>
+<p>The SQL shown is the <em>semantic</em> query (using model column names), not the final database-dialect SQL. The query router translates it to the correct syntax for your data source (PostgreSQL, BigQuery, Snowflake, etc.) at execution time.</p>
+
+<h3>Advanced settings</h3>
+<p>Click <strong>Advanced</strong> to expand additional fields:</p>
+<ul>
+  <li><strong>Description</strong> &mdash; a longer explanation of the KPI.</li>
+  <li><strong>Display folder</strong> &mdash; organise KPIs into groups for the scorecard and BI tools.</li>
+  <li><strong>Format</strong> &mdash; number formatting, chosen from the listed formats (currency, percentage, decimal, integer). The currency formats use the model's currency setting, for example <code>€1,500.00</code> for a <code>EUR</code> model.</li>
+  <li><strong>Unit label</strong> &mdash; the unit displayed alongside the value (e.g. &ldquo;USD&rdquo;, &ldquo;%&rdquo;, &ldquo;orders&rdquo;).</li>
+  <li><strong>Historical snapshots</strong> &mdash; capture frequency and retention. A KPI has no schedule until you choose one. A z-score threshold needs a capture frequency.</li>
+  <li><strong>Generated expression</strong> (read-only) &mdash; the technical expression the system generated from your selections.</li>
+</ul>
+<p>Next to the <strong>KPI name</strong> is an optional <strong>Display name</strong>: the name users see. The KPI name stays the identifier that formulas such as <code>kpi("...")</code> refer to. To clear an optional field, empty it and save.</p>
+
+<h3>Escape hatch: Open Advanced Editor</h3>
+<p>If you need capabilities beyond what the Business Builder offers (custom expressions, composite hierarchies, governance workflows), click <strong>Open advanced editor</strong> in the dialog footer. A warning appears: editing in the advanced wizard may detach the KPI from the guided builder if unsupported fields are changed. Click <strong>Continue</strong> to proceed to the full wizard.</p>
+
+<h2>Creating a KPI (Advanced Wizard)</h2>
+<p>Click <strong>Advanced KPI</strong> in the KPIs panel header to open the 5-step wizard directly.</p>
+<ol>
+  <li>Open a model in Model Builder and click <strong>KPIs</strong> in the Toolbelt (left sidebar).</li>
+  <li>Click <strong>Add KPI</strong>. The wizard dialog opens.</li>
+  <li>Walk through the five steps:</li>
+</ol>
+
+<h3>Step 1: Type and formula</h3>
+<ul>
+  <li>Select a <strong>KPI type</strong> (simple measure, ratio, variance, growth rate or moving window). To combine several KPIs into one score, create a <strong>Composite score</strong> in the guided builder. An existing composite KPI can still be opened and saved in the wizard; its value comes from its child KPIs.</li>
+  <li>For a moving window, set <strong>Window size</strong>: the number of periods averaged. It is separate from the number of sparkline periods shown. Editing this field updates a wizard-generated moving-window formula. Custom formulas show their saved window with this control disabled; edit them in the formula editor. Period grain controls the calculation independently of the trend comparison period in Name &amp; format.</li>
+  <li>Select the measures that feed the expression. For ratio types, select numerator and denominator measures. For variance, select value and comparison measures.</li>
+  <li>The expression is generated automatically from your selections. You can also edit it directly.</li>
+  <li>The expression preview shows the formula that will be saved.</li>
+</ul>
+<p><strong>Using templates.</strong> Every template in the KPI gallery can be copied, whatever your measures are called. A template uses example measure names such as <code>Revenue</code> and <code>Revenue Target</code>; the gallery card lists the ones your model has no measure for under exactly that technical name. When you select a template, Step 1 shows a <strong>Map Template Measures</strong> section with one row per example measure. A row starts on your measure with exactly the same technical name when that measure is available in your current working scope; every other row starts empty. Choose the measure to use in each row, for example <code>Sales Amount</code> for <code>Revenue</code> and <code>Sales Budget</code> for <code>Revenue Target</code>. The expression is rewritten as you choose, here to <code>safe_div(measure(&quot;Sales Amount&quot;), measure(&quot;Sales Budget&quot;))</code>. Only measures available in your current working scope can be chosen. Live preview and <strong>Create</strong> stay unavailable, with a message naming the inputs still to map, until every example measure is mapped or you replace the expression directly or in the formula editor. Targets, thresholds and alerts are configured separately in the later steps or after creation.</p>
+
+<h3>Step 2: Target and direction</h3>
+<ul>
+  <li>Choose a <strong>target type</strong>: no target, static value, from a measure, prior period value, or custom expression.</li>
+  <li>If static, enter the target value.</li>
+  <li>An automatic prior-period target follows the KPI formula when you edit and save it. For year-to-date revenue, it recalculates revenue through the same point in the prior year. For a growth KPI, it compares with the prior period's growth. If the target cannot shift the formula as a whole, saving and restoring a version are refused. Use a single period calculation inside <code>prior_period()</code> or select a target measure.</li>
+  <li>With a grain reduction, carry-forward or an aggregate of aggregates, use the shifted calculation directly. A target such as <code>coalesce(prior_period(...), 0)</code> is refused with those settings.</li>
+  <li>Choose the <strong>direction</strong>: higher is better, lower is better, or closer is better.</li>
+</ul>
+
+<h3>Step 3: Thresholds</h3>
+<ul>
+  <li>Choose an <strong>evaluation type</strong>: value scale, percentage of target, absolute variance, percentage variance, z-score, or percentile rank.</li>
+  <li><strong>Value scale</strong> uses limits in the KPI's own units. Default limits follow the target and direction. Edit a band to save fixed limits.</li>
+  <li>For <strong>percentage of target</strong>, enter band boundaries as percentages. An entry of 80 means 80% of target.</li>
+  <li>If an older KPI shows 8000% where you intended 80%, open <strong>Thresholds</strong> and choose <strong>Correct saved percentage scale</strong>. Choose <strong>Correct scale only</strong> to preserve limits you set intentionally. If the KPI uses the old wizard boundaries (0, 50, 80 and 100), choose <strong>Repair old wizard preset</strong> to correct the scale and cover negative scores and scores of 100% or higher. Both actions keep the band labels and colours. Save the KPI to keep the correction.</li>
+  <li>Start from a <strong>preset</strong> (standard 3-band, standard 4-band, tight tolerance, centred deviation) or configure custom bands.</li>
+  <li>Selecting <strong>Closer is better</strong> for a KPI on <strong>Value scale</strong> switches its basis to <strong>Percent of target</strong> and uses the centred defaults. Other direction changes retain explicitly set bands.</li>
+  <li>Each band has a label, a colour, a status, a min value, and a max value. Choose the status Good, Warning or Poor, or <strong>No status</strong> when the band only needs its label and colour. A new band starts without a colour or a status; it needs a label and a colour before you can save. Add or remove bands (up to 5) as needed. Bands cannot overlap: only the first band can leave its min value empty and only the last band can leave its max value empty. A KPI saved earlier with overlapping bands shows <strong>Invalid threshold band configuration</strong> until you correct its bands.</li>
+  <li>Custom boundaries must fit the supported comparison range of 131,073 digits before the decimal point and 16,387 after it. Save and preview report a validation error for boundaries outside that range.</li>
+  <li><strong>Reorder bands</strong> using the up/down arrow buttons next to each band. Band boundaries are recalculated to stay contiguous when you reorder.</li>
+  <li><strong>Pick a colour</strong> by clicking the colour swatch next to each band. A popover opens with a palette of 12 curated colours. For advanced use, type a custom hex code (e.g. <code>#4CAF50</code>) in the text field below the palette.</li>
+  <li>Enable <strong>colour-blind-safe palette</strong> if required.</li>
+</ul>
+
+<h3>Step 4: Display and formatting</h3>
+<ul>
+  <li>Set the <strong>display name</strong>, <strong>description</strong>, and <strong>display folder</strong>.</li>
+  <li>Choose a <strong>number format</strong>. Percentage converts a fraction such as 0.45 to 45.0%. Percentage as stored displays 45 as 45.0%. For Custom, enter a number specification such as <code>,.2f</code> for grouped numbers with two decimal places, or <code>.3g</code> for three significant digits. The value and target share the format and unit, in the scorecard and in Excel cells. With <code>g</code>, each Excel cell shows fixed or scientific notation to suit its own value, and Excel shows the exponent as an upper-case <code>E</code>.</li>
+  <li>Choose a <strong>visual presentation</strong> (traffic light, gauge, bullet chart, RAG bar, progress ring, thermometer). Each option in the picker carries a one-line description of what it draws.</li>
+  <li>Set <strong>unit label</strong> and <strong>null display value</strong>.</li>
+  <li>Configure <strong>trend</strong> settings: comparison period (day, week, month, quarter, year) and sparkline periods.</li>
+  <li>Choose an <strong>indicator type</strong> (none, traffic light, gauge or scorecard).</li>
+  <li>Select a <strong>time dimension</strong> (required for time intelligence functions). Only dimensions marked as a time dimension are listed, including marked timestamp columns.</li>
+  <li>Choose an <strong>aggregation mode</strong> (automatic, aggregate first, row first, pre-aggregated, or aggregate of aggregate). If you choose aggregate of aggregate, additional fields appear: inner aggregation function, inner grain column, and outer aggregation function.</li>
+  <li>Optionally set a <strong>parent KPI</strong> and <strong>weight</strong> for composite hierarchies.</li>
+  <li>Configure <strong>historical snapshots</strong>: capture frequency and retention. A KPI has no schedule until you choose one. A z-score threshold needs a capture frequency.</li>
+  <li>To clear an optional field (description, folder, unit label, format, parent KPI, weight), empty it and save.</li>
+</ul>
+
+<h4>Choosing a visual presentation</h4>
+<p>Every presentation type plots the same underlying status, so the visual, the
+coloured band, and the status badge always tell one consistent story. Pick the
+shape that fits how people read the metric:</p>
+<ul>
+  <li><strong>Traffic light</strong> — a three-lamp signal with the lamp matching the status lit (green / amber / red). Best for a glance-and-go board where the only question is "are we good?" A band without a status lights one lamp in its own colour. Use when the exact number matters less than the state.</li>
+  <li><strong>Gauge</strong> — a circular dial with a needle over coloured threshold bands. Best for "percent of target" style metrics where people expect a speedometer feel.</li>
+  <li><strong>Bullet chart</strong> — a horizontal bar that grows to the value, riding over translucent band lanes, with a target marker at the threshold you must reach. Best for value-versus-target comparisons in a compact, dense layout.</li>
+  <li><strong>RAG bar</strong> — a solid red/amber/green track with a marker at the value. Best when the band the value falls into is the headline, not the precise position.</li>
+  <li><strong>Progress ring</strong> — a circular ring that fills toward the target and is coloured by status, with the percent shown in the centre. Best for completion or attainment metrics ("78% of goal").</li>
+  <li><strong>Thermometer</strong> — a vertical column that rises through the bands. Best for "how full / how high" metrics where a rising level is the natural mental model.</li>
+</ul>
+<p>For an unclassified score beyond the configured bands, the bullet chart and
+RAG bar extend the track in a neutral colour and plot the score there.
+An outward-pointing marker indicates a score beyond the chart scale. Hover over
+the chart for the original score, which is also in the chart's accessible description.</p>
+<p>Avoid switching types card-to-card on the same board without reason; a
+consistent shape makes a scorecard faster to scan.</p>
+
+<h3>Step 5: Review</h3>
+<ul>
+  <li>Review the generated expression and target expression.</li>
+  <li>Live validation shows whether the expression is valid, with error details if not.</li>
+  <li>For an existing KPI, <strong>Governance &amp; history</strong> shows its saved versions and available actions.</li>
+  <li>Click <strong>Save KPI</strong> to create or update.</li>
+</ul>
+
+<h2>Creating a KPI (Formula editor)</h2>
+<p>Click the <strong>Formula editor</strong> button (code icon) in the wizard title bar to switch to formula mode.</p>
+<p>Very deeply nested calculations or unusually large rounding scales can exceed the evaluation budget. The preview shows a budget message instead of a number. Simplify the expression or reduce the rounding scale before saving.</p>
+<ul>
+  <li>Write the KPI expression directly using the formula language.</li>
+  <li>The <strong>function picker</strong> on the right lists all 21 available functions with descriptions and insert buttons.</li>
+  <li><strong>Templates</strong> let you choose a pattern and a model measure for each input. Select Use template to replace the formula once all inputs are selected. Switching modes keeps your selections. If a measure is renamed, the formula follows that measure when the list refreshes. If a selection becomes unavailable, reapply the template with available measures or edit the expression to resume preview and saving. Editing the expression directly replaces the template mapping.</li>
+  <li>Live validation runs as you type.</li>
+</ul>
+<p>Switch back to wizard mode at any time with the <strong>Wizard mode</strong> button.</p>
+
+<h2>Editing a KPI</h2>
+<p>Click <strong>Edit</strong> on a KPI in the Toolbelt list to open its guided editor or the wizard. In the wizard, the measure pickers show the saved inputs for standard calculations. Use the formula editor for custom calculations. Click <strong>Save</strong> to record a new version.</p>
+<p>Other KPIs refer to a KPI by its technical name, as in <code>kpi("revenue_growth")</code>. When you change the technical name, Tessallite updates those references in the other KPIs when you save. If the updated references would make KPIs depend on each other in a loop, for example when the renamed KPI's formula refers to a KPI that refers to it, Tessallite refuses the save and changes neither KPI.</p>
+<p>The KPI list shows each KPI&rsquo;s value for its saved definition, including changes that are not yet deployed. After you save or delete a KPI, the list calculates every value again.</p>
+
+<h2>Deleting a KPI</h2>
+<p>Click the delete icon next to a KPI in the Toolbelt list. A confirmation dialog warns about dependencies. For composite KPIs, delete children before the parent. If another KPI refers to it with <code>kpi("name")</code>, Tessallite names that KPI and refuses the deletion. Remove the reference first. If the current deployed model still contains the reference, save and deploy the corrected model before deleting the KPI. Unpublishing the dependent KPI leaves the reference in place.</p>
+
+<h2>Certifying and deprecating</h2>
+<p>Modellers can use <strong>Governance &amp; history</strong> in the guided editor or in the wizard&rsquo;s <strong>Review</strong> step.</p>
+<p>The canvas <strong>Undo</strong> action can restore a KPI edit or deletion when Tessallite can verify the definition. If it cannot verify the previous definition, Tessallite still saves a valid correction or deletes the KPI and tells you that undo is unavailable.</p>
+<ul>
+  <li><strong>Certify</strong> marks the KPI as approved for organisational use.</li>
+  <li><strong>Deprecate</strong> marks the KPI as no longer recommended. Deprecated KPIs are excluded from the agent&rsquo;s context.</li>
+  <li><strong>Revert</strong> restores the selected version&rsquo;s definition, including its guided filters and time settings. If its parent KPI, target measure or calculation date dimension is no longer available in the model, or its formula or target expression names a KPI, measure or dimension that has since been deleted or renamed, the revert is refused and the current definition and history stay intact. Versions created before KPI history recorded guided settings are unavailable for revert because their original filters and time settings cannot be verified.</li>
+</ul>
+
+<h2>Deploying a KPI</h2>
+<p>A KPI draft is available in the Model Builder for editing and preview. The Scorecard, Excel, Power BI, and the <code>$KPIs</code> catalogue use the deployed definition. Saving or reverting a draft leaves the deployed definition in effect until you deploy a model version that includes the change.</p>
+<p>Save and deploy a model version that includes the KPI and its expression. Then click <strong>Publish</strong> in the KPI list. A composite KPI is valued from its children and can be published without a formula of its own. JDBC queries against <code>$KPIs</code> can return the newly published KPI immediately. Click <strong>Unpublish</strong> to remove it from BI catalogues while keeping the KPI and its version history.</p>
+<p>Deploy refuses a model version in which a KPI refers to a KPI that the version does not contain, and shows examples with a count of any additional problems.</p>
+<p>The deployed KPI keeps working while you edit the draft. Renaming or deleting a measure or dimension in the draft does not remove a deployed KPI from a restricted user's catalogue: the catalogue checks the deployed KPI's evaluation SQL against that persona's current model surface. The check includes referenced KPIs, composite children, and targets; any failed check withholds the KPI.</p>
+<p><strong>Certifying and deploying are different things, and they are independent.</strong> Certifying is a <em>governance</em> stamp ("this KPI is approved and trustworthy"). Deploying controls <em>visibility</em> to BI tools. A KPI can be certified but undeployed (approved, not yet published), or deployed but uncertified (published for early use, not yet formally blessed). Decide each one separately.</p>
+
+<h2>KPI Scorecard</h2>
+<p>The KPI Scorecard is the <strong>KPIs</strong> tab in the Model Builder tab bar (alongside Canvas, Query, Model Health, and Analytics). It shows all KPIs in a model with their current values, status colours, trend arrows, and sparkline charts.</p>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/kpi-scorecard.png" alt="The KPI Scorecard for ModelX. The summary bar reads 6 total KPIs — 3 Good, 1 Warning, 2 Poor. The Sales Performance folder shows Avg Transaction Value (bullet chart, $2,504.71, On Track), Gross Margin % (72.5%, On Track), and Net Sales (bullet chart, $141.5M, Near Target), each with a value, goal, gap-to-goal, and status badge."></figure>
+<p>You can narrow the board several ways, and the filters combine:</p>
+<ul>
+  <li><strong>Certification</strong> — All, Certified only, or Deprecated.</li>
+  <li><strong>Display folder</strong> — show one folder, or all folders.</li>
+  <li><strong>Indicator type</strong> — show only the KPIs with one indicator type: None, Traffic light, Gauge or Scorecard.</li>
+  <li><strong>Viewing as persona</strong> — preview the board exactly as a chosen persona would see it. KPIs whose value, child, or target cannot bind under that persona drop out of view, so you can confirm what each audience is allowed to see before you publish. Choose "Default (no persona)" to see everything you are allowed to see.</li>
+  <li>Click a KPI card to open it in the wizard.</li>
+</ul>
+<p><strong>The gauge always agrees with itself.</strong> On a card with a gauge, the needle, the coloured band it sits in, and the status badge (the RAG light) always tell the same story — the platform plots all three from one position the server worked out, so the needle can never land in a green band while the badge shows red. This holds even for "lower is better" KPIs and for percentile or z-score thresholds, where the good and bad ends are reversed.</p>
+
+<h2>Snapshot scheduling</h2>
+<p>In Step 4 of the wizard, or under <strong>Advanced options</strong> in the guided builder:</p>
+<ol>
+  <li>Under <strong>Historical snapshots</strong>, select a <strong>capture frequency</strong> (hourly, daily, weekly, monthly or quarterly). <strong>No snapshots</strong>, the setting for a new KPI, turns the schedule off.</li>
+  <li>Set the <strong>retention</strong> (how many snapshots to keep, 7 to 365).</li>
+  <li>The system stores the cron schedule internally. You never need to write cron expressions.</li>
+</ol>
+<p>Snapshots are captured by the scheduler service and stored in the <code>kpi_snapshots</code> table.</p>
+<p>A user who can see a KPI can see its complete saved history, including snapshots recorded before the latest deployment. A user who cannot see the KPI cannot see its history. The current KPI value is evaluated through the governed query path.</p>
+<p>Trend compares the current value with a saved observation near the selected comparison date. For example, <strong>vs month</strong> looks near the same date last month. If there is no qualifying observation, the trend shows <strong>Insufficient Data</strong>. Keep enough history to cover the comparison period. The trend comparison and z-score use their own history regardless of the sparkline length.</p>
+
+<h2>Tips and best practices</h2>
+
+<h3>Formula selection</h3>
+<ul>
+  <li>Start with the simplest formula type that answers your question. &ldquo;Single measure&rdquo; covers most KPIs. Only reach for ratio, composite, or compare-periods when you genuinely need two values combined.</li>
+  <li>If you need percentage change over time, use the time calculation (Percentage change or YoY growth %) rather than building a ratio between current and prior period measures. The time calculation handles the time-shifting automatically.</li>
+  <li>For rate-based KPIs (conversion rate, defect rate), decide whether the source data already stores a rate (then use single measure with average aggregation) or whether you need to divide two counts (then use ratio).</li>
+</ul>
+
+<h3>Time windows and time calculations</h3>
+<ul>
+  <li>Always set a time window unless you genuinely want an all-time cumulative.</li>
+  <li>For rolling comparisons, make the time window wider than the comparison offset. A YoY growth KPI needs at least 13 months of data in the window.</li>
+  <li>&ldquo;Last complete month&rdquo; is almost always safer than &ldquo;Last month&rdquo; for reporting. It avoids partial-period distortion.</li>
+  <li>A moving average selects exactly N calendar periods. Missing period values are skipped without reaching into an older period. Check that your time window includes the periods you intend to average.</li>
+</ul>
+
+<h3>Filters, named lists, and parameters</h3>
+<ul>
+  <li>Use <code>safe_div()</code> in the advanced editor for all division to avoid divide-by-zero errors.</li>
+  <li>For KPIs shared across teams, prefer parameters over hard-coded filters. One KPI definition with a <code>$Region</code> parameter replaces five region-specific KPI clones.</li>
+  <li>Use named lists whenever you find yourself typing the same set of values into multiple KPIs. The named list becomes the single source of truth.</li>
+  <li>&ldquo;Top N&rdquo; named lists are ideal for concentration analysis. Combine &ldquo;in Top 10&rdquo; and &ldquo;not in Top 10&rdquo; filters on separate KPIs to see head vs tail behaviour.</li>
+  <li>Combine multiple filters with care. Filters use AND logic: &ldquo;Country = Germany AND Segment = Enterprise&rdquo; means the KPI only includes German enterprise customers. If you accidentally over-filter, the KPI may return null (no matching data).</li>
+</ul>
+
+<h3>Performance and evaluation</h3>
+<ul>
+  <li>Use the <strong>Preview</strong> button frequently while building. It catches configuration errors early.</li>
+  <li>Click <strong>Show SQL</strong> after preview to verify the generated query makes sense.</li>
+  <li>For composite KPIs, create child KPIs first, then create the parent with <code>kpi(&quot;Child1&quot;) * literal(0.5) + kpi(&quot;Child2&quot;) * literal(0.5)</code> in the advanced editor.</li>
+  <li>If a preview returns null, check: (1) does the time window cover dates that actually have data? (2) do the filter values exist in the data? (3) is the measure populated for the filtered slice?</li>
+</ul>
+
+<h3>Governance</h3>
+<ul>
+  <li>Certify KPIs once they are validated and approved for organisational use.</li>
+  <li>Use display folders to group related KPIs (e.g. &ldquo;Finance / Revenue&rdquo;, &ldquo;Ops / Delivery&rdquo;).</li>
+  <li>Add descriptions explaining the business meaning, not the technical formula. &ldquo;Percentage of orders delivered within 5 business days&rdquo; is better than &ldquo;SLA compliance where days_to_deliver &lt;= 5&rdquo;.</li>
+</ul>
+
+<h2>Related</h2>
+<ul>
+  <li><a href="../concepts/kpis.html">KPIs (concept)</a> &mdash; full conceptual reference including expression language, scorecard, alerts, and agent integration.</li>
+  <li><a href="define-measures.html">Define Measures</a> &mdash; create the measures that KPIs reference.</li>
+  <li><a href="named-queries.html">Named Queries</a> &mdash; MDX Named Sets, Tessallite Named Lists, and Named Queries (reusable dimension member selections and governed queries).</li>
+  <li><a href="usage-downstream-assets.html">Usage &amp; Downstream Assets</a> &mdash; record downstream consumers and review observed table usage.</li>
+</ul>
+
+<nav class="page-nav"><a href="named-queries.html" class="page-nav-btn prev">&larr; Named Queries</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="data-preview.html" class="page-nav-btn next">Data Preview &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help &mdash; <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

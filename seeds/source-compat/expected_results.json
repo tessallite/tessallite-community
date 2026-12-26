@@ -1,0 +1,1609 @@
+{
+  "schema_version": 1,
+  "fixture_version": 2,
+  "fixture_sha256": "fc745f57ee4462b290d07ddf80be8f03e1e26d83c3be15d1ad396afa06edb090",
+  "authority": "Fixed CSV inputs; Python Decimal/date arithmetic, independent of Tessallite",
+  "canonical_language": "postgresql",
+  "timestamp_timezone": "UTC",
+  "cases": {
+    "SQL-01": {
+      "scenario_id": "Q01",
+      "fact_group": "sales",
+      "persona": null,
+      "query": "SELECT COUNT(m.order_id) AS order_count, SUM(m.sales_amount) AS total_sales FROM {model} AS m",
+      "filter": null,
+      "ordering": [],
+      "columns": [
+        {
+          "name": "order_count",
+          "type": "integer"
+        },
+        {
+          "name": "total_sales",
+          "type": "decimal",
+          "scale": 2
+        }
+      ],
+      "rows": [
+        [
+          12,
+          "526.36"
+        ]
+      ],
+      "comparison": "multiset",
+      "capability": "supported"
+    },
+    "SQL-02": {
+      "scenario_id": "Q02",
+      "fact_group": "sales",
+      "persona": null,
+      "query": "SELECT COUNT(m.order_id) AS order_count, SUM(m.sales_amount) AS total_sales FROM {model} AS m WHERE m.org_key = 'alpha' AND m.order_date >= DATE '2024-01-01' AND m.order_date < DATE '2025-01-01'",
+      "filter": "org_key=alpha; calendar year=2024",
+      "ordering": [],
+      "columns": [
+        {
+          "name": "order_count",
+          "type": "integer"
+        },
+        {
+          "name": "total_sales",
+          "type": "decimal",
+          "scale": 2
+        }
+      ],
+      "rows": [
+        [
+          6,
+          "105.35"
+        ]
+      ],
+      "comparison": "multiset",
+      "capability": "supported"
+    },
+    "SQL-03": {
+      "scenario_id": "Q02",
+      "fact_group": "sales",
+      "persona": null,
+      "query": "SELECT m.country_code, SUM(m.sales_amount) AS total_sales FROM {model} AS m GROUP BY m.country_code ORDER BY total_sales DESC, m.country_code",
+      "filter": null,
+      "ordering": [
+        "total_sales DESC",
+        "country_code ASC"
+      ],
+      "columns": [
+        {
+          "name": "country_code",
+          "type": "text"
+        },
+        {
+          "name": "total_sales",
+          "type": "decimal",
+          "scale": 2
+        }
+      ],
+      "rows": [
+        [
+          "UK",
+          "315.24"
+        ],
+        [
+          "US",
+          "201.01"
+        ],
+        [
+          "FR",
+          "10.11"
+        ],
+        [
+          "DE",
+          "0.00"
+        ]
+      ],
+      "comparison": "ordered",
+      "capability": "supported"
+    },
+    "SQL-04": {
+      "scenario_id": "Q03",
+      "fact_group": "sales",
+      "persona": null,
+      "query": "SELECT m.customer_id, SUM(m.sales_amount) AS total_sales FROM {model} AS m GROUP BY m.customer_id ORDER BY m.customer_id",
+      "filter": null,
+      "ordering": [
+        "customer_id ASC"
+      ],
+      "columns": [
+        {
+          "name": "customer_id",
+          "type": "integer"
+        },
+        {
+          "name": "total_sales",
+          "type": "decimal",
+          "scale": 2
+        }
+      ],
+      "rows": [
+        [
+          101,
+          "150.50"
+        ],
+        [
+          102,
+          "44.75"
+        ],
+        [
+          103,
+          "10.11"
+        ],
+        [
+          104,
+          "0.00"
+        ],
+        [
+          105,
+          "201.01"
+        ],
+        [
+          106,
+          "119.99"
+        ]
+      ],
+      "comparison": "ordered",
+      "capability": "supported"
+    },
+    "SQL-05": {
+      "scenario_id": "Q03",
+      "fact_group": "lines",
+      "persona": null,
+      "query": "SELECT COUNT(m.line_id) AS line_count, SUM(m.line_amount) AS total_lines FROM {model} AS m",
+      "filter": null,
+      "ordering": [],
+      "columns": [
+        {
+          "name": "line_count",
+          "type": "integer"
+        },
+        {
+          "name": "total_lines",
+          "type": "decimal",
+          "scale": 2
+        }
+      ],
+      "rows": [
+        [
+          14,
+          "526.36"
+        ]
+      ],
+      "comparison": "multiset",
+      "capability": "supported"
+    },
+    "SQL-06": {
+      "scenario_id": "Q05",
+      "fact_group": "sales",
+      "persona": null,
+      "query": "SELECT COUNT(DISTINCT m.customer_id) AS customers, COUNT(m.discount_amount) AS nonnull_discounts, SUM(m.discount_amount) AS total_discount FROM {model} AS m",
+      "filter": null,
+      "ordering": [],
+      "columns": [
+        {
+          "name": "customers",
+          "type": "integer"
+        },
+        {
+          "name": "nonnull_discounts",
+          "type": "integer"
+        },
+        {
+          "name": "total_discount",
+          "type": "decimal",
+          "scale": 2
+        }
+      ],
+      "rows": [
+        [
+          6,
+          9,
+          "30.10"
+        ]
+      ],
+      "comparison": "multiset",
+      "capability": "supported"
+    },
+    "SQL-07": {
+      "scenario_id": "Q04",
+      "fact_group": "sales",
+      "persona": null,
+      "query": "SELECT SUM(CASE WHEN m.discount_amount IS NULL THEN m.sales_amount ELSE m.sales_amount - COALESCE(m.discount_amount, 0) END) AS net_sales FROM {model} AS m",
+      "filter": null,
+      "ordering": [],
+      "columns": [
+        {
+          "name": "net_sales",
+          "type": "decimal",
+          "scale": 2
+        }
+      ],
+      "rows": [
+        [
+          "496.26"
+        ]
+      ],
+      "comparison": "multiset",
+      "capability": "supported"
+    },
+    "SQL-CALCULATED": {
+      "scenario_id": "Q04",
+      "fact_group": "sales",
+      "persona": null,
+      "query": "SELECT m.net_sales AS net_sales FROM {model} AS m",
+      "filter": null,
+      "ordering": [],
+      "columns": [
+        {
+          "name": "net_sales",
+          "type": "decimal",
+          "scale": 2
+        }
+      ],
+      "rows": [
+        [
+          "496.26"
+        ]
+      ],
+      "comparison": "multiset",
+      "capability": "supported"
+    },
+    "SQL-08": {
+      "scenario_id": "Q06",
+      "fact_group": "sales",
+      "persona": null,
+      "query": "SELECT SUM(m.sales_amount) AS total_sales FROM {model} AS m WHERE m.order_date >= DATE '2024-01-01' AND m.order_date < DATE '2025-01-01'",
+      "filter": "calendar year=2024",
+      "ordering": [],
+      "columns": [
+        {
+          "name": "total_sales",
+          "type": "decimal",
+          "scale": 2
+        }
+      ],
+      "rows": [
+        [
+          "226.35"
+        ]
+      ],
+      "comparison": "multiset",
+      "capability": "supported"
+    },
+    "SQL-09": {
+      "scenario_id": "Q07",
+      "fact_group": "sales",
+      "persona": null,
+      "query": "SELECT m.customer_name, SUM(m.sales_amount) AS total_sales FROM {model} AS m WHERE m.customer_name IN ('O''Reilly', 'Café') GROUP BY m.customer_name ORDER BY m.customer_name",
+      "filter": "customer_name IN (O'Reilly, Café)",
+      "ordering": [
+        "customer_name ASC"
+      ],
+      "columns": [
+        {
+          "name": "customer_name",
+          "type": "text"
+        },
+        {
+          "name": "total_sales",
+          "type": "decimal",
+          "scale": 2
+        }
+      ],
+      "rows": [
+        [
+          "Café",
+          "10.11"
+        ],
+        [
+          "O'Reilly",
+          "150.50"
+        ]
+      ],
+      "comparison": "ordered",
+      "capability": "supported"
+    },
+    "SQL-10": {
+      "scenario_id": "Q02",
+      "fact_group": "sales",
+      "persona": null,
+      "query": "SELECT m.order_id, m.sales_amount FROM {model} AS m ORDER BY m.sales_amount DESC, m.order_id LIMIT 3",
+      "filter": null,
+      "ordering": [
+        "sales_amount DESC",
+        "order_id ASC"
+      ],
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "integer"
+        },
+        {
+          "name": "sales_amount",
+          "type": "decimal",
+          "scale": 2
+        }
+      ],
+      "rows": [
+        [
+          7,
+          "200.00"
+        ],
+        [
+          1,
+          "100.00"
+        ],
+        [
+          10,
+          "99.99"
+        ]
+      ],
+      "comparison": "ordered",
+      "capability": "supported"
+    },
+    "SQL-11": {
+      "scenario_id": "Q07",
+      "fact_group": "sales",
+      "persona": null,
+      "query": "SELECT m.customer_name, SUM(m.sales_amount) AS total_sales FROM {model} AS m WHERE m.customer_id IN (104, 105, 106) GROUP BY m.customer_name ORDER BY m.customer_name NULLS FIRST",
+      "filter": "customer_id IN (104,105,106)",
+      "ordering": [
+        "customer_name ASC NULLS FIRST"
+      ],
+      "columns": [
+        {
+          "name": "customer_name",
+          "type": "text"
+        },
+        {
+          "name": "total_sales",
+          "type": "decimal",
+          "scale": 2
+        }
+      ],
+      "rows": [
+        [
+          null,
+          "119.99"
+        ],
+        [
+          "",
+          "0.00"
+        ],
+        [
+          "(blank)",
+          "201.01"
+        ]
+      ],
+      "comparison": "ordered",
+      "capability": "supported"
+    },
+    "SQL-12": {
+      "scenario_id": "Q08",
+      "fact_group": "sales",
+      "persona": null,
+      "query": "WITH country_sales AS (SELECT m.country_code, SUM(m.sales_amount) AS total_sales FROM {model} AS m GROUP BY m.country_code HAVING SUM(m.sales_amount) > 100) SELECT r.country_code, r.total_sales FROM (SELECT c.country_code, c.total_sales FROM country_sales AS c) AS r ORDER BY r.total_sales DESC, r.country_code",
+      "filter": null,
+      "ordering": [
+        "total_sales DESC",
+        "country_code ASC"
+      ],
+      "columns": [
+        {
+          "name": "country_code",
+          "type": "text"
+        },
+        {
+          "name": "total_sales",
+          "type": "decimal",
+          "scale": 2
+        }
+      ],
+      "rows": [
+        [
+          "UK",
+          "315.24"
+        ],
+        [
+          "US",
+          "201.01"
+        ]
+      ],
+      "comparison": "ordered",
+      "capability": "supported"
+    },
+    "SQL-13": {
+      "scenario_id": "Q07",
+      "fact_group": "sales",
+      "persona": null,
+      "query": "SELECT m.\"Order\" AS quoted_label, m.sales_amount FROM {model} AS m WHERE m.order_id = 2",
+      "filter": "order_id=2",
+      "ordering": [],
+      "columns": [
+        {
+          "name": "quoted_label",
+          "type": "text"
+        },
+        {
+          "name": "sales_amount",
+          "type": "decimal",
+          "scale": 2
+        }
+      ],
+      "rows": [
+        [
+          "quoted-2",
+          "25.25"
+        ]
+      ],
+      "comparison": "multiset",
+      "capability": "supported"
+    },
+    "SQL-14": {
+      "scenario_id": "Q06",
+      "fact_group": "sales",
+      "persona": null,
+      "query": "SELECT m.order_id, m.loaded_at FROM {model} AS m WHERE m.loaded_at >= TIMESTAMPTZ '2024-03-31 00:00:00+00' AND m.loaded_at < TIMESTAMPTZ '2024-03-31 02:00:00+00' ORDER BY m.order_id",
+      "filter": "UTC DST boundary [00:00,02:00)",
+      "ordering": [
+        "order_id ASC"
+      ],
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "integer"
+        },
+        {
+          "name": "loaded_at",
+          "type": "timestamp_utc"
+        }
+      ],
+      "rows": [
+        [
+          4,
+          "2024-03-31T00:30:00+00:00"
+        ],
+        [
+          5,
+          "2024-03-31T01:30:00+00:00"
+        ]
+      ],
+      "comparison": "ordered",
+      "capability": "supported",
+      "profile_expectations": {
+        "postgresql": {},
+        "bigquery": {},
+        "hadoop_spark": {},
+        "redshift": {},
+        "snowflake": {},
+        "sqlserver": {},
+        "databricks": {
+          "columns": [
+            {
+              "name": "order_id",
+              "type": "integer"
+            },
+            {
+              "name": "loaded_at",
+              "type": "timestamp_utc",
+              "wall_clock": true
+            }
+          ],
+          "semantics": "The Databricks driver in the product returns times without a zone; the session clock is UTC."
+        }
+      }
+    },
+    "S01-alpha": {
+      "scenario_id": "S01",
+      "fact_group": "sales",
+      "persona": "compat_alpha",
+      "query": "SELECT COUNT(m.order_id) AS order_count, SUM(m.sales_amount) AS total_sales FROM {model} AS m",
+      "filter": null,
+      "ordering": [],
+      "columns": [
+        {
+          "name": "order_count",
+          "type": "integer"
+        },
+        {
+          "name": "total_sales",
+          "type": "decimal",
+          "scale": 2
+        }
+      ],
+      "rows": [
+        [
+          8,
+          "205.36"
+        ]
+      ],
+      "comparison": "multiset",
+      "capability": "supported"
+    },
+    "S01-beta": {
+      "scenario_id": "S01",
+      "fact_group": "sales",
+      "persona": "compat_beta",
+      "query": "SELECT COUNT(m.order_id) AS order_count, SUM(m.sales_amount) AS total_sales FROM {model} AS m",
+      "filter": null,
+      "ordering": [],
+      "columns": [
+        {
+          "name": "order_count",
+          "type": "integer"
+        },
+        {
+          "name": "total_sales",
+          "type": "decimal",
+          "scale": 2
+        }
+      ],
+      "rows": [
+        [
+          4,
+          "321.00"
+        ]
+      ],
+      "comparison": "multiset",
+      "capability": "supported"
+    },
+    "UK-SALES": {
+      "scenario_id": "Q03",
+      "fact_group": "sales",
+      "persona": null,
+      "query": "SELECT SUM(m.sales_amount) AS total_sales FROM {model} AS m WHERE m.country_code = 'UK'",
+      "filter": "country_code=UK",
+      "ordering": [],
+      "columns": [
+        {
+          "name": "total_sales",
+          "type": "decimal",
+          "scale": 2
+        }
+      ],
+      "rows": [
+        [
+          "315.24"
+        ]
+      ],
+      "comparison": "multiset",
+      "capability": "supported"
+    },
+    "BALANCE-CLOSING-JAN": {
+      "scenario_id": "Q06",
+      "fact_group": "balances",
+      "persona": "compat_alpha",
+      "query": "SELECT m.closing_balance AS closing_balance FROM {model} AS m WHERE m.balance_date >= DATE '2024-01-01' AND m.balance_date < DATE '2024-02-01' GROUP BY m.org_key",
+      "filter": "January 2024",
+      "ordering": [],
+      "columns": [
+        {
+          "name": "closing_balance",
+          "type": "decimal",
+          "scale": 2
+        }
+      ],
+      "rows": [
+        [
+          "180.00"
+        ]
+      ],
+      "comparison": "multiset",
+      "capability": "semi_additive",
+      "aggregation_contract": "Model default period rule at organization grain; an explicit SUM would instead sum the source column."
+    },
+    "SQL-AVG": {
+      "scenario_id": "Q04",
+      "fact_group": "sales",
+      "persona": null,
+      "query": "SELECT AVG(m.sales_amount) AS average_sales FROM {model} AS m WHERE m.order_id IN (1, 7)",
+      "filter": "order_id IN (1,7)",
+      "ordering": [],
+      "columns": [
+        {
+          "name": "average_sales",
+          "type": "decimal",
+          "scale": 3
+        }
+      ],
+      "rows": [
+        [
+          "150.00"
+        ]
+      ],
+      "comparison": "multiset",
+      "capability": "supported"
+    },
+    "SQL-ROUND-HALF": {
+      "scenario_id": "Q04",
+      "fact_group": "sales",
+      "persona": null,
+      "profiles": ["postgresql", "redshift"],
+      "round_order_id": 9,
+      "query": "SELECT ROUND(m.sales_amount / 2, 2) AS rounded_half FROM {model} AS m WHERE m.order_id = 9",
+      "filter": "order_id=9",
+      "ordering": [],
+      "columns": [{"name": "rounded_half", "type": "decimal", "scale": 2}],
+      "rows": [["0.51"]],
+      "comparison": "multiset",
+      "capability": "supported",
+      "rounding_contract": "PostgreSQL numeric and Redshift decimal ROUND use half-away-from-zero for this positive tie."
+    },
+    "SQL-DIV": {
+      "scenario_id": "Q04",
+      "fact_group": "sales",
+      "persona": null,
+      "query": "SELECT m.units / 2 AS integer_half, CAST(m.units AS NUMERIC(18,2)) / CAST(2 AS NUMERIC(18,2)) AS decimal_half FROM {model} AS m WHERE m.order_id = 5",
+      "filter": "order_id=5",
+      "ordering": [],
+      "columns": [
+        {
+          "name": "integer_half",
+          "type": "decimal",
+          "scale": 2
+        },
+        {
+          "name": "decimal_half",
+          "type": "decimal",
+          "scale": 2
+        }
+      ],
+      "rows": [
+        [
+          "1.50",
+          "1.50"
+        ]
+      ],
+      "comparison": "multiset",
+      "capability": "supported",
+      "profile_expectations": {
+        "postgresql": {
+          "columns": [
+            {
+              "name": "integer_half",
+              "type": "decimal",
+              "scale": 2
+            },
+            {
+              "name": "decimal_half",
+              "type": "decimal",
+              "scale": 2
+            }
+          ],
+          "rows": [
+            [
+              "1.50",
+              "1.50"
+            ]
+          ]
+        },
+        "redshift": {
+          "columns": [
+            {
+              "name": "integer_half",
+              "type": "decimal",
+              "scale": 2
+            },
+            {
+              "name": "decimal_half",
+              "type": "decimal",
+              "scale": 2
+            }
+          ],
+          "rows": [
+            [
+              "1.50",
+              "1.50"
+            ]
+          ]
+        },
+        "sqlserver": {
+          "columns": [
+            {
+              "name": "integer_half",
+              "type": "decimal",
+              "scale": 2
+            },
+            {
+              "name": "decimal_half",
+              "type": "decimal",
+              "scale": 2
+            }
+          ],
+          "rows": [
+            [
+              "1.50",
+              "1.50"
+            ]
+          ]
+        },
+        "bigquery": {
+          "capability": "expected_refusal",
+          "expected_status": 422,
+          "expected_detail": "BigQuery cannot preserve PostgreSQL precision/scale semantics for this authored decimal cast; the query was not translated.",
+          "semantics": "Authored DECIMAL(p,s) CAST is refused when PostgreSQL precision/scale cannot be preserved; shared/sqlglot_compat.py:_bq_cast_sql."
+        },
+        "databricks": {
+          "columns": [
+            {
+              "name": "integer_half",
+              "type": "decimal",
+              "scale": 2
+            },
+            {
+              "name": "decimal_half",
+              "type": "decimal",
+              "scale": 2
+            }
+          ],
+          "rows": [
+            [
+              "1.50",
+              "1.50"
+            ]
+          ],
+          "semantics": "Governed SQL division is numeric on every route; docs/architecture/architecture_cross-cutting-contracts.md, Division in SQL. Databricks returns this exact numeric value as a decimal string."
+        },
+        "hadoop_spark": {
+          "columns": [
+            {
+              "name": "integer_half",
+              "type": "decimal"
+            },
+            {
+              "name": "decimal_half",
+              "type": "decimal"
+            }
+          ],
+          "rows": [
+            [
+              "1.5",
+              "1.50"
+            ]
+          ],
+          "semantics": "Spark 3.5 treats the governed 1. numeric promotion and DECIMAL division as exact decimal arithmetic. Division derives a wider result scale from operand precision and scale, so neither expression has a fixed scale of 2."
+        },
+        "snowflake": {
+          "columns": [
+            {
+              "name": "integer_half",
+              "type": "decimal",
+              "scale": 2
+            },
+            {
+              "name": "decimal_half",
+              "type": "decimal",
+              "scale": 2
+            }
+          ],
+          "rows": [
+            [
+              "1.50",
+              "1.50"
+            ]
+          ]
+        }
+      },
+      "semantics": "A division written in a governed SQL query is numeric on every route and profile. docs/architecture/architecture_cross-cutting-contracts.md, Division in SQL; shared/semantic/calculated_expression.py:guard_query_divisions."
+    },
+    "SQL-BACKSLASH": {
+      "scenario_id": "Q07",
+      "fact_group": "sales",
+      "persona": null,
+      "query": "SELECT m.customer_name, SUM(m.sales_amount) AS total_sales FROM {model} AS m WHERE m.customer_name = 'Back\\\\slash' GROUP BY m.customer_name",
+      "filter": "customer_name=Back with two backslashes",
+      "ordering": [],
+      "columns": [
+        {
+          "name": "customer_name",
+          "type": "text"
+        },
+        {
+          "name": "total_sales",
+          "type": "decimal",
+          "scale": 2
+        }
+      ],
+      "rows": [
+        [
+          "Back\\\\slash",
+          "44.75"
+        ]
+      ],
+      "comparison": "multiset",
+      "capability": "supported"
+    },
+    "SALES-POPULATION": {
+      "scenario_id": "Q03",
+      "fact_group": "sales",
+      "persona": null,
+      "query": "SELECT m.customer_id FROM {model} AS m WHERE m.order_id IS NULL ORDER BY m.customer_id",
+      "filter": "order_id IS NULL",
+      "ordering": [
+        "customer_id ASC"
+      ],
+      "columns": [
+        {
+          "name": "customer_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [],
+      "expected_empty": true,
+      "comparison": "ordered",
+      "capability": "supported",
+      "semantics": "The sales group is anchored on orders. Customer 107 remains a direct-connector fixture invariant, outside this fact population."
+    },
+    "GROUP-ISOLATION": {
+      "scenario_id": "Q03",
+      "fact_group": "sales",
+      "persona": null,
+      "query": "SELECT m.order_id FROM {model} AS m WHERE m.line_id IS NULL ORDER BY m.order_id",
+      "filter": "line_id outside sales",
+      "ordering": [],
+      "columns": [],
+      "rows": [],
+      "comparison": "ordered",
+      "capability": "expected_refusal",
+      "semantics": "Independent lines fields are unavailable in the sales group. The direct-connector invariant still proves order 6 has no lines.",
+      "expected_status": 403,
+      "expected_error_code": "OBJECT_NOT_AVAILABLE"
+    },
+    "SQL-SIMILAR": {
+      "scenario_id": "Q07",
+      "fact_group": "sales",
+      "persona": null,
+      "query": "SELECT SUM(m.sales_amount) AS total_sales FROM {model} AS m WHERE m.customer_name SIMILAR TO 'Caf%'",
+      "filter": "customer_name SIMILAR TO 'Caf%'",
+      "ordering": [],
+      "columns": [
+        {
+          "name": "total_sales",
+          "type": "decimal",
+          "scale": 2
+        }
+      ],
+      "rows": [
+        [
+          "10.11"
+        ]
+      ],
+      "comparison": "ordered",
+      "capability": "supported",
+      "risk_focus": "Snowflake SIMILAR TO lowering; a vendor syntax error is a product failure, never an expected refusal",
+      "profile_expectations": {
+        "postgresql": {},
+        "bigquery": {},
+        "databricks": {},
+        "hadoop_spark": {},
+        "redshift": {},
+        "snowflake": {},
+        "sqlserver": {
+          "capability": "expected_refusal",
+          "expected_status": 422,
+          "expected_detail": "The source cannot preserve SIMILAR TO on SQL Server; this source has no equivalent operator.",
+          "semantics": "SQL Server has no SIMILAR TO equivalent; the render boundary refuses the query before source execution."
+        }
+      }
+    },
+    "SQL-SIMILAR-ESCAPE": {
+      "scenario_id": "Q07",
+      "fact_group": "sales",
+      "persona": null,
+      "query": "SELECT SUM(m.sales_amount) AS total_sales FROM {model} AS m WHERE m.org_key SIMILAR TO '[a!_b]%' ESCAPE '!'",
+      "filter": "org_key SIMILAR TO '[a!_b]%' ESCAPE '!'",
+      "ordering": [],
+      "columns": [
+        {
+          "name": "total_sales",
+          "type": "decimal",
+          "scale": 2
+        }
+      ],
+      "rows": [
+        [
+          "526.36"
+        ]
+      ],
+      "comparison": "ordered",
+      "capability": "supported",
+      "risk_focus": "SIMILAR TO escaped literal inside a portable character class",
+      "profile_expectations": {
+        "postgresql": {},
+        "bigquery": {},
+        "databricks": {},
+        "hadoop_spark": {},
+        "redshift": {},
+        "snowflake": {},
+        "sqlserver": {
+          "capability": "expected_refusal",
+          "expected_status": 422,
+          "expected_detail": "The source cannot preserve SIMILAR TO on SQL Server; this source has no equivalent operator.",
+          "semantics": "SQL Server has no SIMILAR TO equivalent; the render boundary refuses the query before source execution."
+        }
+      }
+    },
+    "S01-lines-alpha": {
+      "scenario_id": "S01",
+      "fact_group": "lines",
+      "persona": "compat_alpha_lines",
+      "policy_name": "Only alpha lines",
+      "query": "SELECT COUNT(m.line_id) AS line_count, SUM(m.line_amount) AS total_lines FROM {model} AS m",
+      "filter": "line_org_key = alpha (governed row policy)",
+      "ordering": [],
+      "columns": [
+        {
+          "name": "line_count",
+          "type": "integer"
+        },
+        {
+          "name": "total_lines",
+          "type": "decimal",
+          "scale": 2
+        }
+      ],
+      "rows": [
+        [
+          10,
+          "205.36"
+        ]
+      ],
+      "comparison": "ordered",
+      "capability": "supported"
+    },
+    "S01-lines-beta": {
+      "scenario_id": "S01",
+      "fact_group": "lines",
+      "persona": "compat_beta_lines",
+      "policy_name": "Only beta lines",
+      "query": "SELECT COUNT(m.line_id) AS line_count, SUM(m.line_amount) AS total_lines FROM {model} AS m",
+      "filter": "line_org_key = beta (governed row policy)",
+      "ordering": [],
+      "columns": [
+        {
+          "name": "line_count",
+          "type": "integer"
+        },
+        {
+          "name": "total_lines",
+          "type": "decimal",
+          "scale": 2
+        }
+      ],
+      "rows": [
+        [
+          4,
+          "321.00"
+        ]
+      ],
+      "comparison": "ordered",
+      "capability": "supported"
+    },
+    "SQL-RS-WIDTH-BUCKET-INFINITE-BOUND": {
+      "scenario_id": "Q04",
+      "fact_group": "sales",
+      "persona": null,
+      "profiles": ["redshift"],
+      "issue_refs": ["Bug-12714"],
+      "query": "SELECT WIDTH_BUCKET(m.sales_amount, CAST('Infinity' AS DOUBLE PRECISION), 10, 3) AS bucket FROM {model} AS m WHERE m.order_id = 1",
+      "filter": "order_id=1",
+      "ordering": [],
+      "columns": [],
+      "rows": [],
+      "expected_empty": true,
+      "comparison": "ordered",
+      "capability": "expected_refusal",
+      "expected_status": 502,
+      "expected_detail_contains": [
+        "The query could not be completed by the source database.",
+        "XX000",
+        "width bucket invalid arguments"
+      ],
+      "expected_explain_route": "source",
+      "semantics": "An infinite WIDTH_BUCKET bound raises a source error, as PostgreSQL does. The Redshift run sc-017 froze HTTP 502 and three stable error fragments; query ids, process ids, and argument values vary. Explain returns HTTP 200 with a source route because it plans the query without executing it."
+    },
+    "SQL-RS-AVG-ROUND": {
+      "scenario_id": "Q04",
+      "fact_group": "sales",
+      "persona": null,
+      "profiles": [
+        "redshift"
+      ],
+      "issue_refs": [
+        "Bug-12711"
+      ],
+      "query": "SELECT AVG(ROUND(CAST(CASE WHEN m.order_id = 12 THEN m.sales_amount + 1.01 ELSE m.sales_amount END AS NUMERIC(4,2)), 2)) AS average_value FROM {model} AS m WHERE m.order_id IN (9, 12)",
+      "filter": "order_id IN (9,12)",
+      "ordering": [],
+      "columns": [
+        {
+          "name": "average_value",
+          "type": "decimal",
+          "scale": 3
+        }
+      ],
+      "rows": [
+        [
+          "1.015"
+        ]
+      ],
+      "comparison": "multiset",
+      "capability": "supported"
+    },
+    "SQL-RS-AVG-PRODUCT": {
+      "scenario_id": "Q04",
+      "fact_group": "sales",
+      "persona": null,
+      "profiles": [
+        "redshift"
+      ],
+      "issue_refs": [
+        "Bug-12712"
+      ],
+      "query": "SELECT AVG(CAST(m.sales_amount AS NUMERIC(10,8)) * CAST(m.sales_amount AS NUMERIC(10,8))) AS average_product FROM {model} AS m WHERE m.order_id = 10",
+      "filter": "order_id=10",
+      "ordering": [],
+      "columns": [
+        {
+          "name": "average_product",
+          "type": "decimal",
+          "scale": 4
+        }
+      ],
+      "rows": [
+        [
+          "9998.0001"
+        ]
+      ],
+      "comparison": "multiset",
+      "capability": "supported"
+    },
+    "SQL-RS-AVG-FRACTION": {
+      "scenario_id": "Q04",
+      "fact_group": "sales",
+      "persona": null,
+      "profiles": [
+        "redshift"
+      ],
+      "issue_refs": [
+        "Bug-12741"
+      ],
+      "query": "SELECT AVG(CAST(m.sales_amount AS NUMERIC(10,2)) * 0.01) AS average_fraction FROM {model} AS m WHERE m.order_id IN (1, 7)",
+      "filter": "order_id IN (1,7)",
+      "ordering": [],
+      "columns": [
+        {
+          "name": "average_fraction",
+          "type": "decimal",
+          "scale": 1
+        }
+      ],
+      "rows": [
+        [
+          "1.5"
+        ]
+      ],
+      "comparison": "multiset",
+      "capability": "supported"
+    },
+    "SQL-RS-AVG-LENGTH": {
+      "scenario_id": "Q04",
+      "fact_group": "sales",
+      "persona": null,
+      "profiles": [
+        "redshift"
+      ],
+      "issue_refs": [
+        "Bug-12742"
+      ],
+      "query": "SELECT AVG(LENGTH(m.org_key)) AS average_length FROM {model} AS m WHERE m.order_id IN (1, 10)",
+      "filter": "order_id IN (1,10)",
+      "ordering": [],
+      "columns": [
+        {
+          "name": "average_length",
+          "type": "decimal",
+          "scale": 1
+        }
+      ],
+      "rows": [
+        [
+          "4.5"
+        ]
+      ],
+      "comparison": "multiset",
+      "capability": "supported"
+    },
+    "SQL-RS-AVG-LARGE-TOTAL": {
+      "scenario_id": "Q04",
+      "fact_group": "sales",
+      "persona": null,
+      "profiles": [
+        "redshift"
+      ],
+      "issue_refs": [
+        "Bug-13423",
+        "Bug-16432"
+      ],
+      "query": "SELECT AVG(CASE WHEN m.order_id > 0 THEN 2147483647 END) AS average_large FROM {model} AS m",
+      "filter": null,
+      "ordering": [],
+      "columns": [
+        {
+          "name": "average_large",
+          "type": "decimal",
+          "scale": 0
+        }
+      ],
+      "rows": [
+        [
+          "2147483647"
+        ]
+      ],
+      "comparison": "multiset",
+      "capability": "supported"
+    },
+    "SQL-RS-AVG-PRECISION-ONLY": {
+      "scenario_id": "Q04",
+      "fact_group": "sales",
+      "persona": null,
+      "profiles": [
+        "redshift"
+      ],
+      "issue_refs": [
+        "Bug-12711",
+        "Bug-12712"
+      ],
+      "query": "SELECT AVG(CAST(CASE WHEN m.order_id = 1 THEN 1 WHEN m.order_id = 2 THEN 2 END AS NUMERIC(10))) AS average_precision_only FROM {model} AS m WHERE m.order_id IN (1, 2)",
+      "filter": "order_id IN (1,2)",
+      "ordering": [],
+      "columns": [
+        {
+          "name": "average_precision_only",
+          "type": "decimal",
+          "scale": 1
+        }
+      ],
+      "rows": [
+        [
+          "1.5"
+        ]
+      ],
+      "comparison": "multiset",
+      "capability": "supported"
+    },
+    "SQL-RS-AVG-GROUPED-FILTER": {
+      "scenario_id": "Q04",
+      "fact_group": "sales",
+      "persona": null,
+      "profiles": [
+        "redshift"
+      ],
+      "issue_refs": [
+        "Bug-12742",
+        "Bug-12794"
+      ],
+      "query": "SELECT m.org_key, AVG(SUM(CAST(m.units AS INTEGER)) FILTER (WHERE m.units > 0)) OVER () AS average_group_units FROM {model} AS m GROUP BY m.org_key ORDER BY m.org_key",
+      "filter": null,
+      "ordering": [
+        "org_key ASC"
+      ],
+      "columns": [
+        {
+          "name": "org_key",
+          "type": "text"
+        },
+        {
+          "name": "average_group_units",
+          "type": "decimal",
+          "scale": 1
+        }
+      ],
+      "rows": [
+        [
+          "alpha",
+          "9.5"
+        ],
+        [
+          "beta",
+          "9.5"
+        ]
+      ],
+      "comparison": "ordered",
+      "capability": "supported"
+    },
+    "SQL-RS-AVG-NESTED-FILTER": {
+      "scenario_id": "Q04",
+      "fact_group": "sales",
+      "persona": null,
+      "profiles": [
+        "redshift"
+      ],
+      "issue_refs": [
+        "Bug-12743",
+        "Bug-12795"
+      ],
+      "query": "WITH grouped AS (SELECT m.org_key, AVG(CAST(m.units AS INTEGER)) AS a FROM {model} AS m GROUP BY m.org_key) SELECT AVG(grouped.a) FILTER (WHERE grouped.org_key = 'alpha') AS average_units FROM grouped",
+      "filter": null,
+      "ordering": [],
+      "columns": [
+        {
+          "name": "average_units",
+          "type": "decimal",
+          "scale": 3
+        }
+      ],
+      "rows": [
+        [
+          "1.375"
+        ]
+      ],
+      "comparison": "multiset",
+      "capability": "supported"
+    },
+    "SQL-RS-EXTRACT-MSECONDS": {
+      "scenario_id": "Q04",
+      "fact_group": "sales",
+      "persona": null,
+      "profiles": [
+        "redshift"
+      ],
+      "issue_refs": [
+        "Bug-12796",
+        "Bug-12815",
+        "Bug-12822"
+      ],
+      "query": "SELECT AVG(EXTRACT(mseconds FROM CAST(m.loaded_at + INTERVAL '3.189717 second' AS TIMESTAMP))) AS average_milliseconds FROM {model} AS m WHERE m.order_id = 1",
+      "filter": "order_id=1",
+      "ordering": [],
+      "columns": [
+        {
+          "name": "average_milliseconds",
+          "type": "decimal",
+          "scale": 3
+        }
+      ],
+      "rows": [
+        [
+          "3189.717"
+        ]
+      ],
+      "comparison": "multiset",
+      "capability": "supported"
+    },
+    "SQL-RS-EXTRACT-TIME-INTERVAL": {
+      "scenario_id": "Q04",
+      "fact_group": "sales",
+      "persona": null,
+      "profiles": [
+        "redshift"
+      ],
+      "issue_refs": [
+        "Bug-12816",
+        "Bug-12822"
+      ],
+      "query": "SELECT AVG(EXTRACT(SECOND FROM CAST(m.loaded_at + INTERVAL '3.189717 second' AS TIME))) AS time_seconds, AVG(EXTRACT(SECOND FROM INTERVAL '3.189717 second')) AS interval_seconds FROM {model} AS m WHERE m.order_id = 1",
+      "filter": "order_id=1",
+      "ordering": [],
+      "columns": [
+        {
+          "name": "time_seconds",
+          "type": "decimal",
+          "scale": 6
+        },
+        {
+          "name": "interval_seconds",
+          "type": "decimal",
+          "scale": 6
+        }
+      ],
+      "rows": [
+        [
+          "3.189717",
+          "3.189717"
+        ]
+      ],
+      "comparison": "multiset",
+      "capability": "supported"
+    }
+  },
+  "fixture_invariants": {
+    "order_count": 12,
+    "sales_total": "526.36",
+    "alpha_count": 8,
+    "alpha_sales": "205.36",
+    "beta_count": 4,
+    "beta_sales": "321.00",
+    "2024_sales": "226.35",
+    "alpha_2024_sales": "105.35",
+    "uk_sales": "315.24",
+    "discount_total": "30.10",
+    "distinct_customers": 6,
+    "line_total": "526.36",
+    "alpha_january_closing_balance": "180.00",
+    "net_sales_arithmetic": "496.26"
+  },
+  "mutation": {
+    "order_id": 2,
+    "old_sales_amount": "25.25",
+    "new_sales_amount": "26.25",
+    "total_sales": "527.36",
+    "alpha_sales": "206.36",
+    "scope": "run-local clone only"
+  },
+  "direct_connector_cases": {
+    "CUSTOMERS-NO-ORDERS": {
+      "scenario_id": "Q03",
+      "fact_group": null,
+      "persona": null,
+      "query": "SELECT c.customer_id FROM {customers} AS c LEFT JOIN {orders} AS o ON c.customer_id = o.customer_id WHERE o.order_id IS NULL ORDER BY c.customer_id",
+      "filter": "order_id IS NULL",
+      "ordering": [
+        "customer_id ASC"
+      ],
+      "columns": [
+        {
+          "name": "customer_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          107
+        ]
+      ],
+      "comparison": "ordered",
+      "capability": "supported",
+      "boundary": "direct-connector-fixture-invariant"
+    },
+    "ORDERS-NO-LINES": {
+      "scenario_id": "Q03",
+      "fact_group": null,
+      "persona": null,
+      "query": "SELECT o.order_id FROM {orders} AS o LEFT JOIN {order_lines} AS l ON o.order_id = l.order_id WHERE l.line_id IS NULL ORDER BY o.order_id",
+      "filter": "line_id IS NULL",
+      "ordering": [
+        "order_id ASC"
+      ],
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        [
+          6
+        ]
+      ],
+      "comparison": "ordered",
+      "capability": "supported",
+      "boundary": "direct-connector-fixture-invariant"
+    },
+    "NATIVE-DIV": {
+      "scenario_id": "Q04",
+      "fact_group": null,
+      "persona": null,
+      "query": "SELECT 3 / 2 AS integer_half, CAST(3 AS NUMERIC(18,2)) / CAST(2 AS NUMERIC(18,2)) AS decimal_half",
+      "filter": "literal probe",
+      "ordering": [],
+      "columns": [
+        {
+          "name": "integer_half",
+          "type": "integer"
+        },
+        {
+          "name": "decimal_half",
+          "type": "decimal",
+          "scale": 2
+        }
+      ],
+      "rows": [
+        [
+          1,
+          "1.50"
+        ]
+      ],
+      "comparison": "multiset",
+      "capability": "supported",
+      "profile_expectations": {
+        "postgresql": {
+          "columns": [
+            {
+              "name": "integer_half",
+              "type": "integer"
+            },
+            {
+              "name": "decimal_half",
+              "type": "decimal",
+              "scale": 2
+            }
+          ],
+          "rows": [
+            [
+              1,
+              "1.50"
+            ]
+          ],
+          "source_contract": "https://www.postgresql.org/docs/17/functions-math.html"
+        },
+        "redshift": {
+          "columns": [
+            {
+              "name": "integer_half",
+              "type": "integer"
+            },
+            {
+              "name": "decimal_half",
+              "type": "decimal",
+              "scale": 2
+            }
+          ],
+          "rows": [
+            [
+              1,
+              "1.50"
+            ]
+          ],
+          "source_contract": "https://docs.aws.amazon.com/redshift/latest/dg/r_numeric_computations201.html"
+        },
+        "sqlserver": {
+          "columns": [
+            {
+              "name": "integer_half",
+              "type": "integer"
+            },
+            {
+              "name": "decimal_half",
+              "type": "decimal",
+              "scale": 2
+            }
+          ],
+          "rows": [
+            [
+              1,
+              "1.50"
+            ]
+          ],
+          "source_contract": "https://learn.microsoft.com/en-us/sql/t-sql/language-elements/divide-transact-sql"
+        },
+        "bigquery": {
+          "columns": [
+            {
+              "name": "integer_half",
+              "type": "float"
+            },
+            {
+              "name": "decimal_half",
+              "type": "decimal",
+              "scale": 2
+            }
+          ],
+          "rows": [
+            [
+              1.5,
+              "1.50"
+            ]
+          ],
+          "source_contract": "https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/operators",
+          "float_tolerance": {
+            "absolute": 0,
+            "relative": 0
+          },
+          "query": "SELECT 3 / 2 AS integer_half, CAST(3 AS NUMERIC) / CAST(2 AS NUMERIC) AS decimal_half"
+        },
+        "databricks": {
+          "columns": [
+            {
+              "name": "integer_half",
+              "type": "float"
+            },
+            {
+              "name": "decimal_half",
+              "type": "decimal",
+              "scale": 2
+            }
+          ],
+          "rows": [
+            [
+              1.5,
+              "1.50"
+            ]
+          ],
+          "source_contract": "https://docs.databricks.com/aws/en/sql/language-manual/functions/slashsign",
+          "float_tolerance": {
+            "absolute": 0,
+            "relative": 0
+          }
+        },
+        "hadoop_spark": {
+          "columns": [
+            {
+              "name": "integer_half",
+              "type": "float"
+            },
+            {
+              "name": "decimal_half",
+              "type": "decimal",
+              "scale": 2
+            }
+          ],
+          "rows": [
+            [
+              1.5,
+              "1.50"
+            ]
+          ],
+          "source_contract": "https://spark.apache.org/docs/3.5.8/api/sql/#_3",
+          "float_tolerance": {
+            "absolute": 0,
+            "relative": 0
+          }
+        },
+        "snowflake": {
+          "columns": [
+            {
+              "name": "integer_half",
+              "type": "decimal",
+              "scale": 2
+            },
+            {
+              "name": "decimal_half",
+              "type": "decimal",
+              "scale": 2
+            }
+          ],
+          "rows": [
+            [
+              "1.50",
+              "1.50"
+            ]
+          ],
+          "source_contract": "https://docs.snowflake.com/en/sql-reference/operators-arithmetic"
+        }
+      },
+      "semantics": "Native source literal arithmetic; deliberately separate from the governed numeric division contract.",
+      "boundary": "direct-connector-native-arithmetic"
+    }
+  },
+  "feature_expectations": {
+    "north_sales": "280.60",
+    "top2_customer_ids_sorted": [
+      101,
+      105
+    ],
+    "alpha_top2_customer_ids_sorted": [
+      101,
+      102
+    ],
+    "fiscal_2024_sales": [
+      {
+        "year": 2023,
+        "sales": "115.25"
+      },
+      {
+        "year": 2024,
+        "sales": "111.10"
+      }
+    ],
+    "alpha_average": "25.67",
+    "beta_average": "80.25",
+    "top2_customer_ids_ordered": [
+      105,
+      101
+    ],
+    "count_top5_customer_ids_sorted": [
+      101,
+      102,
+      103,
+      105,
+      106
+    ]
+  }
+}

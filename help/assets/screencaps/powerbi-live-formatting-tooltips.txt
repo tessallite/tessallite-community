@@ -1,0 +1,1 @@
+A Power BI table with background colours scaled by base amount (conditional formatting) and a bar chart whose tooltips add average base amount and transaction count.

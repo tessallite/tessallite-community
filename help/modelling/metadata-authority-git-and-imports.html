@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Metadata Authority, Git and Imports — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Modelling</span> / <span>Metadata Authority, Git and Imports</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">modeller</span><span class="updated">Updated 2026-09-28</span></div>
+    <h1>Metadata Authority, Git and Imports</h1>
+<h2 id="what-this-covers">What this covers</h2>
+<p>Three project-level controls for where model definitions live: which system <strong>owns</strong> each descriptive property, a <strong>Git</strong> repository that receives every save and deploy, and the <strong>import parameters</strong> for dbt, Cube and AtScale files.</p>
+<h2 id="metadata-authority">Metadata authority</h2>
+<p>When a data catalog (Collibra or Solidatus) is connected, both it and Tessallite can hold a field&#x27;s description, owner, formula and format. Metadata authority says which one is the source of truth.</p>
+<ol><li>Open any model in the Model Builder, then the model configuration (gear icon), tab <strong>Metadata authority</strong>.</li><li>For each of <strong>Description</strong>, <strong>Owner</strong>, <strong>Formula</strong> and <strong>Format</strong>, choose <strong>Tessallite</strong>, <strong>Collibra</strong> or <strong>Solidatus</strong>. The choice applies to every model in the project.</li></ol>
+<p>What changes:</p>
+<ul><li>A property owned by a catalog is <strong>not pushed</strong> to that catalog from Tessallite.</li><li>Dimension and measure editors show a note on that property, for example <em>Managed in Collibra</em>.</li><li>Catalog-owned values are not read back into Tessallite by these connections.</li></ul>
+<p>The separate <strong>Data catalog</strong> import (DataHub, OpenMetadata, or Alation) creates a new undeployed model. It imports table, dimension, and measure descriptions when the catalog supplies them. In the model&#x27;s <strong>Metadata authority</strong> tab, <strong>Last catalog import for this model</strong> lists each imported description, its catalog type, and the import time. The catalog APIs used by this importer do not supply a version, so the time is shown instead. This record describes the draft import; it does not mean Collibra or Solidatus has been read back, and it does not change a served model until you save and deploy the new model. API tokens and catalog URLs are not shown.</p>
+<h2 id="git-integration">Git integration</h2>
+<p>A project can record each save and restore in Git and tag the saved version when it is deployed.</p>
+<ol><li>Open the project settings (gear icon on the project page), group <strong>Administration</strong>, <strong>Git Integration</strong>.</li><li>Enter the <strong>Remote repository URL</strong> (with a scheme and without credentials), the <strong>Branch</strong>, and a <strong>Personal access token</strong> with write access.</li><li>Click <strong>Test connection</strong>, then <strong>Save</strong>.</li></ol>
+<p>Git runs during a save, restore, deploy, retry or timeline read. Tessallite uses a temporary repository and deletes it after each operation. The timeline includes versions synced by tag alone. Retrying an older save does not roll back the branch. The token is stored encrypted and sent only as a request header, never in the URL. If two saves race, the second push is retried once on the new branch head. Leave the fields empty to stop committing.</p>
+<p>In <strong>Versions &gt; History</strong>, each saved version shows its Git save outcome. The currently serving version also shows its Git deploy-tag outcome. <strong>Synced</strong>, <strong>Failed</strong>, <strong>Not configured</strong>, and <strong>Not recorded</strong> describe Git only: a failed push does not undo a successful Tessallite save or deploy. A modeller can use <strong>Retry Git save</strong>, then <strong>Retry Git deploy</strong> for the currently serving version. The server&#x27;s Git attempt limit applies separately to save and deploy and includes the initial attempt. Retrying leaves the saved model and deployment in place. The error label identifies an unavailable remote, rejected credentials, or a concurrent push without showing credentials.</p>
+<p>In <strong>Versions &gt; Timeline</strong>, use <strong>View changes</strong> to compare a commit with the preceding entry. The timeline reports a failed history or comparison request and lets you retry. Git records row security rules, persona settings, column hide flags, classification tags, persona tag restrictions and KPI definitions in the model YAML. Use a repository whose readers are authorised to see those definitions. The <code>git_history</code> section is for reviewing changes. Use a JSON project bundle to transfer those definitions. Saved versions leave out acceleration artifacts such as aggregates and pocket tables.</p>
+<h2 id="import-parameters">Import parameters</h2>
+<p>Model imports from dbt, Cube and AtScale take two optional parameters, in the project&#x27;s <strong>Import / Export</strong> dialog after choosing the format:</p>
+<table><thead><tr><th>Field</th><th>Effect</th></tr></thead><tbody><tr><td><strong>Model name (optional)</strong></td><td>Names the new model. Used only for a file that holds one model; otherwise each model keeps the name in the file.</td></tr><tr><td><strong>Connection (optional)</strong></td><td>One of the project&#x27;s connections, or <em>New unconfigured connection</em> (configure it after the import).</td></tr></tbody></table>
+<p>Every import creates a new model; it never changes an existing one. The new model starts with the <a href="fact-groups-and-drill-across.html">fact groups</a> the Assistant suggests.</p>
+<h2 id="related">Related</h2>
+<ul><li><a href="../integrations/collibra-integration.html">Collibra Integration</a></li><li><a href="../integrations/solidatus-integration.html">Solidatus Integration</a></li><li><a href="import-from-dbt.html">Import from dbt</a></li><li><a href="export-and-import-a-project.html">Export and Import a Project</a></li></ul>
+<nav class="page-nav"><a href="export-and-import-a-project.html" class="page-nav-btn prev">&larr; Export and Import a Project</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="import-from-dbt.html" class="page-nav-btn next">Import from dbt &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

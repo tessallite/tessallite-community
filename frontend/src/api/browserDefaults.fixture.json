@@ -1,0 +1,8 @@
+{
+  "endpointDefaults": { "gateway_http_port": 8080, "gateway_jdbc_port": 5433 },
+  "apiBaseOverrides": {},
+  "llmModelSuggestions": { "custom": ["alpha", "beta"] },
+  "pivotMaxCells": 12345,
+  "pivotMaxRowDims": 3,
+  "pivotMaxColumnDims": 3
+}

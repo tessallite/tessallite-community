@@ -1,0 +1,5 @@
+{
+  "coalesceMs": 50,
+  "maxMembersPerRequest": 1000,
+  "maxConcurrentRequests": 4
+}

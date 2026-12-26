@@ -1,0 +1,1 @@
+EVALUATE ROW("a", FLOOR(SQRT(10),1), "b", CEILING(DIVIDE(7,2),1), "c", IF(1<2, 1000, FLOOR(2.5,1)), "d", IF(1>2, 1000, FLOOR(2.5,1)), "e", DIVIDE(4,2), "f", 3*2, "g", 3+0.5, "i", CEILING(7, 1), "j", FLOOR(SQRT(16),1))

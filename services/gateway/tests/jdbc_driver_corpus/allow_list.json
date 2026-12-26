@@ -1,0 +1,26 @@
+{
+ "dbeaver-24.2.0 :: Data types": {
+  "rows": "The built-in row types of the pg_catalog / information_schema relations are kept (Npgsql and pgjdbc type loading list them), but those relations are not in the imitation's pg_class, so DBeaver's `c.relkind IS NULL` filter keeps 208 row types PostgreSQL filters out."
+ },
+ "dbeaver-24.2.0 :: RoleCache": {
+  "rows": "The gateway exposes one role, the session user; the real server has its own roles."
+ },
+ "dbeaver-24.2.0 :: SchemaCache": {
+  "rows": "pg_toast (PostgreSQL's internal TOAST schema) is not listed by the gateway; pgjdbc getSchemas excludes it too."
+ },
+ "dbeaver-24.2.0 :: TablespaceCache": {
+  "rows": "pg_global (the shared-catalogue tablespace) is not listed; only pg_default is."
+ },
+ "pgjdbc-42.7.8 :: getTables(null, null, \"%\", {\"TABLE\", \"VIEW\", \"SYSTEM TABLE\", \"SYSTEM VIEW\"})": {
+  "rows": "PostgreSQL lists its 208 pg_catalog / information_schema relations as SYSTEM TABLE / SYSTEM VIEW; the imitation lists only the persona-bound surface in pg_class (spec R2/R3)."
+ },
+ "psql-15 :: \\du (query 1)": {
+  "rows": "The gateway exposes one role, the session user; the real server has its own roles."
+ },
+ "psql-15 :: \\dx (query 1)": {
+  "rows": "PostgreSQL always has the plpgsql extension installed; the gateway has no extensions."
+ },
+ "psql-15 :: \\l (query 1)": {
+  "rows": "A gateway connection sees one database, the tenant it connected to; the real server holds several."
+ }
+}

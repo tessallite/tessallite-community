@@ -1,0 +1,16 @@
+DEFINE
+	VAR __DS0Core = 
+		SUMMARIZECOLUMNS(
+			'modely'[business_date_year],
+			'modely'[business_date_quarter],
+			"base_amount", 'modely'[base_amount]
+		)
+
+	VAR __DS0PrimaryWindowed = 
+		TOPN(1001, __DS0Core, 'modely'[business_date_year], 1, 'modely'[business_date_quarter], 1)
+
+EVALUATE
+	__DS0PrimaryWindowed
+
+ORDER BY
+	'modely'[business_date_year], 'modely'[business_date_quarter]

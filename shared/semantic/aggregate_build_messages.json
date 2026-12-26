@@ -1,0 +1,32 @@
+{
+  "messages": {
+    "optimization_context": "Canonical dimensions: {dimensions}, masked codes: {codes}, measures: {measures}",
+    "published_model_mismatch": "The model could not be matched to its published version. Deploy the model, then try again.",
+    "refresh_in_progress": "This aggregate is being refreshed. Check again after the refresh finishes.",
+    "refresh_rebuild_required": "The refresh failed. Rebuild this aggregate to make it available again.",
+    "refresh_connection_changed": "A source or storage connection changed during the refresh. Refresh the aggregate again to use the current connections.",
+    "refresh_model_changed": "The model changed during the refresh. Refresh the aggregate again to use the current model.",
+    "refresh_aggregate_retired": "This aggregate was retired during the refresh.",
+    "build_storage_changed": "The storage connection changed while this aggregate was being built. Rebuild it to use the current storage connection.",
+    "build_source_changed": "The source connection changed while this aggregate was being built. Rebuild it to use the current source connection.",
+    "optimization_model_changed": "The published model changed during optimization. Run the optimizer again to use the current model.",
+    "build_version_changed": "The published model version changed while this aggregate was being built. Rebuild it for the current version.",
+    "build_definition_changed": "The model changed while this aggregate was being built. Review and deploy the model changes, then rebuild the aggregate.",
+    "refresh_interrupted": "The refresh could not finish. Review the aggregate before retrying."
+  },
+  "legacy_context_version_suffix": ", deployed version: ",
+  "legacy_materialisation_prefix": "Materialisation failed for grain=",
+  "legacy_prefixes": {
+    "Bug-8032 fail-closed: the model was deployed or reverted after this build's definitions were pinned": "optimization_model_changed",
+    "The model was re-deployed while the AI optimiser run was in progress (": "optimization_model_changed",
+    "Bug-7901 fail-closed: live model definitions have drifted": "published_model_mismatch",
+    "Refresh in progress; aggregate non-servable": "refresh_in_progress",
+    "Refresh failed; aggregate held non-servable pending": "refresh_rebuild_required",
+    "Source or target connection routing changed during refresh;": "refresh_connection_changed",
+    "Target or connection routing changed during aggregate creation;": "build_storage_changed",
+    "The model's source connection was re-pointed while this aggregate was being built,": "build_source_changed",
+    "The model was deployed or reverted while this aggregate was being built;": "build_version_changed",
+    "Model definitions changed while this aggregate was being built,": "build_definition_changed",
+    "The replacement no longer matches the live aggregate definition or bindings": "refresh_interrupted"
+  }
+}

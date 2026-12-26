@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>View Diagnostics — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Modelling</span> / <span>View Diagnostics</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">modeller</span><span class="updated">Updated 2026-12-22</span></div>
+    <h1>View Diagnostics</h1>
+<figure class="screencap"><img class="screencap" src="../assets/screencaps/model-health-tab.png" alt="The Model Health tab after Re-check model, showing the alert summary, the check result and model information."></figure>
+<h2>What this covers</h2>
+<p>Model Health shows whether the saved model is usable: its open alerts, invalid fields, schema changes and overdue refreshes. This article explains how to open it, how to read it, and where to correct what it reports.</p>
+<h2>Inspect an AI run</h2>
+<p>Open <strong>Diagnostics → Optimisation</strong> and expand the completed <strong>AI</strong> row in the <strong>Optimisation Log</strong>. Look for <strong>Dry run</strong> for a preview. See <a href="use-the-ai-optimiser.html">Use the AI Optimiser</a> for a worked example using <strong>Recommendations</strong> and the <strong>Decision Log</strong>.</p>
+<h2>Opening the Health tab</h2>
+<ol><li>Open your project in Model Builder.</li><li>Click the <strong>Model Health</strong> tab at the top of the screen, beside <strong>Canvas</strong>.</li><li>Click <strong>Re-check model</strong> to run the structural checks again. The result reflects the current saved state of the model — unsaved Canvas changes are not included.</li></ol>
+<p>The Health tab is read-only. You make corrections in the Canvas, the model panels or the source, then return here to confirm that the issue has cleared.</p>
+<h2>Reading the result</h2>
+<p>The figures at the top count the open alerts: all of them, then errors, warnings and critical alerts. <strong>Re-check model</strong> adds a result below them with the number of invalid dimensions, measures, fact groups and shared calculations, the hierarchy issues, failed pockets and schema changes, and how many source tables could be checked.</p>
+<p>Below the result, each section answers one question:</p>
+<div class="table-wrapper"><table><thead><tr><th>Section</th><th>Question it answers</th><th>What to do</th></tr></thead><tbody><tr><td><strong>Alerts</strong></td><td>What needs attention now? Filter by severity. A modeller can dismiss an alert.</td><td>Read the message, correct the cause, then select <strong>Re-check model</strong>.</td></tr><tr><td><strong>Invalid objects</strong></td><td>Which dimensions and measures cannot be used, and why?</td><td>Open the object from its Model Builder panel and correct what the reason names, for example a column that no longer exists.</td></tr><tr><td><strong>Shared calculations and composite measures</strong></td><td>Which calculations have a fault?</td><td>Correct the calculation or the measure it refers to.</td></tr><tr><td><strong>Schema drift</strong></td><td>Which source columns were added, removed or changed type, and which model objects do they affect?</td><td>Update the affected objects, then acknowledge the change.</td></tr><tr><td><strong>Aggregate health and refresh</strong></td><td>Which aggregates are failing, disabled or overdue?</td><td>Open <strong>Aggregates</strong>, find the card in <strong>My Aggregates</strong> and check its <strong>History</strong>.</td></tr><tr><td><strong>Data Quality</strong></td><td>Which data quality rules found violations?</td><td>Correct the source data, or the rule.</td></tr></tbody></table></div>
+<p>For example, a source administrator removes the column <code>region_code</code>. After <strong>Re-check model</strong>, <strong>Schema drift</strong> lists the removed column and the dimension it affects, and <strong>Invalid objects</strong> lists that dimension with the reason. Open <strong>Dimensions</strong>, point the dimension at the replacement column, save, and check again: the dimension leaves the list.</p>
+<p>Sections about aggregates appear for modellers only. For the individual checks and their causes, see <a href="../concepts/model-health.html">Model Health</a>.</p>
+<h2>Route trace</h2>
+<p>For a query that has already run, the Diagnostics panel can show <strong>why</strong> it took the route it did. Open the query's detail and click <strong>Show route trace</strong> to expand the stored decision trail — how the query was parsed and bound, which aggregates or pocket tables were considered, why each was accepted or skipped, and which engine finally served the result. Click <strong>Hide route trace</strong> to collapse it.</p>
+<p>This is the fastest way to answer "why was this query slow?" or "why did it hit the source instead of my aggregate?". The trace usually points straight at the cause: an aggregate that was missing, stale, or simply did not match the query's shape. If a query has no stored trace yet, the panel says <strong>"No stored trace for this query"</strong> — run the query again to capture one.</p>
+<h2>Source statistics</h2>
+<p>Tessallite collects column-level statistics from your data sources to inform aggregate design and model health. The statistics collector works differently depending on the source type:</p>
+<div class="table-wrapper"><table><thead><tr><th>Source type</th><th>Statistics method</th><th>Precision</th></tr></thead><tbody><tr><td>PostgreSQL</td><td><code>pg_stats</code> system catalog (no extra query)</td><td>Exact (from ANALYZE)</td></tr><tr><td>BigQuery</td><td><code>INFORMATION_SCHEMA.COLUMN_FIELD_PATHS</code> + <code>APPROX_COUNT_DISTINCT</code></td><td>Approximate cardinality (HyperLogLog)</td></tr><tr><td>Spark / Hive</td><td><code>DESCRIBE EXTENDED</code> + <code>ANALYZE TABLE COMPUTE STATISTICS</code></td><td>Exact (from COMPUTE STATISTICS)</td></tr><tr><td>Redshift, Snowflake, Databricks, SQL Server</td><td>Catalogue row count (<code>SVV_TABLE_INFO</code>, <code>INFORMATION_SCHEMA.TABLES</code>, <code>DESCRIBE TABLE EXTENDED</code>, <code>sys.partitions</code>); distinct count, null %, <code>MIN</code>/<code>MAX</code> and top values over a bounded row sample</td><td>Exact when the sample covers the table; otherwise marked as a sample, with the distinct count a lower bound</td></tr></tbody></table></div>
+<p><strong>What statistics are collected:</strong></p>
+<ul><li>Row count per table</li><li>Cardinality (distinct value count) per column</li><li>NULL percentage per column</li><li>Min/max values for numeric and date columns</li></ul>
+<p>Modellers can inspect <a href="source-statistics.html">Source Statistics</a>. Ask a tenant administrator to use <strong>Recompute</strong> or change the table’s refresh cadence on a supported source.</p>
+<p><strong>Precision differences:</strong> BigQuery uses <code>APPROX_COUNT_DISTINCT</code>, which is based on HyperLogLog and may differ from the exact count by up to 1-2% for high-cardinality columns. PostgreSQL and Spark provide exact counts; the sampled sources are exact only when the sample covers the whole table. Otherwise the statistics view marks the column <strong>Sample: N rows</strong>, shows its distinct count as a lower bound (≥ N) and its cardinality share over the sampled rows, and its null %, min, max and top values describe the sample. Statistics collected before Tessallite recorded how they were read show their cardinality share as an estimate (≈). The statistics view displays an &quot;(approx)&quot; label next to BigQuery cardinality values.</p>
+<h2>Related</h2>
+<ul><li><a href="view-model-lineage.html">View Model Lineage</a></li><li><a href="use-the-ai-optimiser.html">Use the AI Optimiser</a></li><li><a href="../concepts/model-health.html">Model Health</a></li></ul>
+<nav class="page-nav"><a href="view-model-lineage.html" class="page-nav-btn prev">&larr; View Model Lineage</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="save-and-version-a-model.html" class="page-nav-btn next">Save and Version a Model &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

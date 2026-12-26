@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo tenant: acme-demo — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Getting Started</span> / <span>Demo tenant: acme-demo</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">all</span><span class="updated">Updated 2026-12-13</span></div>
+    <h1>Demo tenant: acme-demo</h1>
+<h2>What this covers</h2>
+<p>Tessallite ships with a ready-made demo workspace so a new operator can explore a working install without building anything from scratch. There are two closely related versions of it, and it is worth knowing which one you are looking at:</p>
+<ul><li>The <strong>Community demo</strong> is the tenant your installed Community bundle can provision for you. It is named <code>demo</code>, uses the project <code>project-demo</code>, and contains three models. See "How it gets seeded in the Community bundle" below.</li><li>The <strong>acme-demo dev fixture</strong> is the fuller workspace used by the Tessallite team for development and testing. It is named <code>acme-demo</code>, uses the project <code>project1</code>, and contains five models. It is not what the Community installer creates; it is described here because most feature walkthroughs and the test suite reference it.</li></ul>
+<p>The rest of this page describes the dev <code>acme-demo</code> fixture in detail (the reference for feature walkthroughs), then explains exactly what the Community installer does.</p>
+<p><code>acme-demo</code> supersedes the legacy <code>acme-test</code> fixture. <code>acme-test</code> scripts remain in <code>tessallite/scripts/</code> for backward compatibility, but new code should target <code>acme-demo</code>.</p>
+<h2>What the dev acme-demo fixture contains</h2>
+<ul><li>One project (<code>project1</code>).</li><li>Five models in that project. Two are the primary worked examples used throughout this help and the end-to-end test suite:<ul><li><code>ModelX</code> — small smoke model: one fact, a handful of measures, one persona, one row-security rule. The simplest model to read when you are learning the canvas.</li><li><code>modely</code> — comprehensive model: two facts, snowflake dimensions, time + geo hierarchies, many measures (sum / avg / calculated / currency + percent formats / time variants), three personas, two row-security rules (mapping + role predicate), pocket tables, predictive aggregates (including a demand-driven one), lifecycle events, drill-through sets, and glossary entries. This is the model that exercises nearly every feature.</li><li>The remaining three — <code>Model L</code>, <code>onboarding</code>, and <code>inventory</code> — are additional sample models added so the demo tenant shows a realistic multi-model workspace rather than just two. They are good for exploring the Explorer and model-switching, but <code>modely</code> remains the reference for feature walkthroughs.</li></ul></li><li>Source schema <code>acme_demo_src</code> and target schema <code>acme_demo_target</code> in <code>tessallite_system</code>. Both are recreated on every reseed.</li></ul>
+<h2>How it gets seeded in the Community bundle</h2>
+<p>Two things are important to get right here, because they differ from the dev fixture above:</p>
+<ul><li>The Community installer does <strong>not</strong> create the <code>acme-demo</code> tenant with five models. It provisions a smaller demo tenant named <strong><code>demo</code></strong>, in the project <strong><code>project-demo</code></strong>, with <strong>three</strong> models: <code>modely</code>, <code>onboarding</code>, and <code>inventory</code>.</li><li>Seeding is <strong>opt-in</strong> and <strong>off by default</strong>. Installer seeding and in-app reseeding both enable <strong>Sign in to demo</strong> for viewer access. The button remains available after the Community containers are recreated with the same volumes.</li></ul>
+<h3>Turning the demo on</h3>
+<p>Before using the demo seed or reseed control, ask your database administrator to provision a dedicated demo-only PostgreSQL role and configure <code>TESSALLITE_DEMO_SOURCE_DSN</code> in <code>.env</code>, following the bundle README's "Demo tenant" instructions. The seed refuses missing or unsafe source credentials. It also preserves any existing tenant named <code>demo</code> that was not created and marked by the built-in demo seed, including tenants from before that marker was introduced.</p>
+<p>To include the demo dataset, set this in your <code>.env</code> <strong>before</strong> running <code>./install.sh</code>:</p>
+<pre><code>SEED_DEMO_TENANT=true</code></pre>
+<p>Then run the installer normally. When the flag is on, <code>./install.sh</code> runs the one demo-reseed path (<code>deploy/demo-tenant/reseed.py</code>): it loads the demo source data and seeds the <code>demo</code> tenant, project <code>project-demo</code>, and its three models — the same path the in-app demo-reseed button uses.</p>
+<p>You can also leave the flag off at install time and provision the demo later from the in-app demo-reseed control on the <strong>System Administration</strong> page, without re-running the installer. Inside a tenant, the <strong>Demo Tenant</strong> section of the project settings appears only in the demo tenant itself, for its administrator. This section is informational. Only a system administrator can reset the demo from System Administration, and only a system administrator can read the output of the reset.</p>
+<p>An interactive seed shows the generated demo administrator password once. After an unattended install or in-app reseed, a Docker operator can retrieve it once using the command in the bundle README's "Demo tenant" section.</p>
+<h3>The installer checks its own work</h3>
+<p>When you ask for the demo (<code>SEED_DEMO_TENANT=true</code>), the installer does not just start the containers and declare success. It verifies the demo is actually usable, and <strong>fails the install loudly if it is not</strong>:</p>
+<ol><li>A failed seed is a failed install — the installer stops with an error instead of reporting success on an empty tenant.</li><li>It signs in as the demo viewer and confirms the expected number of models exist.</li><li>It runs a <strong>real first query</strong> through the gateway (the same JDBC path a BI tool uses) and requires it to return rows. If that query fails or returns nothing, the install fails.</li></ol>
+<p>So a "Tessallite Community is running" banner with the demo enabled means a real query already worked, not merely that the containers came up. You can re-run the same style of check any time with <code>./healthcheck.sh</code>, which now fails with a non-zero result if any required service (including the scheduler, optimizer, and agent) is down.</p>
+<p>The verification thresholds and the demo target (tenant, project, model, and the smoke query) are configurable in <code>.env</code> — see the <code>SEED_DEMO_*</code> and <code>DEMO_SMOKE_*</code> keys in <code>.env.example</code> — so you can point the check at a different demo model without editing the installer.</p>
+<h2>Checking the demo seed</h2>
+<p>From the repository root, use the development database configuration to compare all of <code>project1</code> on <code>acme-demo</code> with <code>tessallite/seeds/acme-demo/project.json</code>. The read-only check leaves the tenant and seed files unchanged.</p>
+<pre><code>python tessallite/scripts/export_acme_demo_models.py --check</code></pre>
+<p>The normal development reseed deploys the imported models, then builds and deploys <code>modelz</code> separately from <code>fact_groups_model.json</code>. Expect <code>[check] modelz: &lt;model only in export&gt;</code> and exit code 1 even if everything else matches. Investigate any other added or missing models, changed project or model definitions, and missing or changed deployed snapshots. Each also causes exit code 1.</p>
+<p>To check the bundle alone, import it into an isolated rehearsal tenant and deploy its models without generating <code>modelz</code>. Replace <code>rehearsal-slug</code> with that tenant’s slug. A match exits 0, including when the only reported changes are expected target rebindings.</p>
+<pre><code>python tessallite/scripts/export_acme_demo_models.py --check --slug rehearsal-slug</code></pre>
+<p>To update the seed, use only an explicitly authorised <code>acme-demo</code> maintenance tenant. Run the read-only check first and confirm that the project contains only the intended bundle content. Exporting a normal reseed would also include <code>modelz</code> in the bundle. The exporter refuses missing seed models by default.</p>
+<pre><code>TESSALLITE_TEST_TENANT_RESET=1 python tessallite/scripts/export_acme_demo_models.py --slug acme-demo</code></pre>
+<p>Without <code>--check</code>, this command rewrites <code>project.json</code> and <code>MANIFEST.sha256</code> in <code>tessallite/seeds/acme-demo/</code>. Review both changes together before committing.</p>
+<h2>Test fixture</h2>
+<p><code>tests/conftest.py</code> exposes the <code>acme_demo_seeded</code> session-scoped pytest fixture. It is opt-in: set <code>ACME_DEMO_FIXTURE_ENABLED=1</code> (and <code>SYSTEM_DATABASE_URL</code> + <code>CREDENTIAL_ENCRYPTION_KEY</code>) to enable. It is checksum-gated via <code>tessallite/seeds/acme-demo/.last_seeded_checksum</code> (gitignored), so unchanged seed inputs are a no-op (~0.01 s); a fresh reseed runs in roughly six seconds.</p>
+<p>The comprehensive coverage suite is <code>tests/e2e/test_acme_demo_modely.py</code> — one or more tests per feature row in the modely matrix. Run it with:</p>
+<pre><code>ACME_DEMO_FIXTURE_ENABLED=1 \
+SYSTEM_DATABASE_URL=postgresql+asyncpg://tessallite:&lt;pw&gt;@localhost:5432/tessallite_system \
+CREDENTIAL_ENCRYPTION_KEY=&lt;key&gt; \
+pytest tests/e2e/test_acme_demo_modely.py</code></pre>
+<h2>Related</h2>
+<ul><li><a href="install-local.html">Install Tessallite Locally</a></li><li><a href="first-time-setup.html">First-time setup</a></li><li><a href="../concepts/workspaces-and-tenants.html">Workspaces and tenants</a></li></ul>
+<nav class="page-nav"><a href="workspace-explorer.html" class="page-nav-btn prev">&larr; Workspace Explorer</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="install-local.html" class="page-nav-btn next">Install Tessallite Locally &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

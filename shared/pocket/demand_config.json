@@ -1,0 +1,5 @@
+{
+  "variant_limit": 50,
+  "bucket_seconds": 3600,
+  "estimated_row_bytes": 128
+}

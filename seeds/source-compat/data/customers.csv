@@ -1,0 +1,8 @@
+customer_id,customer_name,region_code,country_code,org_key
+101,O'Reilly,N,UK,alpha
+102,Back\\slash,S,UK,alpha
+103,Café,N,FR,alpha
+104,,\N,DE,alpha
+105,(blank),E,US,beta
+106,\N,N,UK,beta
+107,No Orders,W,UK,alpha

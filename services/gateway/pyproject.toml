@@ -1,0 +1,60 @@
+[project]
+name = "gateway"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.136.1",
+    "uvicorn[standard]>=0.29.0",
+    "pydantic>=2.7.0",
+    "pydantic-settings>=2.3.0",
+    "httpx>=0.27.0",
+    "python-jose[cryptography]>=3.3.0",
+    "cryptography>=42.0.0",
+    "google-auth>=2.0.0",
+    "ldap3>=2.9.1",
+    "lxml>=5.2.0",
+    "defusedxml>=0.7.1",
+    "sqlglot==30.8.0",
+    "slowapi>=0.1.9",
+    "pyhive>=0.7.0",
+    "thrift>=0.16.0",
+    "pure-sasl>=0.6.2",
+    # System-settings resolver pulls per-service tuning knobs from the system DB.
+    "sqlalchemy[asyncio]>=2.0.30,<2.1",
+    "asyncpg>=0.29.0",
+    "alembic>=1.13.0",
+    "prometheus-client>=0.20.0",
+    # Tree-sitter parser for DAX/MDX (Phase 2 block A)
+    "tree-sitter>=0.21,<0.22",
+    "setuptools>=69.0.0",
+    # Clients for the shared rate-limit store an operator may name in RATE_LIMIT_STORAGE_URI.
+    "pymemcache>=4,<5",
+    "redis>=5,<8",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "pymongo>=4.2,<5",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+pythonpath = [".", "../../"]
+testpaths = ["tests"]
+# Bug-8188: an un-awaited coroutine (typically an AsyncMock standing in for a
+# synchronous StreamWriter.write) hides a missing frame write; fail on it.
+filterwarnings = [
+    "error:coroutine .* was never awaited:RuntimeWarning",
+    "error::pytest.PytestUnraisableExceptionWarning",
+]
+markers = [
+    "unit: Unit tests",
+    "integration: Integration tests requiring mocked DB",
+    "e2e: End-to-end tests requiring running services",
+    "no_session_passthrough: opt out of the default JDBC session-revalidation pass-through (G2)",
+    "no_named_set_stub: opt out of the default Execute-time named-set fetch stub",
+    "no_hierarchy_stub: opt out of the default XMLA hierarchy-metadata fetch stub",
+    "no_field_surface_stub: opt out of the Lane 15 router field-surface fixture",
+]

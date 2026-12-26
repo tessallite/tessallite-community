@@ -1,0 +1,21 @@
+DEFINE
+	MEASURE 'modely'[Share of base] = 
+		(/* USER DAX BEGIN */
+DIVIDE([base_amount], CALCULATE([base_amount], ALL('modely')))
+/* USER DAX END */)
+
+	VAR __DS0Core = 
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL('modely'[payment_method], "IsGrandTotalRowTotal"),
+			"base_amount", 'modely'[base_amount],
+			"Share of base", 'modely'[Share of base]
+		)
+
+	VAR __DS0PrimaryWindowed = 
+		TOPN(502, __DS0Core, [IsGrandTotalRowTotal], 0, 'modely'[payment_method], 1)
+
+EVALUATE
+	__DS0PrimaryWindowed
+
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'modely'[payment_method]

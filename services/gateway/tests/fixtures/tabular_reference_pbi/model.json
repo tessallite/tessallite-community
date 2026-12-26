@@ -1,0 +1,8 @@
+{"createOrReplace":{"object":{"database":"PbiRef"},"database":{"name":"PbiRef","compatibilityLevel":1550,"model":{"culture":"en-US","tables":[{"name":"modely","columns":[
+{"name":"account_type","dataType":"string","sourceColumn":"[account_type]","type":"calculatedTableColumn"},
+{"name":"auth_method","dataType":"string","sourceColumn":"[auth_method]","type":"calculatedTableColumn"},
+{"name":"country","dataType":"string","sourceColumn":"[country]","type":"calculatedTableColumn"},
+{"name":"amount","dataType":"double","sourceColumn":"[amount]","type":"calculatedTableColumn","isHidden":true}],
+"measures":[{"name":"base_amount","expression":"SUM('modely'[amount])"}],
+"hierarchies":[{"name":"Geo","levels":[{"name":"account_type","ordinal":0,"column":"account_type"},{"name":"country","ordinal":1,"column":"country"}]}],
+"partitions":[{"name":"p","source":{"type":"calculated","expression":"DATATABLE(\"account_type\", STRING, \"auth_method\", STRING, \"country\", STRING, \"amount\", DOUBLE, {{\"CREDIT\",\"PIN\",\"GB\",10},{\"CREDIT\",\"OTP\",\"DE\",5},{\"DEBIT\",\"PIN\",\"GB\",7},{\"DEBIT\",\"BIO\",\"FR\",3},{\"SAVINGS\",\"OTP\",\"FR\",20},{\"SAVINGS\",\"OTP\",\"GB\",1}})"}}]}]}}}}

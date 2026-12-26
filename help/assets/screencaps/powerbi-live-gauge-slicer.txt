@@ -1,0 +1,1 @@
+A Power BI gauge of base amount with maximum base amount as its maximum, and a list slicer of country codes.

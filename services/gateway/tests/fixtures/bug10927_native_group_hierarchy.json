@@ -1,0 +1,59 @@
+{
+  "source": "Governed deployed-only hierarchy detail API for the native 2026-10-12 Excel Group capture; added after the older modely fixture snapshot.",
+  "hierarchy": {
+    "id": "455a344d-5735-49dc-96b8-91349c550065",
+    "model_id": "ff55d843-518a-4b56-84f0-d61d6cfcc936",
+    "name": "business_date Year Month",
+    "type": "explicit",
+    "dimension_kind": "time",
+    "description": "Business date by calendar year and month. The month key is the number YYYYMM of the business date (202609), so a list of months across years is one filter.",
+    "segment_config": null,
+    "date_config": {
+      "source_attribute_id": "3ad3b7f1-c6f1-4824-99ae-b3fdb5d6ae49",
+      "source_attribute_source": "physical_column"
+    },
+    "calendar_type": "standard",
+    "fiscal_year_start_month": null,
+    "is_default_time": false,
+    "levels": [
+      {
+        "id": "4a597d19-04f4-4869-bbd3-8ce7e9c6e374",
+        "name": "Year",
+        "ordinal": 0,
+        "key_attribute": {
+          "id": "13e07599-3d2a-4e60-bdcb-3240f5458eb2",
+          "name": "business_date_year",
+          "table_id": "cb9f8113-accb-4d3a-ae1f-e417ae013d15",
+          "table_name": "payment_transaction",
+          "data_type": "integer",
+          "source": "user_defined_attribute"
+        },
+        "attributes": [],
+        "description": null,
+        "time_unit": "year",
+        "allowed_time_calcs": [],
+        "key_encoding": "year_integer"
+      },
+      {
+        "id": "73391d0d-3d33-4cdf-b164-b784c1226b42",
+        "name": "Month",
+        "ordinal": 1,
+        "key_attribute": {
+          "id": "39bdfcde-f406-42d7-94d5-4322cd6037ca",
+          "name": "business_year_month",
+          "table_id": "cb9f8113-accb-4d3a-ae1f-e417ae013d15",
+          "table_name": "payment_transaction",
+          "data_type": "integer",
+          "source": "user_defined_attribute"
+        },
+        "attributes": [],
+        "description": null,
+        "time_unit": "month",
+        "allowed_time_calcs": [],
+        "key_encoding": "year_month_integer"
+      }
+    ],
+    "created_at": "2026-10-03T22:58:16.848501Z",
+    "updated_at": "2026-10-03T22:58:16.848501Z"
+  }
+}

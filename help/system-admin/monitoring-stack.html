@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monitoring Stack (Prometheus &amp; Grafana) — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>System Admin</span> / <span>Monitoring Stack</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">system-admin</span><span class="updated">Updated 2026-12-17</span></div>
+    <h1>Monitoring Stack (Prometheus &amp; Grafana)</h1>
+
+<h2>What this covers</h2>
+<p>How to deploy, configure, and extend the optional Prometheus + Grafana monitoring stack that provides real-time observability into every Tessallite service. This page explains the architecture, what data is collected, how the dashboard is organised, and how to add your own metrics and panels. It also explains the separate host collector for raw runtime logs.</p>
+
+<h2>Which installations include it</h2>
+<p>The monitoring stack is part of the Tessallite source workspace: it runs beside the development stack built from <code>tessallite/infra/</code> and joins that stack's <code>tessallite_net</code> network. <strong>The Community release bundle does not include it.</strong> A Community installation has no <code>monitoring/</code> directory, and its services sit on the bundle's own Compose network (named after the installation's Compose project), which this stack does not join, so Prometheus from this stack cannot reach a Community installation's services.</p>
+<p>To check a Community installation, run <code>./healthcheck.sh</code> in the bundle directory after install and on a schedule, and read a service's log with <code>docker logs</code>. The bundle's <code>README.md</code> ("Day-2 operations") describes both.</p>
+
+<h2>Overview</h2>
+<p>The Tessallite source workspace includes an optional monitoring stack that runs as a completely separate Docker Compose project. It is not required to run the platform and can be started or stopped independently without affecting any Tessallite service.</p>
+<p>The stack consists of three containers:</p>
+<table>
+<thead><tr><th>Container</th><th>Image</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><strong>prometheus</strong></td><td><code>prom/prometheus:v2.51.0</code></td><td>Scrapes <code>/metrics</code> from every service every 15 seconds, stores time-series data for up to 15 days</td></tr>
+<tr><td><strong>grafana</strong></td><td><code>grafana/grafana:10.4.0</code></td><td>Visualises metrics through a pre-built dashboard with 23 panels including section headings and three raw-log panels</td></tr>
+<tr><td><strong>nginx-exporter</strong></td><td><code>nginx/nginx-prometheus-exporter:1.1</code></td><td>Translates the frontend's nginx <code>stub_status</code> into Prometheus-format metrics</td></tr>
+</tbody>
+</table>
+<p>All three containers live in the <code>monitoring/</code> directory at the workspace root, separate from the main <code>tessallite/infra/</code> Docker Compose stack.</p>
+
+<h2>How it connects to Tessallite</h2>
+<p>Both stacks share a Docker network called <code>tessallite_net</code>. This allows Prometheus (running in the monitoring stack) to reach every Tessallite service by container name, even though they are managed by different Docker Compose projects.</p>
+<p>The main stack and the monitoring deploy script can each create the shared network.</p>
+
+<h2>Deploying the monitoring stack</h2>
+<h3>Prerequisites</h3>
+<p>Install Docker with Compose v2, Node.js and Python 3. Generate the local Tessallite certificates before starting monitoring. The launchers locate <code>tessallite-local-ca.crt</code> using the certificate settings in <code>tessallite/.env</code> so Prometheus can verify a gateway that uses HTTPS. Either stack can start first. Both must be running to verify the dashboard.</p>
+<h3>Steps</h3>
+<ol>
+<li>Set <code>TESSALLITE_METRICS_TOKEN</code> in <code>tessallite/.env</code> before deploying the product. Use a strong, single-line ASCII token without whitespace. Keep both environment files and the generated token file private.</li>
+<li>If the product is already installed, recreate its services whenever you change the metrics settings. Close Excel first to avoid disconnecting the add-in. From the workspace root run <code>bash deploy/fast-rebuild-deploy/fast-deploy.sh --force-recreate</code> in Bash or <code>deploy\fast-rebuild-deploy\fast-deploy.bat --force-recreate</code> in Windows Command Prompt.</li>
+<li>From the workspace root run <code>cd monitoring</code>. If <code>monitoring/.env</code> does not exist, run <code>cp .env.example .env</code> in Bash or <code>copy .env.example .env</code> in Windows Command Prompt.</li>
+<li>In <code>monitoring/.env</code>, set <code>PROMETHEUS_BEARER_TOKEN</code> to the same token. Set a separate, strong <code>GRAFANA_ADMIN_PASSWORD</code> for the Grafana administrator. Prometheus uses only the bearer token for backend scrapes.</li>
+<li>Run <code>bash deploy.sh</code> on Linux, macOS or Git Bash, or <code>deploy.bat</code> in Windows Command Prompt. Repeat after changing the monitoring token or <code>GATEWAY_XMLA_TLS_ENABLED</code>, because the launcher reads from <code>tessallite/.env</code> whether the gateway uses HTTPS. The launcher writes <code>monitoring/bearer_token</code> before starting monitoring. If this fails, check that the path is writable and is neither a directory nor a symbolic link.</li>
+<li>After a scrape interval (15 seconds), open <code>http://127.0.0.1:9090/targets</code>. Check that all six backend targets and the frontend exporter show UP. HTTP 401 means the backend rejected the scrape. Check both tokens and repeat the deployment steps after correcting them.</li>
+<li>Sign in as <code>admin</code> at <code>http://127.0.0.1:3001</code> with the Grafana password. Check Service Status and Service Uptime. Backend tiles show scrape availability. The frontend also requires the exporter to reach nginx.</li>
+</ol>
+<h3>Isolated local monitoring only</h3>
+<p>Metrics access is denied by default. Only on an isolated private local network may you leave both tokens empty and set <code>TESSALLITE_METRICS_ALLOW_ANONYMOUS=true</code> in <code>tessallite/.env</code>. Apply changes as above. Anyone with access to the ports can then see model names and usage. A configured product token always takes precedence.</p>
+
+<h3>Teardown</h3>
+<pre><code>bash teardown.sh              # stop and remove data
+bash teardown.sh --keep-data  # stop but preserve volumes</code></pre>
+
+<h2>What data is collected</h2>
+
+<h3>Scraped services</h3>
+<p>Prometheus scrapes metrics from all seven Tessallite services:</p>
+<table>
+<thead><tr><th>Service</th><th>Port</th><th>Metrics source</th></tr></thead>
+<tbody>
+<tr><td>model-service</td><td>8001</td><td><code>prometheus-client</code> via FastAPI middleware</td></tr>
+<tr><td>query-router</td><td>8000</td><td><code>prometheus-client</code> via FastAPI middleware</td></tr>
+<tr><td>optimizer</td><td>8002</td><td><code>prometheus-client</code> via FastAPI middleware</td></tr>
+<tr><td>scheduler</td><td>8003</td><td><code>prometheus-client</code> via FastAPI middleware</td></tr>
+<tr><td>agent-service</td><td>8004</td><td><code>prometheus-client</code> via FastAPI middleware</td></tr>
+<tr><td>gateway</td><td>8080</td><td><code>prometheus-client</code> via FastAPI middleware</td></tr>
+<tr><td>frontend</td><td>nginx-exporter (9113)</td><td>nginx <code>stub_status</code> translated by exporter sidecar</td></tr>
+</tbody>
+</table>
+
+<p>The frontend allows <code>/stub_status</code> from loopback and the local Compose bridge. Other deployments default to loopback only. To select the exporter address or monitoring subnet, set <code>NGINX_MONITORING_CIDR</code> on the frontend to that address or CIDR range.</p>
+
+<h3>Platform metrics</h3>
+<table>
+<thead><tr><th>Metric</th><th>Type</th><th>Labels</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>tessallite_webhook_dead_letters_total</code></td><td>Counter</td><td>none</td><td>Committed entries into both webhook queues. Agent retries and successful resolution do not change this cumulative count.</td></tr>
+<tr><td><code>tessallite_http_requests_total</code></td><td>Counter</td><td>service, method, path, status</td><td>Total HTTP requests handled</td></tr>
+<tr><td><code>tessallite_http_request_duration_seconds</code></td><td>Histogram</td><td>service, method, path</td><td>Request latency in seconds</td></tr>
+<tr><td><code>tessallite_gateway_jdbc_connect_duration_seconds</code></td><td>Histogram</td><td>—</td><td>JDBC connection setup (TLS, sign-in, model check) up to the point the client can send queries</td></tr><tr><td><code>tessallite_gateway_jdbc_query_duration_seconds</code></td><td>Histogram</td><td>—</td><td>JDBC query time after sign-in, from the first message of a query to its completion, including any catalogue refresh</td></tr></tbody>
+</table>
+
+<h3>Query routing metrics</h3>
+<p>The query-router emits these after every query execution:</p>
+<table>
+<thead><tr><th>Metric</th><th>Type</th><th>Labels</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>tessallite_query_router_queries_total</code></td><td>Counter</td><td>routed_to</td><td>Queries routed to source, aggregate, or pocket</td></tr>
+</tbody>
+</table>
+
+<h3>Model-level usage metrics</h3>
+<table>
+<thead><tr><th>Metric</th><th>Type</th><th>Labels</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>tessallite_model_queries_total</code></td><td>Counter</td><td>tenant, project, model_name, protocol, route_type</td><td>Query volume per model</td></tr>
+<tr><td><code>tessallite_model_query_errors_total</code></td><td>Counter</td><td>tenant, project, model_name, error_type</td><td>Failed queries per model</td></tr>
+<tr><td><code>tessallite_model_query_duration_seconds</code></td><td>Histogram</td><td>tenant, project, model_name</td><td>Query execution time per model</td></tr>
+<tr><td><code>tessallite_model_bytes_processed_total</code></td><td>Counter</td><td>tenant, project, model_name</td><td>Bytes scanned per model</td></tr>
+<tr><td><code>tessallite_model_rows_returned_total</code></td><td>Counter</td><td>tenant, project, model_name</td><td>Rows returned per model</td></tr>
+</tbody>
+</table>
+
+<h3>Aggregate refresh metrics</h3>
+<table>
+<thead><tr><th>Metric</th><th>Type</th><th>Labels</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>tessallite_refresh_runs_total</code></td><td>Counter</td><td>status</td><td>Completed vs failed refreshes</td></tr>
+<tr><td><code>tessallite_refresh_run_duration_seconds</code></td><td>Histogram</td><td>mode</td><td>Refresh duration (full or incremental)</td></tr>
+</tbody>
+</table>
+
+<h3>Frontend (nginx) metrics</h3>
+<p>The nginx-exporter translates nginx's <code>stub_status</code> into standard metrics:</p>
+<table>
+<thead><tr><th>Metric</th><th>Type</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>nginx_connections_active</code></td><td>Gauge</td><td>Current active client connections</td></tr>
+<tr><td><code>nginx_connections_accepted</code></td><td>Counter</td><td>Total accepted connections</td></tr>
+<tr><td><code>nginx_connections_handled</code></td><td>Counter</td><td>Total handled connections</td></tr>
+<tr><td><code>nginx_http_requests_total</code></td><td>Counter</td><td>Total HTTP requests served</td></tr>
+</tbody>
+</table>
+
+<h3>Raw runtime logs</h3>
+<p>The optional host collector reads Docker output for the selected Compose project and sends bounded, redacted batches through the existing system-admin API. It covers stdout and stderr for the eight configured services:</p>
+<p><code>model-service</code>, <code>query-router</code>, <code>gateway</code>, <code>scheduler</code>, <code>optimizer</code>, <code>agent-service</code>, <code>frontend</code> (nginx), and <code>postgres</code>.</p>
+<p>This is a Docker Compose host process. It includes container startup and subprocess output, does not collect browser developer-console messages, and does not claim a Kubernetes collector. It uses the existing system-admin login and does not add an application Docker-socket mount or a new credential scheme. See the raw runtime log collector runbook in the source workspace at <code>deploy/system-logs/README.md</code> for protected environment, Linux systemd and Windows Scheduled Task setup.</p>
+<p>The standard Helm chart keeps <code>systemLogs.enabled=false</code> because it does not provide a Kubernetes collector; Docker Compose keeps the host collector enabled.</p>
+<p>Raw records are stored in <code>tess_system.system_logs</code> and are visible only to system administrators. The UI provides server-side message/logger/instance search, service/severity/time filters, stable <strong>Load older</strong> paging, live five-second polling that pauses while browsing older rows (Resume returns to the latest page), row details and a confirmed expired-record purge.</p>
+<p>The raw-log metrics have bounded labels and expose accepted events by service and level, write failures, truncated reads, collector heartbeat age, enablement, latest error timestamp and purged rows. The scheduler independently measures relation bytes and estimated rows every 60 seconds and after each hourly purge; the storage panel and alert use that scheduler target. A stale or missing measurement is shown as no current value. No message, user identity or event UUID is a metric label.</p>
+
+<h2>Dashboard sections</h2>
+<p>The Grafana dashboard is organised into three collapsible sections with four filter variables at the top: <strong>Service</strong>, <strong>Tenant</strong>, <strong>Project</strong>, and <strong>Model</strong>. Three raw runtime-log panels sit alongside those sections.</p>
+
+<h3>Service Health (7 panels)</h3>
+<p>Live service status tiles, uptime over time, scrape duration, per-service request rate, error rate (5xx), and latency percentiles (p95 and p50).</p>
+
+<h3>Query Routing and Aggregates (3 panels)</h3>
+<p>Query routing distribution (source/aggregate/pocket), refresh run duration, and refresh completion rate.</p>
+
+<h3>Model Health and Usage (7 panels)</h3>
+<p>Per-model query throughput, latency p95, protocol distribution (SQL vs DAX), route distribution, query errors by type, bytes processed, and rows returned.</p>
+
+<h3>Raw runtime logs</h3>
+<table>
+<thead><tr><th>Panel</th><th>What it shows</th></tr></thead>
+<tbody>
+<tr><td>Runtime logs by service and level</td><td>Accepted raw-log event rate grouped by bounded service and severity labels</td></tr>
+<tr><td>Runtime log storage</td><td>Current PostgreSQL relation size for <code>tess_system.system_logs</code> from the scheduler observer; no value when stale or missing</td></tr>
+<tr><td>Seconds since log collector reported</td><td>Age of the collector heartbeat</td></tr>
+</tbody>
+</table>
+
+<h2>Adding custom metrics</h2>
+<p>Shared HTTP metrics are defined in <code>tessallite/shared/metrics.py</code> using the Python <code>prometheus-client</code> library.</p>
+<ol>
+<li><strong>Define the metric</strong> in <code>shared/metrics.py</code> using <code>Counter</code>, <code>Histogram</code>, or <code>Gauge</code>.</li>
+<li><strong>Import and instrument</strong> in the relevant service code (e.g., <code>from shared.metrics import MY_COUNTER</code>).</li>
+<li><strong>Rebuild the development stack</strong> from the repository root with <code>bash deploy/fast-rebuild-deploy/fast-deploy.sh</code>.</li>
+</ol>
+<p>The new metric appears automatically on <code>/metrics</code>. Prometheus begins scraping it on the next 15-second cycle. No Prometheus configuration changes are needed.</p>
+
+<h2>Adding a Grafana panel</h2>
+<ol>
+<li>Open Grafana and navigate to the Tessallite Platform Overview dashboard.</li>
+<li>Click <strong>Edit</strong>, then <strong>Add panel</strong>.</li>
+<li>Write a PromQL query referencing your metric.</li>
+<li>Save the dashboard.</li>
+</ol>
+<p>To make the panel permanent, export the dashboard JSON and save it to <code>monitoring/grafana/tessallite-dashboard.json</code>.</p>
+
+<h2>Adding a new scrape target</h2>
+<ol>
+<li>Add <code>PrometheusMiddleware</code> and a <code>/metrics</code> endpoint to the new service.</li>
+<li>Add a scrape job to <code>monitoring/prometheus.yml</code> with <code>bearer_token_file: /etc/prometheus/bearer_token</code>.</li>
+<li>Find the Prometheus container with <code>docker ps</code>, then reload its configuration with <code>docker kill --signal HUP CONTAINER</code>.</li>
+</ol>
+
+<h2>Data retention</h2>
+<p>Prometheus retains time-series data for <strong>15 days</strong> by default. To change this, edit the <code>--storage.tsdb.retention.time</code> argument in <code>monitoring/docker-compose.yml</code> and restart.</p>
+
+<h2>Raw runtime log retention</h2>
+<p><code>SYSTEM_LOG_RETENTION_DAYS</code> is the application <code>.env</code> setting. It defaults to 30 days; <code>0</code> disables expiry. The scheduler runs the shared purge hourly in 5,000-row batches for up to 15 minutes per run. <strong>System Admin → System logs → Purge expired</strong> uses the same cutoff, removes only rows older than it, shows the cutoff and asks for confirmation. A manual purge can stop early if time runs out or records are locked. The result shows how many deletions were committed. If incomplete, retry later or wait for scheduled cleanup. Deleting rows lets PostgreSQL reuse space; it does not promise an immediate reduction in database file size.</p>
+<p>Only <code>tess_system.system_logs</code> is covered. <code>tess_system.system_audit_events</code>, tenant <code>audit_events</code> and tenant <code>query_logs</code> have separate meanings and are not removed by this operation.</p>
+<p>The raw-log alert rules cover a recent error, storage above 512 MiB for ten minutes, a stale or missing scheduler storage measurement (even when collection is disabled), a missing collector heartbeat and truncated or failed collection. They are Prometheus rules only; this repository has no Alertmanager route or contact point, so a firing rule does not prove external notification delivery.</p>
+
+<h2>Frequently asked questions</h2>
+<p><strong>Do I need the monitoring stack to run Tessallite?</strong><br>No. It is entirely optional. Tessallite operates normally without it.</p>
+<p><strong>Will stopping the monitoring stack affect Tessallite?</strong><br>No. The monitoring containers are independent. Stopping them has zero impact on the platform.</p>
+<p><strong>Where is monitoring data stored?</strong><br>In Docker volumes: <code>monitoring_prometheus_data</code> and <code>monitoring_grafana_data</code>. Use <code>teardown.sh --keep-data</code> to preserve them.</p>
+<p><strong>Can I use this in production?</strong><br>Yes, for small to medium deployments. For high availability, consider a managed Prometheus service and point it at the same <code>/metrics</code> endpoints.</p>
+
+<h2>Related</h2>
+<ul>
+<li><a href="architecture-overview.html">Architecture Overview</a></li>
+<li><a href="service-reference.html">Service Reference</a></li>
+<li><a href="deploy-local.html">Deploy Locally</a></li>
+<li><a href="system-configuration.html">System Configuration</a></li>
+</ul>
+
+  </main>
+  <footer class="page-nav">
+    <a href="upgrade.html">&larr; Upgrade</a> |
+    <a href="../index.html">Home</a> |
+    <a href="../integrations/jdbc-connection-guide.html">JDBC Connection Guide &rarr;</a>
+  </footer>
+</body>
+</html>

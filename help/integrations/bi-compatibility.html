@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BI Tool Compatibility Matrix — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Integrations</span> / <span>BI Compatibility</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">analyst</span><span class="updated">Updated 2026-05-25</span></div>
+    <h1>BI Tool Compatibility Matrix</h1>
+
+<h2>Overview</h2>
+<p>Tessallite exposes two connection protocols: a <strong>PostgreSQL wire protocol</strong> gateway (JDBC, port 5433) and an <strong>XMLA/DAX</strong> endpoint (port 8080, using the published URL scheme). Most BI tools connect through one of these two protocols. This page lists supported tools, the protocol each uses, and the feature coverage for each.</p>
+
+<h2>Protocol summary</h2>
+<div class="table-wrapper">
+<table>
+  <thead><tr><th>Protocol</th><th>Port</th><th>Query language</th><th>Best for</th></tr></thead>
+  <tbody>
+    <tr><td><strong>JDBC (PostgreSQL wire)</strong></td><td>5433</td><td>SQL</td><td>DBeaver, Tableau, Superset, pgAdmin, Python (psycopg2), any JDBC/ODBC client</td></tr>
+    <tr><td><strong>XMLA/DAX</strong></td><td>8080</td><td>DAX, MDX</td><td>Excel PivotTable, Power BI live connection</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Compatibility matrix</h2>
+<div class="table-wrapper">
+<table>
+  <thead>
+    <tr>
+      <th>Tool</th>
+      <th>Protocol</th>
+      <th>Connect</th>
+      <th>Browse schema</th>
+      <th>Query</th>
+      <th>Aggregates</th>
+      <th>Personas</th>
+      <th>Row security</th>
+      <th>Drill-through</th>
+      <th>Guide</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Microsoft Excel</strong></td><td>XMLA</td>
+      <td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td>
+      <td><a href="excel-xmla-connection-guide.html">Guide</a></td>
+    </tr>
+    <tr>
+      <td><strong>Power BI Desktop</strong></td><td>JDBC (PostgreSQL)</td>
+      <td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Persona catalogue</td><td>Persona catalogue</td><td>N/A</td>
+      <td><a href="powerbi-connection-guide.html">Guide</a></td>
+    </tr>
+    <tr>
+      <td><strong>Power BI Desktop (live)</strong></td><td>XMLA (Analysis Services connector)</td>
+      <td>Pass*</td><td>Pass*</td><td>Pass*</td><td>Pass</td><td>Persona catalogue</td><td>Pass</td><td>N/A</td>
+      <td><a href="powerbi-connection-guide.html#connect-with-the-analysis-services-connector-live-connection">Guide</a></td>
+    </tr>
+    <tr>
+      <td><strong>DBeaver</strong></td><td>JDBC</td>
+      <td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Persona catalogue</td><td>Persona catalogue</td><td>N/A</td>
+      <td><a href="jdbc-connection-guide.html">Guide</a></td>
+    </tr>
+    <tr>
+      <td><strong>Tableau Desktop</strong></td><td>JDBC</td>
+      <td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Persona catalogue</td><td>Persona catalogue</td><td>N/A</td>
+      <td><a href="jdbc-connection-guide.html">Guide</a></td>
+    </tr>
+    <tr>
+      <td><strong>Apache Superset</strong></td><td>JDBC</td>
+      <td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Persona catalogue</td><td>Persona catalogue</td><td>N/A</td>
+      <td><a href="jdbc-connection-guide.html">Guide</a></td>
+    </tr>
+    <tr>
+      <td><strong>pgAdmin / psql</strong></td><td>JDBC</td>
+      <td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Persona catalogue</td><td>Persona catalogue</td><td>N/A</td>
+      <td><a href="jdbc-connection-guide.html">Guide</a></td>
+    </tr>
+    <tr>
+      <td><strong>Python (psycopg2)</strong></td><td>JDBC</td>
+      <td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Persona catalogue</td><td>Persona catalogue</td><td>N/A</td>
+      <td><a href="jdbc-connection-guide.html">Guide</a></td>
+    </tr>
+    <tr>
+      <td><strong>Headless REST API</strong></td><td>HTTP</td>
+      <td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>Pass</td><td>N/A</td>
+      <td><a href="headless-api.html">Guide</a></td>
+    </tr>
+    <tr>
+      <td><strong>Looker Studio / Data Studio (direct)</strong></td><td>JDBC</td>
+      <td>Ready for live validation</td><td>Ready for live validation</td><td>Ready for live validation</td><td>Internal</td><td>Pending live</td><td>Pending live</td><td>N/A</td>
+      <td><a href="looker-studio-connection-guide.html">Guide</a></td>
+    </tr>
+    <tr>
+      <td><strong>Optional Looker-hosted workflow</strong></td><td>JDBC + LookML</td>
+      <td>Deferred</td><td>Internal</td><td>Internal</td><td>Internal</td><td>Deferred</td><td>Deferred</td><td>Internal</td>
+      <td><a href="looker-studio-via-looker-guide.html">Guide</a></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p><strong>How to read the cells.</strong> <em>Pass</em> means the feature was checked with that tool. <em>Persona catalogue</em> means the feature works over the protocol the tool uses: connect the tool to the persona's own catalogue (see Personas below) and both the persona and row security apply to every query. It has not been checked separately with each tool. <em>N/A</em> means the tool has no such feature. <em>Pass*</em> on the live Power BI row means checked in Power BI Desktop: reports with tables, matrices with subtotals and hierarchies, the chart types, cards, slicers and filters, each answer compared with Power BI&#x27;s own Analysis Services engine. Drill-down and cross-filtering between visuals have not been checked yet.</p>
+<h2>Feature notes</h2>
+<h3>Aggregates</h3>
+<p>Aggregate routing is transparent. The JDBC gateway forwards the client's SELECT unchanged. The governed query router chooses a suitable pre-built aggregate or the source while preserving the model's meaning and security. The BI tool does not need to be aware of aggregates.</p>
+
+<h3>Personas</h3>
+<p>JDBC persona variants use names such as <code>sales_analyst</code>. XMLA uses qualified catalogue names such as <code>acme__alpha__sales__analyst</code>. The Headless API accepts a governed persona context.</p>
+<p>The query router scopes a base JDBC relation to the caller’s effective persona, including its field and row restrictions. Select an available persona variant to request that view explicitly.</p>
+
+<h3>Row security</h3>
+<p>Row-level security is enforced server-side when a query is bound to its applicable rule or persona context, including persona-catalogue JDBC queries. Clients cannot bypass an applied rule by changing BI tools.</p>
+
+<h3>Drill-through</h3>
+<p>Drill-through (clicking a PivotTable cell to see the underlying detail rows) is supported in Excel via the XMLA endpoint. JDBC clients, including Power BI over the PostgreSQL connector, can achieve the same result by querying with the appropriate WHERE clause.</p>
+
+<h2>Choosing a protocol</h2>
+<ul>
+  <li><strong>Excel users</strong> should connect via XMLA. This gives full PivotTable functionality, persona support, row security, and drill-through.</li>
+  <li><strong>Power BI users</strong> should connect via the PostgreSQL connector on port 5433 in DirectQuery mode. For a live connection with hierarchies and report measures, Power BI Desktop can instead use the Analysis Services connector on the XMLA endpoint with Windows sign-in; see the <a href="powerbi-connection-guide.html">Power BI Connection Guide</a>. Both routes keep every query inside the Tessallite semantic layer.</li>
+  <li><strong>Tableau, Superset, DBeaver</strong> and other SQL-based tools should connect via JDBC. They get SQL access to all published models with transparent aggregate routing.</li>
+  <li><strong>Looker Studio / Data Studio</strong> uses its direct PostgreSQL route for relational reports and does not consume LookML. This route does not require <code>LOOKER_GATEWAY_ENABLED</code>.</li>
+  <li><strong>Optional Looker-hosted execution</strong> uses generated LookML and the TLS JDBC gateway; enable <code>LOOKER_GATEWAY_ENABLED</code> only when an eligible instance is available for validation.</li>
+  <li><strong>Programmatic access</strong> (scripts, pipelines) should use the Headless REST API for the most control, or JDBC for standard SQL integration.</li>
+</ul>
+
+<p>See <a href="../concepts/known-limitations.html#bi-tool-compatibility">Known limitations: BI tool compatibility</a> for the current constraints.</p>
+  </main>
+  <footer class="site-footer"><p>Tessallite Documentation</p></footer>
+<nav class="page-nav"><a href="powerbi-connection-guide.html" class="page-nav-btn prev">&larr; Power BI Connection Guide</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="supported-data-sources.html" class="page-nav-btn next">Supported Data Sources &rarr;</a></nav>
+</body>
+</html>

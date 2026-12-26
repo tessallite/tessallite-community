@@ -1,0 +1,1 @@
+A Power BI bar chart of base amount by payment method and a clustered column chart of base amount by account type with a payment method legend.

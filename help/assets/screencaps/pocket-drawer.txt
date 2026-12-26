@@ -1,0 +1,1 @@
+Screenshot of the drawer that creates a pocket table in the Model Builder, with its Query tab open. It asks where the pocket is stored and for the query that selects its rows. Dimensions: 1280x800px.

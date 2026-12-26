@@ -1,0 +1,1804 @@
+{
+  "source": "deployed modely snapshot plus model-service hierarchy detail API, 2026-09-27; augmented_flags are test-only",
+  "measures": [
+    {
+      "id": "063b78f0-539d-4d54-a78e-b5f42b008932",
+      "name": "base_amount_qtd",
+      "is_invalid": false,
+      "source_column_id": "40e8a5f2-da98-4166-bcd4-64d509694046"
+    },
+    {
+      "id": "0817d3de-9cf6-4b30-83e1-2e4c86ccb451",
+      "name": "tax_amount",
+      "is_invalid": false,
+      "source_column_id": "ed65baaf-553f-4c2a-9853-209d71ac8cda"
+    },
+    {
+      "id": "1e5b7d2e-c014-45b7-8e9a-9680f798e3ed",
+      "name": "base_amount_ytd_prior_year_thai_buddhist",
+      "is_invalid": false,
+      "source_column_id": "40e8a5f2-da98-4166-bcd4-64d509694046"
+    },
+    {
+      "id": "1e83d04e-8f14-43a8-aff7-c6cb6ff8feda",
+      "name": "base_amount_period_to_date",
+      "is_invalid": false,
+      "source_column_id": "40e8a5f2-da98-4166-bcd4-64d509694046"
+    },
+    {
+      "id": "1f20fa81-9d12-4c3c-84ad-740fcac3ecef",
+      "name": "chargeback_amount",
+      "is_invalid": false,
+      "source_column_id": "83af904e-a87d-4e8e-b6b4-e2966d0e0197"
+    },
+    {
+      "id": "1f5300ab-36d7-4636-8a46-04c6c5a6a98a",
+      "name": "max_base_amount",
+      "is_invalid": false,
+      "source_column_id": "40e8a5f2-da98-4166-bcd4-64d509694046"
+    },
+    {
+      "id": "22b18aaa-6d47-4f4c-a740-7c2211cb4ac8",
+      "name": "base_amount_same_period_last_year",
+      "is_invalid": false,
+      "source_column_id": "40e8a5f2-da98-4166-bcd4-64d509694046"
+    },
+    {
+      "id": "2641627c-2cde-4865-b638-6f867db28307",
+      "name": "week_no",
+      "is_invalid": false,
+      "source_column_id": "cd3314f9-9c8a-40b4-be71-d9ca48f86823"
+    },
+    {
+      "id": "2c7dda5a-d8be-441d-98d0-1413b1180140",
+      "name": "base_amount_ytd_prior_year_fiscal",
+      "is_invalid": false,
+      "source_column_id": "40e8a5f2-da98-4166-bcd4-64d509694046"
+    },
+    {
+      "id": "3298d0f7-634b-49cd-a1b6-47fb4e981561",
+      "name": "risk_score",
+      "is_invalid": false,
+      "source_column_id": "ff9d423a-44f9-4db7-9e6d-624a1ac55cb2"
+    },
+    {
+      "id": "41e3ac82-8fd7-4404-8f0d-b95b4e34c308",
+      "name": "base_amount_last_n_periods",
+      "is_invalid": false,
+      "source_column_id": "40e8a5f2-da98-4166-bcd4-64d509694046"
+    },
+    {
+      "id": "43af9826-5801-4ffe-a0ae-2b11af0a61b4",
+      "name": "base_amount_ytd_prior_year_retail",
+      "is_invalid": false,
+      "source_column_id": "40e8a5f2-da98-4166-bcd4-64d509694046"
+    },
+    {
+      "id": "44bdf1f6-0888-4c3a-aad0-1def33e3ba92",
+      "name": "max_transaction",
+      "is_invalid": false,
+      "source_column_id": "492154fc-a601-4852-814b-94fa7db92d75"
+    },
+    {
+      "id": "48bff071-9911-4b2e-a9ad-9897a65d502b",
+      "name": "base_amount_prior_week",
+      "is_invalid": false,
+      "source_column_id": "40e8a5f2-da98-4166-bcd4-64d509694046"
+    },
+    {
+      "id": "4afd1eda-161b-4810-a8fa-257d9fd1e911",
+      "name": "discount_amount",
+      "is_invalid": false,
+      "source_column_id": "e9bcee5d-bfba-4383-b41b-c13c6fd1df11"
+    },
+    {
+      "id": "4b559e49-20b7-4de1-90af-aa2c68f3ff2f",
+      "name": "unique_customers",
+      "is_invalid": false,
+      "source_column_id": "9f846a6e-66f6-439e-8aa9-74202b875afc"
+    },
+    {
+      "id": "530e11c8-0568-4cb3-8227-aa0db9594686",
+      "name": "net_amount",
+      "is_invalid": false,
+      "source_column_id": "ce7abae0-8a71-4aaf-8fac-adaf22af8884"
+    },
+    {
+      "id": "54d638eb-822e-4308-ad55-05395eedb3a2",
+      "name": "base_amount_lag",
+      "is_invalid": false,
+      "source_column_id": "40e8a5f2-da98-4166-bcd4-64d509694046"
+    },
+    {
+      "id": "586c51f8-a4ed-4464-a0ef-943e2933067c",
+      "name": "settlement_amount",
+      "is_invalid": false,
+      "source_column_id": "e166ee2c-fc6e-4540-b089-8c0a2e1f529c"
+    },
+    {
+      "id": "600a1a69-0f41-41ee-8208-386b2d35e747",
+      "name": "base_amount_mtd",
+      "is_invalid": false,
+      "source_column_id": "40e8a5f2-da98-4166-bcd4-64d509694046"
+    },
+    {
+      "id": "648854d6-7e02-445f-ab59-0ca6a0f93369",
+      "name": "base_amount_ytd_prior_year",
+      "is_invalid": false,
+      "source_column_id": "40e8a5f2-da98-4166-bcd4-64d509694046"
+    },
+    {
+      "id": "780a0e71-092f-4ac8-a21b-d2c19f6a6571",
+      "name": "base_amount_ytd",
+      "is_invalid": false,
+      "source_column_id": "40e8a5f2-da98-4166-bcd4-64d509694046"
+    },
+    {
+      "id": "7c553a62-7521-4eb2-a421-2c68c1c983e9",
+      "name": "avg_transaction",
+      "is_invalid": false,
+      "source_column_id": "492154fc-a601-4852-814b-94fa7db92d75"
+    },
+    {
+      "id": "84e83cce-1a3d-4ff7-a69b-90d68e5dd848",
+      "name": "base_amount",
+      "is_invalid": false,
+      "source_column_id": "40e8a5f2-da98-4166-bcd4-64d509694046"
+    },
+    {
+      "id": "8e2dd41f-1efc-4b54-9978-819ddca54974",
+      "name": "base_amount_pct_change",
+      "is_invalid": false,
+      "source_column_id": "40e8a5f2-da98-4166-bcd4-64d509694046"
+    },
+    {
+      "id": "9321fe8b-ef78-4bb8-8ee3-ec543f1e56d6",
+      "name": "commission_amount",
+      "is_invalid": false,
+      "source_column_id": "08749a1c-c1e1-475c-9a0d-6bc90eb0ee8c"
+    },
+    {
+      "id": "99cb0014-0b00-49bf-9aed-3015b54e429e",
+      "name": "avg_base_amount",
+      "is_invalid": false,
+      "source_column_id": "40e8a5f2-da98-4166-bcd4-64d509694046"
+    },
+    {
+      "id": "9a4e2150-95f0-4c34-a2b4-78509e968ba0",
+      "name": "base_amount_prior_month",
+      "is_invalid": false,
+      "source_column_id": "40e8a5f2-da98-4166-bcd4-64d509694046"
+    },
+    {
+      "id": "9c3b6aff-07f7-47f7-a6c1-57b7d8fdfa3f",
+      "name": "base_amount_yoy_growth",
+      "is_invalid": false,
+      "source_column_id": "40e8a5f2-da98-4166-bcd4-64d509694046"
+    },
+    {
+      "id": "9e060ea1-7af6-48f5-b0b4-2bcae769f8c3",
+      "name": "base_amount_prior_year",
+      "is_invalid": false,
+      "source_column_id": "40e8a5f2-da98-4166-bcd4-64d509694046"
+    },
+    {
+      "id": "a3629920-07d5-4fda-b7ab-0aa9044022f5",
+      "name": "base_amount_cagr",
+      "is_invalid": false,
+      "source_column_id": "40e8a5f2-da98-4166-bcd4-64d509694046"
+    },
+    {
+      "id": "a4c67247-748a-4a36-8b9f-c2d04dc032c7",
+      "name": "transaction_count",
+      "is_invalid": false,
+      "source_column_id": "b63a6317-57b0-4dfe-8bb0-b2e8460bb8b7"
+    },
+    {
+      "id": "a63cd315-480a-4d52-a136-e26509cb659f",
+      "name": "refund_amount",
+      "is_invalid": false,
+      "source_column_id": "f1300927-b1be-48a9-9458-a858a047ecd7"
+    },
+    {
+      "id": "ab6f34e7-955e-43ea-b7ec-84446c8483f1",
+      "name": "sort_order",
+      "is_invalid": false,
+      "source_column_id": "5be09a87-6b44-4d8e-8eb9-e06cc248ec6a"
+    },
+    {
+      "id": "ac1a1b54-f849-465c-9116-a314c666d538",
+      "name": "account_balance",
+      "is_invalid": false,
+      "source_column_id": "b455a35c-97f9-41c8-9740-996a0bb0729f"
+    },
+    {
+      "id": "c210cdcc-ec12-408e-a684-6697a06ad9a2",
+      "name": "base_amount_ytd_prior_year_iso_week",
+      "is_invalid": false,
+      "source_column_id": "40e8a5f2-da98-4166-bcd4-64d509694046"
+    },
+    {
+      "id": "c33fe243-c2fc-43eb-9c16-6a22aba0e20a",
+      "name": "base_amount_moving_avg_n",
+      "is_invalid": false,
+      "source_column_id": "40e8a5f2-da98-4166-bcd4-64d509694046"
+    },
+    {
+      "id": "c6d5e039-0c87-4f39-8105-cfcff0df4a74",
+      "name": "base_amount_yoy_growth_pct",
+      "is_invalid": false,
+      "source_column_id": "40e8a5f2-da98-4166-bcd4-64d509694046"
+    },
+    {
+      "id": "c8b9f29f-9814-4418-b81d-e8326fa3cdcb",
+      "name": "Total_Value_ytd",
+      "is_invalid": false,
+      "source_column_id": "40e8a5f2-da98-4166-bcd4-64d509694046"
+    },
+    {
+      "id": "cef2569b-d53e-41bc-8044-3d8218d5bbd7",
+      "name": "transaction_amount",
+      "is_invalid": false,
+      "source_column_id": "492154fc-a601-4852-814b-94fa7db92d75"
+    },
+    {
+      "id": "d017d07b-726b-4b90-b37a-bfd93ba7427b",
+      "name": "base_amount_prior_quarter",
+      "is_invalid": false,
+      "source_column_id": "40e8a5f2-da98-4166-bcd4-64d509694046"
+    },
+    {
+      "id": "d2e45945-d3dd-4933-9cc2-8178eea5bc44",
+      "name": "base_amount_lead",
+      "is_invalid": false,
+      "source_column_id": "40e8a5f2-da98-4166-bcd4-64d509694046"
+    },
+    {
+      "id": "d9291340-5eb7-4ddb-81b2-ecbb84d44438",
+      "name": "fee_amount",
+      "is_invalid": false,
+      "source_column_id": "f86e76c9-6750-4079-83c0-723cdbfa3d7b"
+    },
+    {
+      "id": "f2f71ee7-23f3-4f93-b250-ec5ccbccf130",
+      "name": "base_amount_wtd",
+      "is_invalid": false,
+      "source_column_id": "40e8a5f2-da98-4166-bcd4-64d509694046"
+    },
+    {
+      "id": "f8f73101-f911-4369-a9d3-6d1fb7a34df2",
+      "name": "fx_rate",
+      "is_invalid": false,
+      "source_column_id": "167fc55f-6484-4712-9c38-2cf65d9ef24b"
+    },
+    {
+      "id": "fe96e065-3d98-4bcf-86e6-c92f38a89594",
+      "name": "base_amount_trailing_n",
+      "is_invalid": false,
+      "source_column_id": "40e8a5f2-da98-4166-bcd4-64d509694046"
+    }
+  ],
+  "dimensions": [
+    {
+      "id": "03988f82-15f7-4ceb-b08d-30b1d7643896",
+      "name": "payment_method_name",
+      "is_invalid": false,
+      "source_column_id": "aa6367dd-1426-431c-8fcd-371125347d46",
+      "is_time_dim": false
+    },
+    {
+      "id": "058c2847-620f-4f18-96e5-8cca7fb98515",
+      "name": "product_name",
+      "is_invalid": false,
+      "source_column_id": "fbba19b9-df2d-4a29-811d-ef372ca53aa5",
+      "is_time_dim": false
+    },
+    {
+      "id": "06d42590-4628-4168-8164-3c01991ac071",
+      "name": "flag_name",
+      "is_invalid": false,
+      "source_column_id": "0a192af8-143a-4599-905f-550b99795e07",
+      "is_time_dim": false
+    },
+    {
+      "id": "0779a440-bdd4-46d3-9a48-f78c51b9696f",
+      "name": "account_type",
+      "is_invalid": false,
+      "source_column_id": "3de0a445-297d-4d3e-90b2-723a24b4072e",
+      "is_time_dim": false
+    },
+    {
+      "id": "0e8be063-f6c0-4812-89bb-633cd4b8ddd8",
+      "name": "refund_flag",
+      "is_invalid": false,
+      "source_column_id": "1288d65b-619c-4544-829b-9f082c3df25b",
+      "is_time_dim": false
+    },
+    {
+      "id": "104994f2-278a-45f9-9cb6-2cc0a0d20a9d",
+      "name": "campaign_code",
+      "is_invalid": false,
+      "source_column_id": "4feeeccd-4f59-45fc-9a90-5ea1dcb53c8c",
+      "is_time_dim": false
+    },
+    {
+      "id": "17bfbb6b-6854-494e-9063-e844d9b42411",
+      "name": "sanctions_flag",
+      "is_invalid": false,
+      "source_column_id": "01a3d403-bdae-4422-b62f-310454ddae02",
+      "is_time_dim": false
+    },
+    {
+      "id": "18394007-cc00-4b55-bc43-86b8330d9676",
+      "name": "source_system",
+      "is_invalid": false,
+      "source_column_id": "8e83496c-561f-4b80-a090-be932f54bb58",
+      "is_time_dim": false
+    },
+    {
+      "id": "1ca8ac90-7fb6-4da1-b4ff-adaa5e492628",
+      "name": "device_type_name",
+      "is_invalid": false,
+      "source_column_id": "9463f4a9-1076-4bbc-abf6-346deafdb83a",
+      "is_time_dim": false
+    },
+    {
+      "id": "20091058-a4ca-43ee-b023-a71b4a85e1df",
+      "name": "service_type_name",
+      "is_invalid": false,
+      "source_column_id": "998ea0c9-5b38-45ca-a3a3-223a3620787b",
+      "is_time_dim": false
+    },
+    {
+      "id": "25d3ac37-b78a-4d9f-a911-af5c9d90285b",
+      "name": "fraud_flag",
+      "is_invalid": false,
+      "source_column_id": "5dfdf620-8367-4c70-a675-246184e79733",
+      "is_time_dim": false
+    },
+    {
+      "id": "26931cfb-3c61-48ab-87bc-9fd2fffb844c",
+      "name": "base_currency",
+      "is_invalid": false,
+      "source_column_id": "5724f9f6-2107-4a20-a317-0b867c36fe32",
+      "is_time_dim": false
+    },
+    {
+      "id": "2707ed1b-164f-4efb-b838-375451626aa7",
+      "name": "merchant_name",
+      "is_invalid": false,
+      "source_column_id": "04da4d3a-677d-458d-8118-95ef9fe1990b",
+      "is_time_dim": false
+    },
+    {
+      "id": "2a25eec1-5bbb-4361-8682-79b59e2916da",
+      "name": "chargeback_flag",
+      "is_invalid": false,
+      "source_column_id": "91420e9d-2923-4a70-96e8-2ffa748a8778",
+      "is_time_dim": false
+    },
+    {
+      "id": "2c93d4c1-0054-47f3-9341-6d230e9b17ac",
+      "name": "success_flag",
+      "is_invalid": false,
+      "source_column_id": "8644d537-6d4f-4dee-b020-7d62dc9b6c12",
+      "is_time_dim": false
+    },
+    {
+      "id": "37bfd8b7-24b6-423e-8495-c0a4c4c4c480",
+      "name": "merchant_category_code",
+      "is_invalid": false,
+      "source_column_id": "531585e9-d707-4296-a7a3-b85a10b4abcb",
+      "is_time_dim": false
+    },
+    {
+      "id": "387cc7ed-5dbb-489a-9ac2-cb9b4bc7789e",
+      "name": "business_date_month",
+      "is_invalid": false,
+      "source_column_id": null,
+      "is_time_dim": true,
+      "user_defined_attribute_id": "980317cb-1cab-41fc-a5a3-86d789b62372"
+    },
+    {
+      "id": "3c5b2606-ee34-455e-9911-1eea275e7344",
+      "name": "card_entry_mode",
+      "is_invalid": false,
+      "source_column_id": "dea65b6d-2759-4828-b26d-5affffb59503",
+      "is_time_dim": false
+    },
+    {
+      "id": "3cb9bfaa-c489-4f77-af5a-88e710f28a6d",
+      "name": "active_flag",
+      "is_invalid": false,
+      "source_column_id": "27ebe588-6e50-4e48-b7e1-cd8d6a745798",
+      "is_time_dim": false
+    },
+    {
+      "id": "3e5d3561-2088-49fc-af6e-c800602fcbe8",
+      "name": "account_number_masked",
+      "is_invalid": false,
+      "source_column_id": "0cad2872-deec-488b-82d6-40c25c3af62c",
+      "is_time_dim": false
+    },
+    {
+      "id": "4298ec3e-2884-4c6e-9292-efc6292567b1",
+      "name": "settlement_ts_calendar_year",
+      "is_invalid": false,
+      "source_column_id": null,
+      "is_time_dim": true,
+      "user_defined_attribute_id": "40341ef4-5f8e-4c3a-9756-8145f59f8c8f"
+    },
+    {
+      "id": "44a42b1a-7851-46a6-a9da-e42e8a8487bc",
+      "name": "country_code",
+      "is_invalid": false,
+      "source_column_id": "20a49017-85a1-427f-8509-d8e27ca4cb5a",
+      "is_time_dim": false
+    },
+    {
+      "id": "452a5967-5689-47df-b29e-62237a786733",
+      "name": "payment_scheme_name",
+      "is_invalid": false,
+      "source_column_id": "c1a0e387-6f83-4a39-bb29-8096be8e72ff",
+      "is_time_dim": false
+    },
+    {
+      "id": "4747ba9a-ef50-45ee-b1f8-111110e5a943",
+      "name": "payment_status_code",
+      "is_invalid": false,
+      "source_column_id": "8506261a-2e27-40c3-9ec1-6ccc3e5cf9f6",
+      "is_time_dim": false
+    },
+    {
+      "id": "4ca14c9f-6e48-43ac-92ef-b31e68c2fc74",
+      "name": "service_type",
+      "is_invalid": false,
+      "source_column_id": "69c6f865-e22f-4532-8eb8-463452c472a5",
+      "is_time_dim": false
+    },
+    {
+      "id": "4d91bbb8-b167-4981-b40f-a7fec2d045b7",
+      "name": "strong_auth_flag",
+      "is_invalid": false,
+      "source_column_id": "0b0384f2-220d-48aa-83b5-2aa202365a5d",
+      "is_time_dim": false
+    },
+    {
+      "id": "4fbda168-4e8a-4a65-ada0-3a07ec0deb59",
+      "name": "lifecycle_stage_name",
+      "is_invalid": false,
+      "source_column_id": "ae43c520-59a8-4227-8e63-9a13c25eb595",
+      "is_time_dim": false
+    },
+    {
+      "id": "4fcb2250-3feb-4b19-a1b4-852e0109cdd9",
+      "name": "billing_currency",
+      "is_invalid": false,
+      "source_column_id": "1bbc37d3-61dd-4f88-8f2a-36b281ea12c7",
+      "is_time_dim": false
+    },
+    {
+      "id": "50ff7804-06e1-4d3f-94aa-350ee64f0a8a",
+      "name": "channel_name",
+      "is_invalid": false,
+      "source_column_id": "c90cbf6e-2ce6-4f4e-a47f-f4a7fe2c766a",
+      "is_time_dim": false
+    },
+    {
+      "id": "51a6c4cd-2b18-4f85-9653-c1ed0b65565f",
+      "name": "risk_decision_code",
+      "is_invalid": false,
+      "source_column_id": "6af58442-b4a7-429a-b692-128836fc1a50",
+      "is_time_dim": false
+    },
+    {
+      "id": "51c0dc56-aa2e-4c13-b4d5-5ae396201f14",
+      "name": "quarter_no",
+      "is_invalid": false,
+      "source_column_id": "5cf459aa-4ca9-416c-b679-234d449cabe9",
+      "is_time_dim": false
+    },
+    {
+      "id": "53324474-65ab-4d83-a50c-f1a0040a84ec",
+      "name": "counterparty_country_code",
+      "is_invalid": false,
+      "source_column_id": "b7f41365-9bdc-425f-a4cc-b9b342e07fb6",
+      "is_time_dim": false
+    },
+    {
+      "id": "55b93c0f-4fe8-4e57-a802-88c7a40aa07c",
+      "name": "settlement_currency",
+      "is_invalid": false,
+      "source_column_id": "bcb9a6fc-8b1b-4e49-a8d6-bd62aec08af6",
+      "is_time_dim": false
+    },
+    {
+      "id": "5671e035-7dfb-4c8c-9d88-747f2ece3fdc",
+      "name": "device_type_code",
+      "is_invalid": false,
+      "source_column_id": "e441aed7-5a65-4d5e-95a8-7141ad53ff49",
+      "is_time_dim": false
+    },
+    {
+      "id": "569aa518-8cbd-4a17-94bb-3c087879f7fb",
+      "name": "iban_country_code",
+      "is_invalid": false,
+      "source_column_id": "29ae6cd9-aef6-493f-ba1f-b002b29b4ec5",
+      "is_time_dim": false
+    },
+    {
+      "id": "56e1f830-eb54-4b5a-bf86-107b9a5b796f",
+      "name": "service_type_code",
+      "is_invalid": false,
+      "source_column_id": "98d0450e-e3b9-44ec-abea-ce56f935dd6c",
+      "is_time_dim": false
+    },
+    {
+      "id": "58a78152-8557-4c0b-8eca-f77180da3086",
+      "name": "customer_id",
+      "is_invalid": false,
+      "source_column_id": "9f846a6e-66f6-439e-8aa9-74202b875afc",
+      "is_time_dim": false
+    },
+    {
+      "id": "5999fc56-04ce-4d66-aac6-d2e5bf72c40e",
+      "name": "month_no",
+      "is_invalid": false,
+      "source_column_id": "d25f03ab-3d73-4ba8-b292-35baf3971b29",
+      "is_time_dim": false
+    },
+    {
+      "id": "5a3de9d4-7f1e-456c-97ab-8e0f2826f263",
+      "name": "reversal_flag",
+      "is_invalid": false,
+      "source_column_id": "3e8d12ea-074a-4ae9-b909-05bf87241bbb",
+      "is_time_dim": false
+    },
+    {
+      "id": "5e2db40b-aab5-4e1b-bc2a-3ad31cac23c8",
+      "name": "event_type_name",
+      "is_invalid": false,
+      "source_column_id": "823411cd-3ada-43c8-a90a-86cd3be6fe57",
+      "is_time_dim": false
+    },
+    {
+      "id": "60cc1619-dd85-47cb-86af-a223c702278c",
+      "name": "risk_decision_name",
+      "is_invalid": false,
+      "source_column_id": "e5c7c8ef-f968-4d64-a515-d9a221e26010",
+      "is_time_dim": false
+    },
+    {
+      "id": "648a8aa1-e7a7-480a-8f33-4211c9c0b0ac",
+      "name": "merchant_id",
+      "is_invalid": false,
+      "source_column_id": "6af41f02-1059-46a5-98ae-0d4dc38b318d",
+      "is_time_dim": false
+    },
+    {
+      "id": "652e72ac-4577-42a8-8fd9-187e029e275f",
+      "name": "pricing_plan",
+      "is_invalid": false,
+      "source_column_id": "d8f8de44-daf8-4172-b696-92fb757ad98a",
+      "is_time_dim": false
+    },
+    {
+      "id": "66e51630-c9c6-4242-947b-f17c05b0b95a",
+      "name": "business_date_day",
+      "is_invalid": false,
+      "source_column_id": null,
+      "is_time_dim": true,
+      "user_defined_attribute_id": "32261584-36f4-4a5e-9f12-091e48d8cade"
+    },
+    {
+      "id": "680c9a3c-9ba1-4c54-a760-69cd9a6d1200",
+      "name": "financial_impact",
+      "is_invalid": false,
+      "source_column_id": "2635fe5c-b2b4-4f42-b9aa-1081026caaae",
+      "is_time_dim": false
+    },
+    {
+      "id": "682c4f07-37e4-4643-afc2-4b9fc1682c38",
+      "name": "account_type_code",
+      "is_invalid": false,
+      "source_column_id": "14f8ef3f-d7cb-4749-a178-184cdfc7378c",
+      "is_time_dim": false
+    },
+    {
+      "id": "69c12be6-21ab-4bc7-b648-75bf994f0aa2",
+      "name": "counterparty_id",
+      "is_invalid": false,
+      "source_column_id": "0b4cb9df-d8d7-49aa-b23a-84c0f0830222",
+      "is_time_dim": false
+    },
+    {
+      "id": "718208af-6f87-426e-8969-11fa3d347af5",
+      "name": "customer_type",
+      "is_invalid": false,
+      "source_column_id": "083347e6-6816-4aaa-9411-43e062bbd3cd",
+      "is_time_dim": false
+    },
+    {
+      "id": "7238ffd1-32ba-431d-a9b4-abb788ca57e4",
+      "name": "payment_scheme",
+      "is_invalid": false,
+      "source_column_id": "b3f47a0a-d19d-465a-bed8-ec35e8111a20",
+      "is_time_dim": false
+    },
+    {
+      "id": "72995501-0f74-4159-9e61-afa2e358e4c2",
+      "name": "transaction_ts_calendar_year",
+      "is_invalid": false,
+      "source_column_id": null,
+      "is_time_dim": true,
+      "user_defined_attribute_id": "e52e1e2e-cf8a-44c2-87d5-0f9f1be2a339"
+    },
+    {
+      "id": "7389f314-93ed-4883-9edf-433339a9ca33",
+      "name": "updated_at_calendar_year",
+      "is_invalid": false,
+      "source_column_id": null,
+      "is_time_dim": true,
+      "user_defined_attribute_id": "cfa227e9-dd77-4832-97ed-f86d1a4919ef"
+    },
+    {
+      "id": "765c45fb-a35d-4b2c-a135-c041e69fa53d",
+      "name": "account_id",
+      "is_invalid": false,
+      "source_column_id": "07ce7497-f2c0-435e-a30f-4d9fdcfa0a1b",
+      "is_time_dim": false
+    },
+    {
+      "id": "76e7a3aa-00f9-4cc0-9b7e-4836dc6b9b95",
+      "name": "settlement_ts_calendar_month",
+      "is_invalid": false,
+      "source_column_id": null,
+      "is_time_dim": true,
+      "user_defined_attribute_id": "dff7868d-4b49-45e7-be9d-b0f22178fb29"
+    },
+    {
+      "id": "76f5970e-fd0c-476f-a1e3-97a27c188561",
+      "name": "posting_ts_calendar_month",
+      "is_invalid": false,
+      "source_column_id": null,
+      "is_time_dim": true,
+      "user_defined_attribute_id": "307713a8-49a1-4d31-9c56-41318a2af3af"
+    },
+    {
+      "id": "7b85e167-110a-4f74-a4aa-85ce914407f3",
+      "name": "day_no",
+      "is_invalid": false,
+      "source_column_id": "d3889cc3-3704-46a4-a4f5-de8aa1bf60ba",
+      "is_time_dim": false
+    },
+    {
+      "id": "7d5e9964-4b46-49e4-9223-17e12e8ed2c4",
+      "name": "channel_code",
+      "is_invalid": false,
+      "source_column_id": "3bc5220e-02d3-4cd3-9311-dece471b2c90",
+      "is_time_dim": false
+    },
+    {
+      "id": "84a28b3e-5cf2-4dbb-80d8-08ce2b603cf9",
+      "name": "customer_segment_name",
+      "is_invalid": false,
+      "source_column_id": "d510f804-16c1-419d-8318-0223574e2fb6",
+      "is_time_dim": false
+    },
+    {
+      "id": "8693d2d0-f6fa-4bac-825f-55d8cee344e9",
+      "name": "customer_type_code",
+      "is_invalid": false,
+      "source_column_id": "bf0028c2-fde1-4a83-9566-6f2cde84b048",
+      "is_time_dim": false
+    },
+    {
+      "id": "881c7e06-83f6-4337-bc62-cc8f46afd65e",
+      "name": "risk_decision",
+      "is_invalid": false,
+      "source_column_id": "2ffb1332-4507-4601-9dda-52e58a88bced",
+      "is_time_dim": false
+    },
+    {
+      "id": "88aaa119-6030-45b5-a771-53e4c904e4da",
+      "name": "customer_segment",
+      "is_invalid": false,
+      "source_column_id": "5703edcc-146d-4447-a89e-41fb949835e4",
+      "is_time_dim": false
+    },
+    {
+      "id": "8b8bacb5-8cd6-4b9c-8ca6-896aed0c12f6",
+      "name": "failure_flag",
+      "is_invalid": false,
+      "source_column_id": "f6304fa8-8828-447f-a607-e1a7842aad30",
+      "is_time_dim": false
+    },
+    {
+      "id": "8cff94d4-2911-4082-9fc8-4f57d5a4749e",
+      "name": "business_date_calendar_year",
+      "is_invalid": false,
+      "source_column_id": null,
+      "is_time_dim": true,
+      "user_defined_attribute_id": "aa7fcc98-023b-45e7-aaa8-de55b1e45da0"
+    },
+    {
+      "id": "8de4dd6f-6f26-4586-8655-cc9672d1119c",
+      "name": "transaction_ts",
+      "is_invalid": false,
+      "source_column_id": "6423f657-8767-4370-8bc4-47dbcdc3aab0",
+      "is_time_dim": true
+    },
+    {
+      "id": "8f8904c2-3b11-4a5b-b2a2-7fbbe2ebe4a0",
+      "name": "product_code",
+      "is_invalid": false,
+      "source_column_id": "94eaf797-a286-47cb-97c1-481563f37a0c",
+      "is_time_dim": false
+    },
+    {
+      "id": "913c2884-75ec-48be-824a-5148cc8bc2c5",
+      "name": "posting_ts_calendar_day",
+      "is_invalid": false,
+      "source_column_id": null,
+      "is_time_dim": true,
+      "user_defined_attribute_id": "8d49ba21-96dc-4a5c-b0a8-66cd3ccc76c5"
+    },
+    {
+      "id": "93ae36e3-5674-4305-8857-20e69d67a9b7",
+      "name": "updated_at_calendar_day",
+      "is_invalid": false,
+      "source_column_id": null,
+      "is_time_dim": true,
+      "user_defined_attribute_id": "d8ca9110-d19b-4422-89c2-e8a6896761ec"
+    },
+    {
+      "id": "93bd3896-4d62-4dda-bff2-1c3b9621cce9",
+      "name": "updated_at",
+      "is_invalid": false,
+      "source_column_id": "a90c3b08-c6c4-4093-b124-ae5987bf78d3",
+      "is_time_dim": true
+    },
+    {
+      "id": "94db3e11-6036-4430-8432-707944fb0efc",
+      "name": "flag_value",
+      "is_invalid": false,
+      "source_column_id": "9add6efe-2a06-4571-9579-e09d131b4ad5",
+      "is_time_dim": false
+    },
+    {
+      "id": "950d1176-d16b-4426-8e1e-014d870acffd",
+      "name": "business_date_calendar_day",
+      "is_invalid": false,
+      "source_column_id": null,
+      "is_time_dim": true,
+      "user_defined_attribute_id": "e6686a54-bda3-4b9a-bea8-ff686eb45335"
+    },
+    {
+      "id": "953b4832-afc9-467b-be05-1a2ecd56e668",
+      "name": "counterparty_name",
+      "is_invalid": false,
+      "source_column_id": "159aeb90-5a51-441a-bb4b-7c8125467096",
+      "is_time_dim": false
+    },
+    {
+      "id": "970163fb-8174-40e2-8d70-c9a298dda6bf",
+      "name": "aml_flag",
+      "is_invalid": false,
+      "source_column_id": "a2a54346-97f4-4be6-bcd9-cc7c5002422f",
+      "is_time_dim": false
+    },
+    {
+      "id": "9884b49d-5066-48a7-81a4-e5e89eda8f2d",
+      "name": "event_type_code",
+      "is_invalid": false,
+      "source_column_id": "9972f69f-6e51-40a7-8c5c-5f60525f5f7a",
+      "is_time_dim": false
+    },
+    {
+      "id": "99893fa7-5943-4761-9451-2e5e8f9dc292",
+      "name": "card_entry_mode_name",
+      "is_invalid": false,
+      "source_column_id": "fa746b0e-6e7a-439b-a50f-614fbfa533dd",
+      "is_time_dim": false
+    },
+    {
+      "id": "9c3eea91-9c54-4e2f-9e57-f1db74cbd898",
+      "name": "created_at_calendar_year",
+      "is_invalid": false,
+      "source_column_id": null,
+      "is_time_dim": true,
+      "user_defined_attribute_id": "3d1a0622-7856-487a-ad96-805f3c3ac090"
+    },
+    {
+      "id": "9eabe345-92b3-4e19-a10d-28c971150484",
+      "name": "auth_method",
+      "is_invalid": false,
+      "source_column_id": "0a708ba1-09e7-4a6d-8720-64057c651677",
+      "is_time_dim": false
+    },
+    {
+      "id": "a05dba47-1806-45a9-bb6b-067dc871a759",
+      "name": "card_entry_mode_code",
+      "is_invalid": false,
+      "source_column_id": "91a463f7-b730-4948-9c9c-40bb07dcac54",
+      "is_time_dim": false
+    },
+    {
+      "id": "a4068055-bacb-44b0-a157-7f62e4e861f8",
+      "name": "device_type",
+      "is_invalid": false,
+      "source_column_id": "f4ca0bce-a734-4942-9cec-891660105285",
+      "is_time_dim": false
+    },
+    {
+      "id": "a516833b-5dc1-4e6f-937d-1ada9f215182",
+      "name": "merchant_category",
+      "is_invalid": false,
+      "source_column_id": "c468e09c-c968-41be-889a-20c701022d6c",
+      "is_time_dim": false
+    },
+    {
+      "id": "a77c4f06-ae77-4c27-b955-47b10e469cdb",
+      "name": "customer_segment_code",
+      "is_invalid": false,
+      "source_column_id": "5bd3616e-dc28-4af9-83f1-a1d1a0a67557",
+      "is_time_dim": false
+    },
+    {
+      "id": "a7da1791-dd32-4bbd-a82a-13b068ba45a9",
+      "name": "counterparty_bank_code",
+      "is_invalid": false,
+      "source_column_id": "1d4f617e-006c-4dd5-9025-249cc978da45",
+      "is_time_dim": false
+    },
+    {
+      "id": "a92f6c52-1eda-4f50-a7e6-da8da4b66414",
+      "name": "transaction_ts_calendar_month",
+      "is_invalid": false,
+      "source_column_id": null,
+      "is_time_dim": true,
+      "user_defined_attribute_id": "fe04bda8-d6ce-498f-a688-8b274bc4486c"
+    },
+    {
+      "id": "ac601b83-47a5-4a6e-be81-5b7d3764ef8e",
+      "name": "payment_reference",
+      "is_invalid": false,
+      "source_column_id": "1ab0a8ff-e5e2-4572-8cb7-5b1a6e3706f4",
+      "is_time_dim": false
+    },
+    {
+      "id": "aede7a99-4cf8-4ee7-a8c4-27dd455f5e3c",
+      "name": "business_date_calendar_month",
+      "is_invalid": false,
+      "source_column_id": null,
+      "is_time_dim": true,
+      "user_defined_attribute_id": "9be3bbc3-ef11-44a6-b2a8-8708f5533825"
+    },
+    {
+      "id": "b07b7f90-c56a-4d03-b7a6-95c99cbf3f55",
+      "name": "half_no",
+      "is_invalid": false,
+      "source_column_id": "345ac345-8732-453e-83d4-054d30b97276",
+      "is_time_dim": false
+    },
+    {
+      "id": "b1c2012a-c787-4420-8b1d-37f96c52ba05",
+      "name": "business_date",
+      "is_invalid": false,
+      "source_column_id": "c71693e3-f269-4250-be91-e2d59f5bfba6",
+      "is_time_dim": true
+    },
+    {
+      "id": "b5f18abf-bf51-451c-ab33-3541a2c9e411",
+      "name": "device_id",
+      "is_invalid": false,
+      "source_column_id": "c13f28bc-68c0-4e3c-95ec-7c999f93c785",
+      "is_time_dim": false
+    },
+    {
+      "id": "b69c0654-4daf-4151-90ae-b374510c2668",
+      "name": "transaction_ts_calendar_day",
+      "is_invalid": false,
+      "source_column_id": null,
+      "is_time_dim": true,
+      "user_defined_attribute_id": "968e4e63-86ac-4075-b3f0-935d3ed49b34"
+    },
+    {
+      "id": "baa8a0b7-50d3-4263-90df-aa0b6c36abd1",
+      "name": "description",
+      "is_invalid": false,
+      "source_column_id": "e09d1b76-ae34-4413-b724-9474ca29fe30",
+      "is_time_dim": false
+    },
+    {
+      "id": "bc940263-3ae0-4b4f-8dfe-55909789ff5e",
+      "name": "lifecycle_stage_code",
+      "is_invalid": false,
+      "source_column_id": "d313a812-149d-48b4-98eb-c1fac033878f",
+      "is_time_dim": false
+    },
+    {
+      "id": "be227992-a5e8-4a01-bcb4-7e0fdce393c1",
+      "name": "created_at_calendar_month",
+      "is_invalid": false,
+      "source_column_id": null,
+      "is_time_dim": true,
+      "user_defined_attribute_id": "d227a32c-17f0-4e3f-a72c-334b67c93e2a"
+    },
+    {
+      "id": "be6dc6a6-b894-447c-8462-5058fc58ee62",
+      "name": "payment_id",
+      "is_invalid": false,
+      "source_column_id": "42f18129-fb86-4287-83f3-1ac677c025ee",
+      "is_time_dim": false
+    },
+    {
+      "id": "beae9d1c-d811-44b2-93b0-1d178a86c39f",
+      "name": "dispute_flag",
+      "is_invalid": false,
+      "source_column_id": "b99522de-b285-487b-b5dd-900c0c6f1a1b",
+      "is_time_dim": false
+    },
+    {
+      "id": "c00579ed-3198-4e70-89f6-ade1a6110282",
+      "name": "auth_method_name",
+      "is_invalid": false,
+      "source_column_id": "c938636b-61b1-4dde-ac70-53413ea1f3ba",
+      "is_time_dim": false
+    },
+    {
+      "id": "c18d1abf-4349-4ecd-8304-c4716f9dca1c",
+      "name": "transaction_currency",
+      "is_invalid": false,
+      "source_column_id": "01444ae4-90a0-465a-b7e7-43e52c5580cd",
+      "is_time_dim": false
+    },
+    {
+      "id": "c6f6a82d-fdba-47fd-a198-98d72183849b",
+      "name": "terminal_flag",
+      "is_invalid": false,
+      "source_column_id": "194d0805-d132-4f56-aee0-b8ed9974cad0",
+      "is_time_dim": false
+    },
+    {
+      "id": "c7dc85dd-842c-4213-835a-321b8857152e",
+      "name": "payment_status",
+      "is_invalid": false,
+      "source_column_id": "3999a617-903c-4f45-a3e0-c51e773aa0b3",
+      "is_time_dim": false
+    },
+    {
+      "id": "c92ff669-d616-466d-a368-73258df5771d",
+      "name": "account_type_name",
+      "is_invalid": false,
+      "source_column_id": "c8e89993-6b13-4289-b964-3b5100191931",
+      "is_time_dim": false
+    },
+    {
+      "id": "c9ada3d2-4772-4a94-a994-f5118ce070d7",
+      "name": "settlement_ts_calendar_day",
+      "is_invalid": false,
+      "source_column_id": null,
+      "is_time_dim": true,
+      "user_defined_attribute_id": "edb50bb5-ec8f-4595-b11e-3a103bac9a11"
+    },
+    {
+      "id": "cbda027d-e79c-4631-a9a1-337b52ab8141",
+      "name": "payment_method_code",
+      "is_invalid": false,
+      "source_column_id": "0ad20ac1-635e-4caf-91e8-ad6a7ab509d6",
+      "is_time_dim": false
+    },
+    {
+      "id": "cc39c791-1bf0-47e2-9431-00cfb9cf6388",
+      "name": "flag_code",
+      "is_invalid": false,
+      "source_column_id": "a1d502c9-0105-4a08-a5f7-9c33178d6bdd",
+      "is_time_dim": false
+    },
+    {
+      "id": "cf5cc7f2-de3c-48f1-986e-6611a6f24dd1",
+      "name": "posting_ts",
+      "is_invalid": false,
+      "source_column_id": "6df58c7e-ee8a-47f5-b499-6d7e645732ac",
+      "is_time_dim": true
+    },
+    {
+      "id": "cf7b5e0f-345c-4177-8a00-fea139f27162",
+      "name": "event_type",
+      "is_invalid": false,
+      "source_column_id": "34ff187d-c94e-4633-a640-b926c9acbbcd",
+      "is_time_dim": false
+    },
+    {
+      "id": "d022f567-cab7-4e36-860b-1036488bb09c",
+      "name": "updated_at_calendar_month",
+      "is_invalid": false,
+      "source_column_id": null,
+      "is_time_dim": true,
+      "user_defined_attribute_id": "36b779a8-c262-4e62-ac86-57ab7ed07d0a"
+    },
+    {
+      "id": "d0fccc99-dba4-4374-a43b-908dceb24d7e",
+      "name": "payment_status_name",
+      "is_invalid": false,
+      "source_column_id": "03ebffe9-2798-423f-b678-631bdf0f2242",
+      "is_time_dim": false
+    },
+    {
+      "id": "d628a70c-0419-4254-805b-b37e12ed62cc",
+      "name": "created_at_calendar_day",
+      "is_invalid": false,
+      "source_column_id": null,
+      "is_time_dim": true,
+      "user_defined_attribute_id": "4b125c9e-a671-4e29-9dab-c9ed5ebaf275"
+    },
+    {
+      "id": "d9cae06d-3c52-4935-b044-76d7cebccaf5",
+      "name": "payment_scheme_code",
+      "is_invalid": false,
+      "source_column_id": "714d5c6f-0b9b-47da-99c3-72a538f0760c",
+      "is_time_dim": false
+    },
+    {
+      "id": "dd1e1100-3f56-41c0-ad9e-3b67bfa18731",
+      "name": "approved_flag",
+      "is_invalid": false,
+      "source_column_id": "7a37a761-258d-48d2-996f-f35b2340fb40",
+      "is_time_dim": false
+    },
+    {
+      "id": "e067df0e-d72a-4381-a6b8-79770ef15257",
+      "name": "digital_flag",
+      "is_invalid": false,
+      "source_column_id": "98431164-728b-4f46-a08a-2ff128f129bc",
+      "is_time_dim": false
+    },
+    {
+      "id": "e57dfd05-9692-4f49-b1fe-9ba3d78f2c77",
+      "name": "created_at",
+      "is_invalid": false,
+      "source_column_id": "3c34ed46-0812-4132-ba1d-3d5dd62a3fa6",
+      "is_time_dim": true
+    },
+    {
+      "id": "e7c0ae85-0fd8-42d2-86a6-7c0b448541f1",
+      "name": "region_code",
+      "is_invalid": false,
+      "source_column_id": "c67f529c-f831-4935-83c3-6fa0849ce0d0",
+      "is_time_dim": false
+    },
+    {
+      "id": "e7eaa671-fced-433d-9720-7d2d483b907b",
+      "name": "customer_type_name",
+      "is_invalid": false,
+      "source_column_id": "f68e57d4-7ab8-4778-86db-ff2a8ec7ec7b",
+      "is_time_dim": false
+    },
+    {
+      "id": "e8575937-081f-4342-a44e-d64763b1b0f3",
+      "name": "auth_method_code",
+      "is_invalid": false,
+      "source_column_id": "d719f0b2-b1f4-4ba8-8a92-2a49969829de",
+      "is_time_dim": false
+    },
+    {
+      "id": "eb40e956-ad17-475d-990d-dad097c50ae3",
+      "name": "settlement_ts",
+      "is_invalid": false,
+      "source_column_id": "7b3a7e44-2767-4a0c-a733-64a92db55593",
+      "is_time_dim": true
+    },
+    {
+      "id": "ec82f5ea-f9b9-4189-a1a7-4982d00517dd",
+      "name": "posting_ts_calendar_year",
+      "is_invalid": false,
+      "source_column_id": null,
+      "is_time_dim": true,
+      "user_defined_attribute_id": "e73896f3-6857-4d3d-9650-6175ef8473a3"
+    },
+    {
+      "id": "ed51bd12-f964-4150-a59e-0994c966f3a9",
+      "name": "business_date_year",
+      "is_invalid": false,
+      "source_column_id": null,
+      "is_time_dim": true,
+      "user_defined_attribute_id": "b7716b17-e0f8-4305-b44d-f88b372acd5f"
+    },
+    {
+      "id": "f410a613-7e15-409c-959b-7848f14c209f",
+      "name": "city_name",
+      "is_invalid": false,
+      "source_column_id": "6ebe7ead-7119-439b-9a09-e36d1fbfb83c",
+      "is_time_dim": false
+    },
+    {
+      "id": "f578fe5f-33e5-4d67-986e-211612417e01",
+      "name": "card_present_flag",
+      "is_invalid": false,
+      "source_column_id": "c1b61a4d-e4ef-4e4a-b0c9-1e41b23cb8c3",
+      "is_time_dim": false
+    },
+    {
+      "id": "f60ada5b-726f-4eac-941f-af3eec63ecb9",
+      "name": "payment_method",
+      "is_invalid": false,
+      "source_column_id": "d82a181c-205b-42cd-b5be-f723f511b549",
+      "is_time_dim": false
+    },
+    {
+      "id": "f7e657ad-2b84-4cce-b8f1-20a06e2d9cfe",
+      "name": "date_key",
+      "is_invalid": false,
+      "source_column_id": "22ea8a8b-0ca8-427b-853f-661fd0f5d729",
+      "is_time_dim": true
+    },
+    {
+      "id": "f8de2648-53c2-43fe-b43f-6537108bd795",
+      "name": "business_date_quarter",
+      "is_invalid": false,
+      "source_column_id": null,
+      "is_time_dim": true,
+      "user_defined_attribute_id": "c4c33de8-70b7-469c-808d-2cbe5cd1ad9e"
+    },
+    {
+      "id": "f9b6be56-d9f9-4eac-b402-a7383189b56b",
+      "name": "year_no",
+      "is_invalid": false,
+      "source_column_id": "bea92ddc-553c-4366-b4f7-03132809ec5b",
+      "is_time_dim": false
+    },
+    {
+      "id": "fbe81ccb-de7c-4449-921d-40f921fe1065",
+      "name": "lifecycle_stage",
+      "is_invalid": false,
+      "source_column_id": "fb38c9a9-c398-4951-8f0b-f392c5a4a8ac",
+      "is_time_dim": false
+    },
+    {
+      "id": "ffc22426-4334-4c27-9e5a-2b1c0298b4df",
+      "name": "terminal_id",
+      "is_invalid": false,
+      "source_column_id": "ed03846d-a1f9-4b11-ba18-ced4b96b6c77",
+      "is_time_dim": false
+    }
+  ],
+  "hierarchies": [
+    {
+      "id": "0b27fe58-f3ea-4dcb-b97c-6a9767f165cf",
+      "name": "settlement_ts Calendar",
+      "dimension_kind": "time",
+      "calendar_type": "retail_445",
+      "levels": [
+        {
+          "id": "c43e7c6c-fab3-46db-815c-6de7feef7cd7",
+          "name": "Year",
+          "ordinal": 0,
+          "key_attribute": {
+            "id": "40341ef4-5f8e-4c3a-9756-8145f59f8c8f",
+            "name": "settlement_ts_calendar_year",
+            "table_id": "a10594e2-5e93-417d-a753-0f00669c6fc3",
+            "table_name": "settlement_ts_calendar",
+            "data_type": "integer",
+            "source": "user_defined_attribute"
+          },
+          "attributes": [],
+          "description": null,
+          "time_unit": "year",
+          "allowed_time_calcs": [
+            "lag",
+            "parallel_period",
+            "period_to_date",
+            "moving_window"
+          ]
+        },
+        {
+          "id": "f797cdf8-5c32-4a38-8e92-8e8258dcb890",
+          "name": "Month",
+          "ordinal": 1,
+          "key_attribute": {
+            "id": "dff7868d-4b49-45e7-be9d-b0f22178fb29",
+            "name": "settlement_ts_calendar_month",
+            "table_id": "a10594e2-5e93-417d-a753-0f00669c6fc3",
+            "table_name": "settlement_ts_calendar",
+            "data_type": "integer",
+            "source": "user_defined_attribute"
+          },
+          "attributes": [],
+          "description": null,
+          "time_unit": "month",
+          "allowed_time_calcs": [
+            "lag",
+            "parallel_period",
+            "period_to_date",
+            "moving_window"
+          ]
+        },
+        {
+          "id": "6ce036a1-225f-42ed-82c1-5859ef9b73f1",
+          "name": "Day",
+          "ordinal": 2,
+          "key_attribute": {
+            "id": "edb50bb5-ec8f-4595-b11e-3a103bac9a11",
+            "name": "settlement_ts_calendar_day",
+            "table_id": "a10594e2-5e93-417d-a753-0f00669c6fc3",
+            "table_name": "settlement_ts_calendar",
+            "data_type": "date",
+            "source": "user_defined_attribute"
+          },
+          "attributes": [],
+          "description": null,
+          "time_unit": "day",
+          "allowed_time_calcs": [
+            "lag",
+            "parallel_period",
+            "period_to_date",
+            "moving_window"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "53115200-b13d-4f90-84f1-0698670c54ca",
+      "name": "transaction_ts Calendar",
+      "dimension_kind": "time",
+      "calendar_type": null,
+      "levels": [
+        {
+          "id": "16fa3764-e25b-4157-b470-520720f559b2",
+          "name": "Year",
+          "ordinal": 0,
+          "key_attribute": {
+            "id": "e52e1e2e-cf8a-44c2-87d5-0f9f1be2a339",
+            "name": "transaction_ts_calendar_year",
+            "table_id": "f79e2ab4-4a72-47e0-b63f-dd663f46009b",
+            "table_name": "transaction_ts_calendar",
+            "data_type": "integer",
+            "source": "user_defined_attribute"
+          },
+          "attributes": [],
+          "description": null,
+          "time_unit": "year",
+          "allowed_time_calcs": [
+            "lag",
+            "parallel_period",
+            "period_to_date",
+            "moving_window"
+          ]
+        },
+        {
+          "id": "c262e5dd-c551-4c35-8f2c-59cb0e3567c6",
+          "name": "Month",
+          "ordinal": 1,
+          "key_attribute": {
+            "id": "fe04bda8-d6ce-498f-a688-8b274bc4486c",
+            "name": "transaction_ts_calendar_month",
+            "table_id": "f79e2ab4-4a72-47e0-b63f-dd663f46009b",
+            "table_name": "transaction_ts_calendar",
+            "data_type": "integer",
+            "source": "user_defined_attribute"
+          },
+          "attributes": [],
+          "description": null,
+          "time_unit": "month",
+          "allowed_time_calcs": [
+            "lag",
+            "parallel_period",
+            "period_to_date",
+            "moving_window"
+          ]
+        },
+        {
+          "id": "9951d469-7038-47f5-a49a-bea127ab4bf7",
+          "name": "Day",
+          "ordinal": 2,
+          "key_attribute": {
+            "id": "968e4e63-86ac-4075-b3f0-935d3ed49b34",
+            "name": "transaction_ts_calendar_day",
+            "table_id": "f79e2ab4-4a72-47e0-b63f-dd663f46009b",
+            "table_name": "transaction_ts_calendar",
+            "data_type": "date",
+            "source": "user_defined_attribute"
+          },
+          "attributes": [],
+          "description": null,
+          "time_unit": "day",
+          "allowed_time_calcs": [
+            "lag",
+            "parallel_period",
+            "period_to_date",
+            "moving_window"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "69d9442b-a16c-4dd5-bf9d-c776a3cc5b32",
+      "name": "dup-test",
+      "dimension_kind": null,
+      "calendar_type": null,
+      "levels": []
+    },
+    {
+      "id": "6d9d638c-d914-4eb5-a357-928fb941c772",
+      "name": "business_date Calendar",
+      "dimension_kind": "time",
+      "calendar_type": null,
+      "levels": [
+        {
+          "id": "d87fe1e4-b2f4-4176-a950-df1b9de3ee9a",
+          "name": "Year",
+          "ordinal": 0,
+          "key_attribute": {
+            "id": "aa7fcc98-023b-45e7-aaa8-de55b1e45da0",
+            "name": "business_date_calendar_year",
+            "table_id": "f35e3eb7-a990-43aa-a30e-a98d4fa43827",
+            "table_name": "business_date_calendar_2",
+            "data_type": "integer",
+            "source": "user_defined_attribute"
+          },
+          "attributes": [],
+          "description": null,
+          "time_unit": "year",
+          "allowed_time_calcs": [
+            "lag",
+            "parallel_period",
+            "period_to_date",
+            "moving_window"
+          ]
+        },
+        {
+          "id": "cbf3d9e5-77ec-4c22-b098-065b56cd5e6c",
+          "name": "Month",
+          "ordinal": 1,
+          "key_attribute": {
+            "id": "9be3bbc3-ef11-44a6-b2a8-8708f5533825",
+            "name": "business_date_calendar_month",
+            "table_id": "f35e3eb7-a990-43aa-a30e-a98d4fa43827",
+            "table_name": "business_date_calendar_2",
+            "data_type": "integer",
+            "source": "user_defined_attribute"
+          },
+          "attributes": [],
+          "description": null,
+          "time_unit": "month",
+          "allowed_time_calcs": [
+            "lag",
+            "parallel_period",
+            "period_to_date",
+            "moving_window"
+          ]
+        },
+        {
+          "id": "545ac134-1a68-471d-8488-11c16963bbe8",
+          "name": "Day",
+          "ordinal": 2,
+          "key_attribute": {
+            "id": "e6686a54-bda3-4b9a-bea8-ff686eb45335",
+            "name": "business_date_calendar_day",
+            "table_id": "f35e3eb7-a990-43aa-a30e-a98d4fa43827",
+            "table_name": "business_date_calendar_2",
+            "data_type": "date",
+            "source": "user_defined_attribute"
+          },
+          "attributes": [],
+          "description": null,
+          "time_unit": "day",
+          "allowed_time_calcs": [
+            "lag",
+            "parallel_period",
+            "period_to_date",
+            "moving_window"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "8ba14016-8b24-4acb-bdaa-78b037cd3f03",
+      "name": "created_at Calendar",
+      "dimension_kind": "time",
+      "calendar_type": null,
+      "levels": [
+        {
+          "id": "c6c21c50-23a9-481b-9abf-cb70e3323606",
+          "name": "Year",
+          "ordinal": 0,
+          "key_attribute": {
+            "id": "3d1a0622-7856-487a-ad96-805f3c3ac090",
+            "name": "created_at_calendar_year",
+            "table_id": "45447922-1973-4220-a786-3b35373d9293",
+            "table_name": "created_at_calendar",
+            "data_type": "integer",
+            "source": "user_defined_attribute"
+          },
+          "attributes": [],
+          "description": null,
+          "time_unit": "year",
+          "allowed_time_calcs": [
+            "lag",
+            "parallel_period",
+            "period_to_date",
+            "moving_window"
+          ]
+        },
+        {
+          "id": "e9d966cc-af89-4d29-a476-beb4f939ed23",
+          "name": "Month",
+          "ordinal": 1,
+          "key_attribute": {
+            "id": "d227a32c-17f0-4e3f-a72c-334b67c93e2a",
+            "name": "created_at_calendar_month",
+            "table_id": "45447922-1973-4220-a786-3b35373d9293",
+            "table_name": "created_at_calendar",
+            "data_type": "integer",
+            "source": "user_defined_attribute"
+          },
+          "attributes": [],
+          "description": null,
+          "time_unit": "month",
+          "allowed_time_calcs": [
+            "lag",
+            "parallel_period",
+            "period_to_date",
+            "moving_window"
+          ]
+        },
+        {
+          "id": "6c91b9d0-809b-488b-bdbb-aa8f85e5d635",
+          "name": "Day",
+          "ordinal": 2,
+          "key_attribute": {
+            "id": "4b125c9e-a671-4e29-9dab-c9ed5ebaf275",
+            "name": "created_at_calendar_day",
+            "table_id": "45447922-1973-4220-a786-3b35373d9293",
+            "table_name": "created_at_calendar",
+            "data_type": "date",
+            "source": "user_defined_attribute"
+          },
+          "attributes": [],
+          "description": null,
+          "time_unit": "day",
+          "allowed_time_calcs": [
+            "lag",
+            "parallel_period",
+            "period_to_date",
+            "moving_window"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b27f36b7-4b12-4220-8dbd-610589ad88b4",
+      "name": "Geography Channel",
+      "dimension_kind": "geo",
+      "calendar_type": null,
+      "levels": [
+        {
+          "id": "6e2f724f-9700-4860-9bec-9642eef1a21d",
+          "name": "Country",
+          "ordinal": 0,
+          "key_attribute": {
+            "id": "20a49017-85a1-427f-8509-d8e27ca4cb5a",
+            "name": "country_code",
+            "table_id": "08aeaa18-490c-4aa2-aca3-76cc3bdd6447",
+            "table_name": "payment_transaction",
+            "data_type": "character",
+            "source": "physical_column"
+          },
+          "attributes": [],
+          "description": null,
+          "time_unit": null,
+          "allowed_time_calcs": []
+        },
+        {
+          "id": "3a114e8c-9222-4228-8a8d-3fe427c1af3d",
+          "name": "City",
+          "ordinal": 1,
+          "key_attribute": {
+            "id": "6ebe7ead-7119-439b-9a09-e36d1fbfb83c",
+            "name": "city_name",
+            "table_id": "08aeaa18-490c-4aa2-aca3-76cc3bdd6447",
+            "table_name": "payment_transaction",
+            "data_type": "character varying",
+            "source": "physical_column"
+          },
+          "attributes": [],
+          "description": null,
+          "time_unit": null,
+          "allowed_time_calcs": []
+        },
+        {
+          "id": "ebdc7232-f7fa-4b8c-b244-480b8b5beda9",
+          "name": "Channel",
+          "ordinal": 2,
+          "key_attribute": {
+            "id": "c90cbf6e-2ce6-4f4e-a47f-f4a7fe2c766a",
+            "name": "channel_name",
+            "table_id": "dcf1cd78-3ea6-4fab-bdcb-6f87f97fef86",
+            "table_name": "dim_channel_code",
+            "data_type": "character varying",
+            "source": "physical_column"
+          },
+          "attributes": [],
+          "description": null,
+          "time_unit": null,
+          "allowed_time_calcs": []
+        }
+      ]
+    },
+    {
+      "id": "c03c295e-83ef-4510-a07b-75a891f7a040",
+      "name": "business date quarter hierarchy",
+      "dimension_kind": "time",
+      "calendar_type": null,
+      "levels": [
+        {
+          "id": "f110d31b-a9d1-4f62-a54d-132e3f7637f4",
+          "name": "Year",
+          "ordinal": 0,
+          "key_attribute": {
+            "id": "b7716b17-e0f8-4305-b44d-f88b372acd5f",
+            "name": "business_date_year",
+            "table_id": "08aeaa18-490c-4aa2-aca3-76cc3bdd6447",
+            "table_name": "payment_transaction",
+            "data_type": "integer",
+            "source": "user_defined_attribute"
+          },
+          "attributes": [],
+          "description": null,
+          "time_unit": "year",
+          "allowed_time_calcs": [
+            "lag",
+            "parallel_period",
+            "period_to_date",
+            "moving_window"
+          ]
+        },
+        {
+          "id": "599cf7ce-60b7-400f-905a-cba195f1ca25",
+          "name": "Quarter",
+          "ordinal": 1,
+          "key_attribute": {
+            "id": "c4c33de8-70b7-469c-808d-2cbe5cd1ad9e",
+            "name": "business_date_quarter",
+            "table_id": "08aeaa18-490c-4aa2-aca3-76cc3bdd6447",
+            "table_name": "payment_transaction",
+            "data_type": "integer",
+            "source": "user_defined_attribute"
+          },
+          "attributes": [],
+          "description": null,
+          "time_unit": "quarter",
+          "allowed_time_calcs": [
+            "lag",
+            "parallel_period",
+            "period_to_date",
+            "moving_window"
+          ]
+        },
+        {
+          "id": "2e6ba31e-cd8f-41f4-9701-d72ffbd194f0",
+          "name": "Month",
+          "ordinal": 2,
+          "key_attribute": {
+            "id": "980317cb-1cab-41fc-a5a3-86d789b62372",
+            "name": "business_date_month",
+            "table_id": "08aeaa18-490c-4aa2-aca3-76cc3bdd6447",
+            "table_name": "payment_transaction",
+            "data_type": "integer",
+            "source": "user_defined_attribute"
+          },
+          "attributes": [],
+          "description": null,
+          "time_unit": "month",
+          "allowed_time_calcs": [
+            "lag",
+            "parallel_period",
+            "period_to_date",
+            "moving_window"
+          ]
+        },
+        {
+          "id": "e8aae760-eb96-4d0e-92cd-12ec795504de",
+          "name": "Day",
+          "ordinal": 3,
+          "key_attribute": {
+            "id": "32261584-36f4-4a5e-9f12-091e48d8cade",
+            "name": "business_date_day",
+            "table_id": "08aeaa18-490c-4aa2-aca3-76cc3bdd6447",
+            "table_name": "payment_transaction",
+            "data_type": "date",
+            "source": "user_defined_attribute"
+          },
+          "attributes": [],
+          "description": null,
+          "time_unit": "day",
+          "allowed_time_calcs": [
+            "lag",
+            "parallel_period",
+            "period_to_date",
+            "moving_window"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d3f34923-e75c-4e72-8abb-73498a4ddfb1",
+      "name": "updated_at Calendar",
+      "dimension_kind": "time",
+      "calendar_type": null,
+      "levels": [
+        {
+          "id": "8c85b8aa-a534-4ffb-b3ec-4045d71c052a",
+          "name": "Year",
+          "ordinal": 0,
+          "key_attribute": {
+            "id": "cfa227e9-dd77-4832-97ed-f86d1a4919ef",
+            "name": "updated_at_calendar_year",
+            "table_id": "3221295a-3b1e-46fd-bbcc-f139e290199a",
+            "table_name": "updated_at_calendar",
+            "data_type": "integer",
+            "source": "user_defined_attribute"
+          },
+          "attributes": [],
+          "description": null,
+          "time_unit": "year",
+          "allowed_time_calcs": [
+            "lag",
+            "parallel_period",
+            "period_to_date",
+            "moving_window"
+          ]
+        },
+        {
+          "id": "33fa2f66-a4fd-43cf-af9d-9b5cdeac315d",
+          "name": "Month",
+          "ordinal": 1,
+          "key_attribute": {
+            "id": "36b779a8-c262-4e62-ac86-57ab7ed07d0a",
+            "name": "updated_at_calendar_month",
+            "table_id": "3221295a-3b1e-46fd-bbcc-f139e290199a",
+            "table_name": "updated_at_calendar",
+            "data_type": "integer",
+            "source": "user_defined_attribute"
+          },
+          "attributes": [],
+          "description": null,
+          "time_unit": "month",
+          "allowed_time_calcs": [
+            "lag",
+            "parallel_period",
+            "period_to_date",
+            "moving_window"
+          ]
+        },
+        {
+          "id": "8100ddf3-7ec1-4e67-8bd8-2f8e24509970",
+          "name": "Day",
+          "ordinal": 2,
+          "key_attribute": {
+            "id": "d8ca9110-d19b-4422-89c2-e8a6896761ec",
+            "name": "updated_at_calendar_day",
+            "table_id": "3221295a-3b1e-46fd-bbcc-f139e290199a",
+            "table_name": "updated_at_calendar",
+            "data_type": "date",
+            "source": "user_defined_attribute"
+          },
+          "attributes": [],
+          "description": null,
+          "time_unit": "day",
+          "allowed_time_calcs": [
+            "lag",
+            "parallel_period",
+            "period_to_date",
+            "moving_window"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e6a57295-9f5a-4a2a-8c66-1566f1c65d49",
+      "name": "posting_ts Calendar",
+      "dimension_kind": "time",
+      "calendar_type": null,
+      "levels": [
+        {
+          "id": "4d734bb7-7094-48fb-81dd-2790f9b4b65f",
+          "name": "Year",
+          "ordinal": 0,
+          "key_attribute": {
+            "id": "e73896f3-6857-4d3d-9650-6175ef8473a3",
+            "name": "posting_ts_calendar_year",
+            "table_id": "1b236cae-8275-433d-b455-a53e4a6341b0",
+            "table_name": "posting_ts_calendar",
+            "data_type": "integer",
+            "source": "user_defined_attribute"
+          },
+          "attributes": [],
+          "description": null,
+          "time_unit": "year",
+          "allowed_time_calcs": []
+        },
+        {
+          "id": "9b05b6b6-f1ff-4aa2-a21c-32b322482032",
+          "name": "Month",
+          "ordinal": 1,
+          "key_attribute": {
+            "id": "307713a8-49a1-4d31-9c56-41318a2af3af",
+            "name": "posting_ts_calendar_month",
+            "table_id": "1b236cae-8275-433d-b455-a53e4a6341b0",
+            "table_name": "posting_ts_calendar",
+            "data_type": "integer",
+            "source": "user_defined_attribute"
+          },
+          "attributes": [],
+          "description": null,
+          "time_unit": "month",
+          "allowed_time_calcs": []
+        },
+        {
+          "id": "8e8e4e23-6ac4-48ad-98a6-6dc8059773ba",
+          "name": "Day",
+          "ordinal": 2,
+          "key_attribute": {
+            "id": "8d49ba21-96dc-4a5c-b0a8-66cd3ccc76c5",
+            "name": "posting_ts_calendar_day",
+            "table_id": "1b236cae-8275-433d-b455-a53e4a6341b0",
+            "table_name": "posting_ts_calendar",
+            "data_type": "date",
+            "source": "user_defined_attribute"
+          },
+          "attributes": [],
+          "description": null,
+          "time_unit": "day",
+          "allowed_time_calcs": []
+        }
+      ]
+    }
+  ],
+  "hidden_source_column_ids": [
+    "07ce7497-f2c0-435e-a30f-4d9fdcfa0a1b",
+    "0ad20ac1-635e-4caf-91e8-ad6a7ab509d6",
+    "0b4cb9df-d8d7-49aa-b23a-84c0f0830222",
+    "14f8ef3f-d7cb-4749-a178-184cdfc7378c",
+    "3bc5220e-02d3-4cd3-9311-dece471b2c90",
+    "3c34ed46-0812-4132-ba1d-3d5dd62a3fa6",
+    "42f18129-fb86-4287-83f3-1ac677c025ee",
+    "5bd3616e-dc28-4af9-83f1-a1d1a0a67557",
+    "6af41f02-1059-46a5-98ae-0d4dc38b318d",
+    "6af58442-b4a7-429a-b692-128836fc1a50",
+    "714d5c6f-0b9b-47da-99c3-72a538f0760c",
+    "8506261a-2e27-40c3-9ec1-6ccc3e5cf9f6",
+    "91a463f7-b730-4948-9c9c-40bb07dcac54",
+    "98d0450e-e3b9-44ec-abea-ce56f935dd6c",
+    "9972f69f-6e51-40a7-8c5c-5f60525f5f7a",
+    "9add6efe-2a06-4571-9579-e09d131b4ad5",
+    "9f846a6e-66f6-439e-8aa9-74202b875afc",
+    "a90c3b08-c6c4-4093-b124-ae5987bf78d3",
+    "bf0028c2-fde1-4a83-9566-6f2cde84b048",
+    "c13f28bc-68c0-4e3c-95ec-7c999f93c785",
+    "d313a812-149d-48b4-98eb-c1fac033878f",
+    "d719f0b2-b1f4-4ba8-8a92-2a49969829de",
+    "e3319b42-3fae-4150-a71c-5948e548ccc6",
+    "e441aed7-5a65-4d5e-95a8-7141ad53ff49",
+    "ed03846d-a1f9-4b11-ba18-ced4b96b6c77"
+  ],
+  "business_measure_ids": [
+    "99cb0014-0b00-49bf-9aed-3015b54e429e",
+    "84e83cce-1a3d-4ff7-a69b-90d68e5dd848",
+    "1f20fa81-9d12-4c3c-84ad-740fcac3ecef",
+    "d9291340-5eb7-4ddb-81b2-ecbb84d44438",
+    "1f5300ab-36d7-4636-8a46-04c6c5a6a98a",
+    "530e11c8-0568-4cb3-8227-aa0db9594686",
+    "a63cd315-480a-4d52-a136-e26509cb659f",
+    "586c51f8-a4ed-4464-a0ef-943e2933067c",
+    "cef2569b-d53e-41bc-8044-3d8218d5bbd7",
+    "a4c67247-748a-4a36-8b9f-c2d04dc032c7"
+  ],
+  "augmented_flags": {
+    "invalid_dimension": "account_type",
+    "redundant_dimension": "account_type_name",
+    "invalid_measure": "transaction_count",
+    "redundant_measure": "total_base_amount"
+  }
+}

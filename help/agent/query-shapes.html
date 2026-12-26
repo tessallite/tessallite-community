@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Query shapes — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Agent</span> / <span>Query shapes</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">modeller</span><span class="updated">Updated 2026-10-13</span></div>
+    <h1>Query shapes</h1>
+    <h2>What this covers</h2>
+    <p>A query shape describes how the agent answers one type of question: which fields the planner should choose, which chart is used, which quality checks run, and how the answer is narrated. The built-in shapes cover totals, breakdowns, rankings, compositions, trends, matrices, and detail tables. This page explains how to choose built-in shapes or customise them for a project.</p>
+    <p>For an example question of each kind, see the section &quot;Kinds of questions, with examples&quot; in <a href="agent-chat.html">Agent Chat</a>.</p>
+<h2>Where to find it</h2>
+    <p>Tenant Administration, Projects, your project, Project settings, Conversational agent, Query shapes.</p>
+    <h2>How it works</h2>
+    <ul>
+      <li><strong>Use built-in defaults</strong> leaves the project on the platform shapes. After Save, the stored document is empty and the agent uses the current built-in set.</li>
+      <li><strong>Customise for this project</strong> copies the built-in set into this project so you can edit it. Changes take effect only after Save on the Conversational agent settings.</li>
+      <li>Pick a query shape from the list. Catalogue coverage rows and guard entries stay in the document but are not shown here; they continue to apply at runtime.</li>
+      <li><strong>More settings</strong> shows when the shape matches (field counts of dates, categories and measures) and lets you change those rules. Matching uses result field counts, not specific model columns and not the wording of the question. “Not restricted” is different from zero.</li>
+      <li><strong>Show the answer as</strong> sets the chart. Existing quality safeguards stay on. When a chart cannot be shown, the agent uses a table.</li>
+      <li><strong>When the result looks different</strong> changes the presentation after the query has run, without changing which shape was selected, its instructions, or its narration:
+        <ul>
+          <li><strong>If the result is a single row</strong>: show KPI cards or a table. The cards print the dimension members above the values, for example "City: London" above "Amount 5,000" for "in which city did the highest transaction occur".</li>
+          <li><strong>If the values are percentages that add up to 100%</strong>: show a pie chart or a table. This applies only to a result with one category, one measure, no date field, at least two rows, no negative values, and a total of 100 (or 1.0 when shares are stored as fractions). A pie that fails the pie safeguards (for example too many segments) is dropped and the shape's own chart is used.</li>
+          <li><strong>Keep the choice above</strong> removes the rule.</li>
+          <li>A project with charts switched off, or a presentation already chosen for this turn, always wins over a result rule.</li>
+          <li>The built-in "One measure by category" shape ships with both rules; the built-in ranking shape ships with the single-row rule. A project that was customised before this feature keeps its saved document unchanged; add the rules in the form if you want them.</li>
+        </ul>
+      </li>
+      <li>Planning instructions tell the agent which fields to choose. Optional answer instructions guide the narration for that shape.</li>
+      <li><strong>+ Add</strong> clones the current shape into the same family with a new id (lowercase letter, then letters, numbers, underscores or hyphens). Give the copy different matching conditions so the agent can select it.</li>
+      <li><strong>Remove</strong> deletes the selected editable shape from this project draft. Keep at least one editable shape. Guards and catalogue rows cannot be removed from this screen.</li>
+      <li><strong>Review with AI</strong> checks that the document can be executed, then asks the project's answer model to review the instructions. Advice never blocks saving; a document that fails the executable check cannot be saved.</li>
+      <li>Save on the Conversational agent settings applies the document. The agent uses it from the next question.</li>
+      <li>The JSON document is not the editor. Use <strong>Show JSON</strong> only if you need to inspect the stored registry.</li>
+    </ul>
+    <h2>Rules</h2>
+    <ul>
+      <li>The guard family always applies to a result with no measure values, even if you list another family first in <code>family_order</code>. You can still reorder the other families to change which presentation shape wins.</li>
+      <li>The guard entry <code>unsupported_no_values</code> must stay in the document.</li>
+      <li>Entry ids must be unique.</li>
+      <li>In the JSON, result rules are the optional entry key <code>result_rules</code>: a list of <code>{"when": ..., "chart": ...}</code> with at most one rule per condition. Conditions: <code>single_row</code> (chart <code>kpi</code> or <code>table</code>) and <code>percent_of_whole</code> (chart <code>pie</code> or <code>table</code>). Guard and catalogue entries cannot carry result rules.</li>
+      <li>Supported charts: kpi, bar, h_bar, line, multi_line, multi_line_wide, pie, grouped_bar, stacked_bar. Leave <code>chart</code> out of <code>renderer_binding</code> for a table.</li>
+      <li>Fields with no runtime consumer are fixed: <code>shape</code>, <code>required_constraints</code>, <code>narration_fact_contract</code>, <code>insight_fact_contract</code>, and <code>fallback</code> on built-in entries; new entries always fall back to a table. Quality check names must be implemented ones: category_limit, pie_suitable, time_series, multi_series, matrix_size, table_size, additive_values. A pie entry must keep pie_suitable, a line entry time_series, a multi-line entry multi_series, a bar entry category_limit, a matrix entry matrix_size, a detail entry table_size.</li>
+      <li>A change to the platform's protected registry surface (guard entries and the pinned fields on built-in entries) is a migration event. A saved project document that no longer matches will refuse every question until a modeller saves an updated document. The Query shapes tab warns when the saved document is invalid.</li>
+      <li>A new entry is selected by its match rule only: the counts of date, category and measure columns. The description and the planner instructions are not used to choose between entries. Two entries with the same match rule and shape are ordered by <code>family_order</code> and then by position in the family; the first is the default. The narrator then chooses among the shapes that match those counts.</li>
+    </ul>
+    <h2>Question templates</h2>
+    <p>Question templates teach the agent to recognise more kinds of questions and how to answer them. Each template has:</p>
+    <ul>
+      <li><strong>Question type</strong> and <strong>example questions</strong>: how the agent recognises it.</li>
+      <li><strong>Parts of the question</strong>: what the planner fills in (for example measure, period, category).</li>
+      <li><strong>Answered by</strong>: a governed query, a KPI evaluation, or the model's own definition of a term.</li>
+      <li><strong>How to answer (planner)</strong>: which fields, filters, sort order or governed expressions to use. Every number is computed by the query router, never by the AI; a share or a change can be a governed expression even when the model has no measure for it.</li>
+      <li><strong>How to present the answer (narrator)</strong>: what the answer states first and how to describe the returned rows.</li>
+    </ul>
+    <p>The built-in set covers totals, snapshots, latest entity, rankings, breakdowns, trends, period comparisons, targets, shares, exception lists, entity details, contributions, distributions, matrices, funnels, retention, forecasts and definitions, plus thresholds (&quot;which merchants sold more than 50,000&quot;), ratios such as average order value, distinct counts, comparisons of named members, change per group between two periods, change in share, day-of-week and month-of-year patterns, first and last dates, data coverage, actual versus plan, and averages per day, week or month.</p>
+    <p>Analytic templates use statistics and window calculations that the query router computes: running totals, moving averages, rank positions, top N within each group, 80/20 concentration, outliers (values far from the average, measured in standard deviations), quartiles and deciles, averages of period or entity totals (a typical month, sales per customer), and cohorts by first purchase date. Planner instructions may use these building blocks: <code>stddev</code>, <code>variance</code>, <code>median</code>, <code>percentile</code>, <code>rank</code>, <code>dense_rank</code>, <code>row_number</code>, <code>ntile</code>, <code>running_sum</code>, <code>moving_avg</code>, a <code>result_filter</code> on a calculated column, and an <code>outer</code> level that aggregates the query&#x27;s own results.</p>
+    <p>To change or add templates, choose a custom registry, edit the Question templates section and save. A template never blocks a question: without a matching template the agent answers as before. For a definition template the agent relays the model's definition word for word instead of writing its own.</p>
+    <h2>Shapes and templates on a model with several fact groups</h2>
+<p>A model can hold several lines of figures (fact groups), for example payments
+and targets. A shape or a question template works on such a model as on any
+other, with three rules that come from the query router. They apply when the
+figures of one answer come from different fact groups. Inside one fact group
+nothing below is restricted.</p>
+<p><strong>What a calculation may contain.</strong> The query router makes the calculation
+itself, after it has answered each fact group and lined the results up.</p>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>In a template's governed expression</th>
+<th>Across fact groups</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Arithmetic: <code>+ - * /</code></td>
+<td>Answered</td>
+</tr>
+<tr>
+<td><code>ROUND</code>, <code>ABS</code>, <code>CEIL</code>, <code>FLOOR</code>, <code>COALESCE</code> on numbers</td>
+<td>Answered</td>
+</tr>
+<tr>
+<td>A threshold on the calculation (<code>result above 95</code>)</td>
+<td>Answered</td>
+</tr>
+<tr>
+<td>Text, date and logical functions (<code>CONCAT</code>, <code>EXTRACT</code>, <code>CASE</code>)</td>
+<td>Declined</td>
+</tr>
+<tr>
+<td>Statistics and windows: <code>stddev</code>, <code>median</code>, <code>percentile</code>, <code>rank</code>, <code>running_sum</code>, <code>moving_avg</code>, <code>ratio_to_total</code>, an <code>outer</code> level</td>
+<td>Declined</td>
+</tr>
+</tbody>
+</table></div>
+<p>A percentage of one figure over another is written as <code>100 * a / b</code>. Rounding
+is not part of a percentage: put <code>ROUND(..., 2)</code> in the template when the
+answer should be rounded. The built-in share template rounds a share of a
+total to two decimals.</p>
+<p><strong>What happens when a calculation is declined.</strong> The agent never calculates
+a figure itself. If the declined calculation was only a column to show, the
+agent returns the figures it is made of, each with the aggregation the
+calculation used, under a notice that the calculation was not made, followed
+by the query router's reason. If the calculation decides which rows are shown
+or their order (a rank, a top N, a threshold), nothing is returned in its
+place and the router's reason is the answer.</p>
+<p><strong>Which fields a template may group and filter by.</strong> Across fact groups a
+field has to be one that every fact group in the answer reaches: a shared
+table such as a calendar, or a conformed dimension the modeller declared. A
+period is a field like any other: "by month" or "in 2025" needs a year and
+month that all the fact groups reach, not the date field of one of them. When
+the planner picks a field that only some of the fact groups reach, it is asked
+once for a plan on the shared fields before the query is sent. A field the
+user named is always sent as asked. A question the model cannot answer by the
+asked field is refused with one fixed sentence, which the agent shows
+unchanged: "The measures [list] are not available by the dimensions [list] in
+model [name]."</p>
+<p><strong>Good practice.</strong></p>
+<ul>
+<li>In planner instructions, name the kind of field ("the year and month of the
+  shared calendar"), not one fact group's date field.</li>
+<li>Keep analytic templates (rankings within a group, running totals, outliers)
+  for questions about one fact group. For a comparison between fact groups use
+  arithmetic, or ask the modeller for a composite measure.</li>
+<li>When a comparison between fact groups is asked often, a composite measure
+  gives it one agreed definition and works in every template.</li>
+</ul>
+<p>See <a href="../querying/questions-across-fact-groups.html">Questions Across Fact Groups</a>.</p>
+<h2>Seeing which shape was used</h2>
+    <p>The chat trace drawer shows &quot;Shape: &lt;id&gt;&quot; next to the route. The agent log screen shows &quot;Selected shape&quot; for every turn.</p>
+    <h2>Related</h2>
+    <ul>
+      <li><a href="agent-chat.html">Agent Chat</a></li><li><a href="configure-agent.html">Configure your project agent</a></li>
+      <li><a href="../modelling/composite-measures.html">Composite Measures</a></li><li><a href="../querying/questions-across-fact-groups.html">Questions Across Fact Groups</a></li>
+      <li><a href="agent-log-screen.html">Agent log screen</a></li>
+    </ul>
+    <nav class="page-nav"><a href="write-a-judge-rubric.html" class="page-nav-btn prev">&larr; Write a judge rubric</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="agent-log-screen.html" class="page-nav-btn next">Agent log screen &rarr;</a></nav>
+  </main>
+</body>
+</html>

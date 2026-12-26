@@ -1,0 +1,1 @@
+{"query": {"model_id": "{model_id}", "measures": ["max_amount"], "dimensions": ["city"], "sort": [{"name": "max_amount", "direction": "desc"}], "limit": 1, "where": [], "having": []}}

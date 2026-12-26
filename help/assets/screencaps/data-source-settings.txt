@@ -1,0 +1,1 @@
+Screenshot of the Sources & Targets panel in the Model Builder. The Target section shows one target. The Sources section shows one source with its two tables and the buttons "Add source" and "Add tables". Dimensions: 1280x800px.

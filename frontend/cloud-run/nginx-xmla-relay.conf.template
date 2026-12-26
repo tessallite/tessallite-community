@@ -1,0 +1,6 @@
+proxy_set_header X-Tessallite-XMLA-Proxy-Token "${GATEWAY_XMLA_PROXY_TOKEN}";
+proxy_ssl_server_name on;
+proxy_ssl_verify on;
+# The default depth of 1 refuses a public certificate with two intermediates.
+proxy_ssl_verify_depth 5;
+proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;

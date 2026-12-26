@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Step-by-step Power BI Scenarios — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Analyst Guides</span> / <span>Step-by-step Power BI Scenarios</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">end user</span><span class="updated">Updated 2026-10-11</span></div>
+    <h1>Step-by-step Power BI Scenarios</h1>
+<h2 id="what-this-covers">What this covers</h2>
+
+<p>These small lessons follow the checks performed in real Power BI Desktop: connect, load a numeric result, use DirectQuery and Import, refresh, export and reopen a saved report. Each lesson explains what to do, what to expect and how to recognise a problem. For charts and slicers, continue with <a href="build-a-power-bi-report.html">Build a Power BI Report</a>.</p>
+
+<p>The examples use a workspace named <code>my-workspace</code>, project <code>project1</code>, PostgreSQL-backed <code>modely</code> and BigQuery-backed <strong>Model L</strong> (<code>modell</code>). Both models are reached through Tessallite&#x27;s <strong>PostgreSQL database</strong> connector. The source behind the model does not change the client connector.</p>
+
+<h2 id="before-you-start">Before you start</h2>
+
+<ul>
+<li>Power BI Desktop for Windows and your existing Tessallite sign-in.</li>
+
+<li>The gateway server and port, workspace slug and permitted model names from your administrator. The examples use <code>localhost:5433</code> and <code>my-workspace</code>; replace them with your installation&#x27;s values.</li>
+
+<li>A published model you are allowed to query. See <a href="../integrations/powerbi-connection-guide.html">Power BI Connection Guide</a>.</li>
+
+</ul>
+
+<p>The checked client was Power BI Desktop <strong>2.158.1304.0 (September 2026)</strong>. These results describe that client and the local deployment, rather than every Desktop version, cloud publication or scheduled refresh configuration.</p>
+
+<h2 id="the-lessons">The lessons</h2>
+
+<div class="table-wrapper"><table><thead><tr><th>Part</th><th>Lessons</th></tr>
+</thead><tbody><tr><td>Connection and a small query</td><td>1 and 2</td></tr>
+<tr><td>DirectQuery and Import</td><td>3 and 4</td></tr>
+<tr><td>Refresh, export and saved reports</td><td>5 to 7</td></tr>
+<tr><td>A BigQuery-backed model</td><td>8</td></tr>
+</tbody></table></div>
+
+<h2 id="1-connect-through-the-postgresql-database-connector">1. Connect through the PostgreSQL database connector</h2>
+
+<p><strong>What you will learn.</strong> How to reach a Tessallite model from Power BI Desktop.</p>
+
+<p><strong>Why it is useful.</strong> Power BI asks Tessallite for governed results using your account.</p>
+
+<p><strong>The idea.</strong> The connector speaks to Tessallite&#x27;s gateway. It does not connect Power BI directly to the model&#x27;s source database.</p>
+
+<p><strong>Steps</strong></p>
+
+<ol>
+<li>Open an empty report. Choose <strong>Home &gt; Get data &gt; PostgreSQL database</strong>.</li>
+
+<li>Enter the gateway <strong>Server</strong>, including its port, and the workspace slug in <strong>Database</strong>.</li>
+
+<li>Select <strong>DirectQuery</strong> for lesson 3, or <strong>Import</strong> for lesson 4. Use separate reports to check both modes.</li>
+
+<li>Leave <strong>Include relationship columns</strong> unchecked for these small one-table exercises.</li>
+
+<li>Click <strong>OK</strong>. If asked, choose <strong>Database</strong> authentication and enter your existing Tessallite credentials.</li>
+
+<li>In Navigator, find the permitted model and choose <strong>Load</strong>. If you supplied the SQL statement in lesson 2, check its result in the preview and choose <strong>Load</strong> there instead.</li>
+
+</ol>
+
+<p><strong>What you should see.</strong> The connection succeeds and the Data pane contains a loaded table. A successful connection or preview alone does not prove that Load completed.</p>
+
+<p><strong>If it does not look right.</strong> Use the PostgreSQL connector for these lessons; the Analysis Services connector is a different connection with its own sign-in (see the Power BI Connection Guide) and does not solve a PostgreSQL connection problem. If a model is absent, check the workspace, publication and your access with the administrator. Repeated credential guessing can lock the account.</p>
+
+<p><strong>Good to know.</strong> In a model list, a relation can include its project name, such as <code>project1.modely</code>. The bounded SQL examples below use the model slug in the checked workspace.</p>
+
+<h2 id="2-load-one-transaction-count-result">2. Load one transaction-count result</h2>
+
+<p><strong>What you will learn.</strong> How to start with a result small enough to inspect completely.</p>
+
+<p><strong>Why it is useful.</strong> One numeric row makes it easy to compare a visual, an export and the model&#x27;s answer.</p>
+
+<p><strong>Steps</strong></p>
+
+<ol>
+<li>Start the connection from lesson 1.</li>
+
+<li>Expand <strong>Advanced options</strong>. In <strong>SQL statement</strong>, enter:</li>
+
+</ol>
+
+<pre><code class="language-sql">SELECT SUM(transaction_count) AS tc FROM modely
+</code></pre>
+
+<ol start="3">
+<li>Keep the normal command timeout setting. Click <strong>OK</strong>.</li>
+
+<li>Check that the preview has the column <code>tc</code> and one numeric row, then click <strong>Load</strong>.</li>
+
+</ol>
+
+<p><strong>What you should see.</strong> The checked model returned <strong>100,000</strong>, in both DirectQuery and Import. Your result depends on the current data, model, persona and row permissions. Compare against the same permitted model query; do not treat this sample count as a permanent expected value.</p>
+
+<p><strong>If it does not look right.</strong> Copy the actual model and measure names. An unknown field is an error, rather than a request to substitute another field. If the preview works but Load fails, record both outcomes for your administrator.</p>
+
+<h2 id="3-show-the-directquery-value-in-a-table">3. Show the DirectQuery value in a table</h2>
+
+<p><strong>What you will learn.</strong> How to prove that the loaded result can drive a native visual.</p>
+
+<p><strong>The idea.</strong> DirectQuery asks the gateway when Power BI needs a result. Power BI and Tessallite can cache answers, so refresh and the answer&#x27;s freshness still matter.</p>
+
+<p><strong>Steps</strong></p>
+
+<ol>
+<li>In the DirectQuery report, select the <strong>Table</strong> visual.</li>
+
+<li>Expand the loaded table, usually <code>Query1</code> for an SQL statement, and add <code>tc</code> to the visual.</li>
+
+<li>Check the displayed value and the <strong>Storage Mode: DirectQuery</strong> indication at the bottom of the report.</li>
+
+</ol>
+
+<p><strong>What you should see.</strong> A numeric value, often labelled <strong>Sum of tc</strong>. In lesson 2 the checked value was 100,000. The BigQuery exercise in lesson 8 returned 145,406. A numeric column may display decimal places without becoming text.</p>
+
+<p><strong>If it does not look right.</strong> Select the table visual and check which field it contains. A blank placeholder is not a result. If Power BI reports an error, retain its message instead of replacing the value with zero.</p>
+
+<h2 id="4-inspect-the-import-result-and-its-type">4. Inspect the Import result and its type</h2>
+
+<p><strong>What you will learn.</strong> How to distinguish a loaded Import table from a preview.</p>
+
+<p><strong>Why it is useful.</strong> Import stores a snapshot in the report; its column must remain usable as a number.</p>
+
+<p><strong>Steps</strong></p>
+
+<ol>
+<li>Repeat lessons 1 and 2 in another report, choosing <strong>Import</strong>.</li>
+
+<li>After <strong>Load</strong> finishes, open <strong>Data view</strong> using the table icon on the left.</li>
+
+<li>Select <code>Query1</code>, then the <code>tc</code> column. Check the row count and <strong>Data type</strong>.</li>
+
+<li>Add <code>tc</code> to a Table visual if you want to use the export exercise in lesson 6.</li>
+
+</ol>
+
+<p><strong>What you should see.</strong> One row and a numeric column. The checked BigQuery-backed Import result showed <strong>Decimal number</strong>, one row, one distinct value and 145,406. The PostgreSQL-backed Import visual showed 100,000 and exported that same numeric value.</p>
+
+<p><img class="screencap" src="../assets/screencaps/powerbi-lesson-bigquery-import.png" alt="Power BI Import Data view: the tc column is a Decimal number and the loaded table contains one row with 145406."/></p>
+
+<p><strong>If it does not look right.</strong> A text column or an unfinished load is a different outcome from a numeric loaded table. Check the SQL, loaded column and transformation steps before changing the report&#x27;s formatting.</p>
+
+<h2 id="5-refresh-the-loaded-report">5. Refresh the loaded report</h2>
+
+<p><strong>What you will learn.</strong> How to request a current result in either mode.</p>
+
+<p><strong>Steps</strong></p>
+
+<ol>
+<li>Note the current value and its model and filters.</li>
+
+<li>Choose <strong>Home &gt; Refresh</strong> and wait for completion.</li>
+
+<li>Read the native table or Data view again. Check that it still contains the complete result and a numeric column.</li>
+
+</ol>
+
+<p><strong>What you should see.</strong> The checked PostgreSQL reports stayed at 100,000, and the BigQuery reports stayed at 145,406 while their source data remained unchanged. If source data changes, a different refreshed value can be correct.</p>
+
+<p><strong>Good to know.</strong> Import visuals read the local snapshot until it is refreshed. Refreshing the extract asks Tessallite again and can benefit from its eligible acceleration. DirectQuery also uses the governed path when it sends a query. Neither mode promises that every operation reads the physical source or bypasses caches.</p>
+
+<h2 id="6-export-the-complete-table">6. Export the complete table</h2>
+
+<p><strong>What you will learn.</strong> How to check the actual exported cells.</p>
+
+<p><strong>Why it is useful.</strong> A filename or the first visible row does not prove that a download has the right content.</p>
+
+<p><strong>Steps</strong></p>
+
+<ol>
+<li>Select the one-column Table visual.</li>
+
+<li>Open its <strong>...</strong> menu and choose <strong>Export data</strong>.</li>
+
+<li>Save the CSV file to your own folder.</li>
+
+<li>Open the CSV and check its heading, every data row and the numeric value against the visual.</li>
+
+</ol>
+
+<p><strong>What you should see.</strong> One data row. The checked PostgreSQL DirectQuery and Import CSVs both contained 100000. The BigQuery DirectQuery and Import CSVs both contained 145406 under <strong>Sum of tc</strong>. The Import export was checked on 11 October 2026 from the saved snapshot after reopening the report.</p>
+
+<p><strong>Good to know.</strong> An export is a saved copy. Later refreshes of the report do not change that CSV. The checked visual displayed 145,406.00 while the CSV stored 145406; these are the same numeric value. Compare the number and complete table, rather than requiring identical display formatting.</p>
+
+<h2 id="7-save-and-reopen-in-a-fresh-power-bi-session">7. Save and reopen in a fresh Power BI session</h2>
+
+<p><strong>What you will learn.</strong> How to check that a saved report still works.</p>
+
+<p><strong>Steps</strong></p>
+
+<ol>
+<li>After a successful refresh, choose <strong>File &gt; Save as</strong> and save a <code>.pbix</code> file.</li>
+
+<li>Close that report&#x27;s Power BI window normally.</li>
+
+<li>Open the saved file in a fresh Power BI session.</li>
+
+<li>Check the table or Data view, the column type and the connection mode.</li>
+
+<li>For DirectQuery, choose <strong>Home &gt; Refresh</strong> and read the value again. For Import, remember that the reopened value is a saved snapshot until you refresh it.</li>
+
+</ol>
+
+<p><strong>What you should see.</strong> The report opens without repair. The checked PostgreSQL reports retained their native one-row result. BigQuery Import reopened with its one-row Decimal number 145,406 after its earlier refresh; BigQuery DirectQuery reopened with its table and DirectQuery mode, then refreshed correctly again.</p>
+
+<p><strong>If it does not look right.</strong> An existing user&#x27;s other Power BI window is not the fresh test session. Close only your own report. If authentication is requested, use your own current account; saved results do not establish current query access.</p>
+
+<h2 id="8-repeat-with-a-bigquery-backed-model">8. Repeat with a BigQuery-backed model</h2>
+
+<p><strong>What you will learn.</strong> How the same Power BI connection reaches a different supported source through Tessallite.</p>
+
+<p><strong>Steps</strong></p>
+
+<ol>
+<li>Use the same <strong>PostgreSQL database</strong> connector and Tessallite gateway.</li>
+
+<li>In <strong>Advanced options &gt; SQL statement</strong>, enter:</li>
+
+</ol>
+
+<pre><code class="language-sql">SELECT SUM(transaction_count) AS tc
+FROM modell
+WHERE country_code = &#x27;US&#x27;
+</code></pre>
+
+<ol start="3">
+<li>Check preview and actual Load separately. Repeat in distinct DirectQuery and Import reports.</li>
+
+<li>Follow the mode, type, refresh and save/reopen checks above. In both modes, check the Table visual and its complete CSV export.</li>
+
+</ol>
+
+<p><strong>What you should see.</strong> On 10 October 2026, both loaded modes returned <strong>145,406</strong>, matching an independent read-only calculation from the unchanged BigQuery source. Model L has a different population from modely; 145,406 and 100,000 are not answers to the same dataset query.</p>
+
+<p><strong>Good to know.</strong> Power BI uses the Tessallite account already used for the gateway. These lessons do not require putting BigQuery source credentials in the report. The bounded count does not certify every BigQuery field, query shape, persona or accelerated route.</p>
+
+<h2 id="if-a-connection-or-catalogue-is-slow">If a connection or catalogue is slow</h2>
+
+<p>Check where the wait occurs: sign-in, Navigator or field discovery, preview, actual Load, visual query or Refresh. Discovery prepares governed metadata; a slow catalogue does not by itself mean the source data query is slow. Send your administrator the stage, model, client version, time and exact error. Raising a timeout without understanding the failed stage can hide the cause.</p>
+
+<h2 id="checks-completed-and-limits">Checks completed and limits</h2>
+
+<div class="table-wrapper"><table><thead><tr><th>Actual local native check</th><th>PostgreSQL-backed modely</th><th>BigQuery-backed Model L</th></tr>
+</thead><tbody><tr><td>DirectQuery: load, native table, Refresh and exact source comparison</td><td>Passed</td><td>Passed</td></tr>
+<tr><td>DirectQuery: complete CSV, save and fresh reopen</td><td>Passed</td><td>Passed</td></tr>
+<tr><td>Import: actual load, native numeric value and Refresh</td><td>Passed</td><td>Passed</td></tr>
+<tr><td>Import: save and fresh reopen</td><td>Passed</td><td>Passed, Decimal number checked</td></tr>
+<tr><td>Import: complete native CSV</td><td>Passed</td><td>Passed from the saved snapshot on 11 October 2026</td></tr>
+</tbody></table></div>
+
+<p>The original refused catalogue attempts and setup mistakes were retained during diagnosis. Later successful checks qualify only the workflows in this table. Cloud publication, scheduled refresh, other BI applications and other Desktop versions were not tested here.</p>
+
+<h2 id="related">Related</h2>
+
+<ul>
+<li><a href="../integrations/powerbi-connection-guide.html">Power BI Connection Guide</a></li>
+
+<li><a href="build-a-power-bi-report.html">Build a Power BI Report</a></li>
+
+<li><a href="excel-scenarios-step-by-step.html">Step-by-step Excel Scenarios</a></li>
+
+<li><a href="excel-add-in-scenarios-step-by-step.html">Step-by-step Excel Add-in Scenarios</a></li>
+
+</ul>
+<nav class="page-nav"><a href="build-a-power-bi-report.html" class="page-nav-btn prev">&larr; Build a Power BI Report</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="build-a-tableau-dashboard.html" class="page-nav-btn next">Build a Tableau Dashboard &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

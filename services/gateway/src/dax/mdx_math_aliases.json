@@ -1,0 +1,9 @@
+{
+  "sqr": "sqrt",
+  "atn": "atan",
+  "sgn": "sign",
+  "int": "floor",
+  "fix": "trunc",
+  "rnd": "random",
+  "log": "ln"
+}

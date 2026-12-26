@@ -1,0 +1,502 @@
+[
+  {
+    "name": "abs",
+    "arities": [
+      1
+    ],
+    "description": "Absolute value",
+    "volatile": false,
+    "signature": "abs(value1)",
+    "template": "abs(col_a)"
+  },
+  {
+    "name": "cbrt",
+    "arities": [
+      1
+    ],
+    "description": "Cube root",
+    "volatile": false,
+    "signature": "cbrt(value1)",
+    "template": "cbrt(col_a)"
+  },
+  {
+    "name": "ceil",
+    "arities": [
+      1
+    ],
+    "description": "Round up to the smallest integer greater than or equal to the value.",
+    "volatile": false,
+    "signature": "ceil(value1)",
+    "template": "ceil(col_a)"
+  },
+  {
+    "name": "ceiling",
+    "arities": [
+      1
+    ],
+    "description": "Round up to the smallest integer greater than or equal to the value.",
+    "volatile": false,
+    "signature": "ceiling(value1)",
+    "template": "ceiling(col_a)"
+  },
+  {
+    "name": "degrees",
+    "arities": [
+      1
+    ],
+    "description": "Radians to degrees",
+    "volatile": false,
+    "signature": "degrees(value1)",
+    "template": "degrees(col_a)"
+  },
+  {
+    "name": "div",
+    "arities": [
+      2
+    ],
+    "description": "Quotient truncated toward zero (PostgreSQL sources)",
+    "volatile": false,
+    "signature": "div(value1, value2)",
+    "template": "div(col_a, 2)"
+  },
+  {
+    "name": "erf",
+    "arities": [
+      1
+    ],
+    "description": "Error function, the scaled integral of the Gaussian function from zero to the input.",
+    "volatile": false,
+    "signature": "erf(value1)",
+    "template": "erf(col_a)",
+    "min_postgres_version": 16
+  },
+  {
+    "name": "erfc",
+    "arities": [
+      1
+    ],
+    "description": "Complementary error function, equal to one minus erf(value).",
+    "volatile": false,
+    "signature": "erfc(value1)",
+    "template": "erfc(col_a)",
+    "min_postgres_version": 16
+  },
+  {
+    "name": "exp",
+    "arities": [
+      1
+    ],
+    "description": "Raise Euler's number e to the given power.",
+    "volatile": false,
+    "signature": "exp(value1)",
+    "template": "exp(col_a)"
+  },
+  {
+    "name": "factorial",
+    "arities": [
+      1
+    ],
+    "description": "Multiply the positive integers up to the given non-negative integer.",
+    "volatile": false,
+    "signature": "factorial(value1)",
+    "template": "factorial(col_a)"
+  },
+  {
+    "name": "floor",
+    "arities": [
+      1
+    ],
+    "description": "Round down to the largest integer less than or equal to the value.",
+    "volatile": false,
+    "signature": "floor(value1)",
+    "template": "floor(col_a)"
+  },
+  {
+    "name": "gamma",
+    "arities": [
+      1
+    ],
+    "description": "Gamma function, equal to (n − 1)! for positive integers n.",
+    "volatile": false,
+    "signature": "gamma(value1)",
+    "template": "gamma(col_a)",
+    "min_postgres_version": 18
+  },
+  {
+    "name": "gcd",
+    "arities": [
+      2
+    ],
+    "description": "Greatest common divisor",
+    "volatile": false,
+    "signature": "gcd(value1, value2)",
+    "template": "gcd(col_a, 2)"
+  },
+  {
+    "name": "lcm",
+    "arities": [
+      2
+    ],
+    "description": "Least common multiple",
+    "volatile": false,
+    "signature": "lcm(value1, value2)",
+    "template": "lcm(col_a, 2)"
+  },
+  {
+    "name": "ln",
+    "arities": [
+      1
+    ],
+    "description": "Natural logarithm, with base e.",
+    "volatile": false,
+    "signature": "ln(value1)",
+    "template": "ln(col_a)"
+  },
+  {
+    "name": "log",
+    "arities": [
+      1,
+      2
+    ],
+    "description": "Base-10 logarithm with one argument. With two arguments, pass the base first and the value second.",
+    "volatile": false,
+    "signature": "log(value) or log(base, value)",
+    "template": "log(col_a)"
+  },
+  {
+    "name": "mod",
+    "arities": [
+      2
+    ],
+    "description": "Remainder after dividing the first argument by the second.",
+    "volatile": false,
+    "signature": "mod(value1, value2)",
+    "template": "mod(col_a, 2)"
+  },
+  {
+    "name": "pi",
+    "arities": [
+      0
+    ],
+    "description": "Approximate value of the constant π.",
+    "volatile": false,
+    "signature": "pi()",
+    "template": "pi()"
+  },
+  {
+    "name": "power",
+    "arities": [
+      2
+    ],
+    "description": "Raise the first argument to the power of the second.",
+    "volatile": false,
+    "signature": "power(base, exponent)",
+    "template": "power(col_a, 2)"
+  },
+  {
+    "name": "radians",
+    "arities": [
+      1
+    ],
+    "description": "Degrees to radians",
+    "volatile": false,
+    "signature": "radians(value1)",
+    "template": "radians(col_a)"
+  },
+  {
+    "name": "random",
+    "arities": [
+      0
+    ],
+    "description": "Draw a uniform random value from zero inclusive to one exclusive.",
+    "volatile": true,
+    "signature": "random()",
+    "template": "random()"
+  },
+  {
+    "name": "random_normal",
+    "arities": [
+      0,
+      1,
+      2
+    ],
+    "description": "Draw a normal random value. The mean defaults to zero and the standard deviation defaults to one.",
+    "volatile": true,
+    "signature": "random_normal([mean[, standard_deviation]])",
+    "template": "random_normal()"
+  },
+  {
+    "name": "round",
+    "arities": [
+      1,
+      2
+    ],
+    "description": "Round to the nearest integer or to the specified number of decimal places.",
+    "volatile": false,
+    "signature": "round(value[, digits])",
+    "template": "round(col_a)"
+  },
+  {
+    "name": "sign",
+    "arities": [
+      1
+    ],
+    "description": "Return −1, 0, or 1 according to the sign of the value.",
+    "volatile": false,
+    "signature": "sign(value1)",
+    "template": "sign(col_a)"
+  },
+  {
+    "name": "sqrt",
+    "arities": [
+      1
+    ],
+    "description": "Square root",
+    "volatile": false,
+    "signature": "sqrt(value1)",
+    "template": "sqrt(col_a)"
+  },
+  {
+    "name": "trunc",
+    "arities": [
+      1,
+      2
+    ],
+    "description": "Discard digits toward zero, keeping the specified number of decimal places, or none by default.",
+    "volatile": false,
+    "signature": "trunc(value[, digits])",
+    "template": "trunc(col_a)"
+  },
+  {
+    "name": "width_bucket",
+    "arities": [
+      2,
+      4
+    ],
+    "description": "Return the bucket number for a value in a range.",
+    "volatile": false,
+    "signature": "width_bucket(value, low, high, count)",
+    "template": "width_bucket(col_a, 0, 100, 10)",
+    "postgres_signature": "width_bucket(value, low, high, count) or width_bucket(value, thresholds)"
+  },
+  {
+    "name": "acos",
+    "arities": [
+      1
+    ],
+    "description": "Inverse cosine, returning the angle in radians.",
+    "volatile": false,
+    "signature": "acos(value1)",
+    "template": "acos(col_a)"
+  },
+  {
+    "name": "acosd",
+    "arities": [
+      1
+    ],
+    "description": "Inverse cosine, returning the angle in degrees.",
+    "volatile": false,
+    "signature": "acosd(value1)",
+    "template": "acosd(col_a)"
+  },
+  {
+    "name": "asin",
+    "arities": [
+      1
+    ],
+    "description": "Inverse sine, returning the angle in radians.",
+    "volatile": false,
+    "signature": "asin(value1)",
+    "template": "asin(col_a)"
+  },
+  {
+    "name": "asind",
+    "arities": [
+      1
+    ],
+    "description": "Inverse sine, returning the angle in degrees.",
+    "volatile": false,
+    "signature": "asind(value1)",
+    "template": "asind(col_a)"
+  },
+  {
+    "name": "atan",
+    "arities": [
+      1
+    ],
+    "description": "Inverse tangent, returning the angle in radians.",
+    "volatile": false,
+    "signature": "atan(value1)",
+    "template": "atan(col_a)"
+  },
+  {
+    "name": "atand",
+    "arities": [
+      1
+    ],
+    "description": "Inverse tangent, returning the angle in degrees.",
+    "volatile": false,
+    "signature": "atand(value1)",
+    "template": "atand(col_a)"
+  },
+  {
+    "name": "atan2",
+    "arities": [
+      2
+    ],
+    "description": "Angle in radians from the positive x-axis to the point (x, y). Pass y first.",
+    "volatile": false,
+    "signature": "atan2(y, x)",
+    "template": "atan2(col_a, 2)"
+  },
+  {
+    "name": "atan2d",
+    "arities": [
+      2
+    ],
+    "description": "Angle in degrees from the positive x-axis to the point (x, y). Pass y first.",
+    "volatile": false,
+    "signature": "atan2d(y, x)",
+    "template": "atan2d(col_a, 2)"
+  },
+  {
+    "name": "cos",
+    "arities": [
+      1
+    ],
+    "description": "Cosine of an angle given in radians.",
+    "volatile": false,
+    "signature": "cos(value1)",
+    "template": "cos(col_a)"
+  },
+  {
+    "name": "cosd",
+    "arities": [
+      1
+    ],
+    "description": "Cosine of an angle given in degrees.",
+    "volatile": false,
+    "signature": "cosd(value1)",
+    "template": "cosd(col_a)"
+  },
+  {
+    "name": "cot",
+    "arities": [
+      1
+    ],
+    "description": "Cotangent of an angle given in radians.",
+    "volatile": false,
+    "signature": "cot(value1)",
+    "template": "cot(col_a)"
+  },
+  {
+    "name": "cotd",
+    "arities": [
+      1
+    ],
+    "description": "Cotangent of an angle given in degrees.",
+    "volatile": false,
+    "signature": "cotd(value1)",
+    "template": "cotd(col_a)"
+  },
+  {
+    "name": "sin",
+    "arities": [
+      1
+    ],
+    "description": "Sine of an angle given in radians.",
+    "volatile": false,
+    "signature": "sin(value1)",
+    "template": "sin(col_a)"
+  },
+  {
+    "name": "sind",
+    "arities": [
+      1
+    ],
+    "description": "Sine of an angle given in degrees.",
+    "volatile": false,
+    "signature": "sind(value1)",
+    "template": "sind(col_a)"
+  },
+  {
+    "name": "tan",
+    "arities": [
+      1
+    ],
+    "description": "Tangent of an angle given in radians.",
+    "volatile": false,
+    "signature": "tan(value1)",
+    "template": "tan(col_a)"
+  },
+  {
+    "name": "tand",
+    "arities": [
+      1
+    ],
+    "description": "Tangent of an angle given in degrees.",
+    "volatile": false,
+    "signature": "tand(value1)",
+    "template": "tand(col_a)"
+  },
+  {
+    "name": "acosh",
+    "arities": [
+      1
+    ],
+    "description": "Inverse hyperbolic cosine, the value whose hyperbolic cosine is the input.",
+    "volatile": false,
+    "signature": "acosh(value1)",
+    "template": "acosh(col_a)"
+  },
+  {
+    "name": "asinh",
+    "arities": [
+      1
+    ],
+    "description": "Inverse hyperbolic sine, the value whose hyperbolic sine is the input.",
+    "volatile": false,
+    "signature": "asinh(value1)",
+    "template": "asinh(col_a)"
+  },
+  {
+    "name": "atanh",
+    "arities": [
+      1
+    ],
+    "description": "Inverse hyperbolic tangent, the value whose hyperbolic tangent is the input.",
+    "volatile": false,
+    "signature": "atanh(value1)",
+    "template": "atanh(col_a)"
+  },
+  {
+    "name": "cosh",
+    "arities": [
+      1
+    ],
+    "description": "Hyperbolic cosine, (e^x + e^−x) / 2.",
+    "volatile": false,
+    "signature": "cosh(value1)",
+    "template": "cosh(col_a)"
+  },
+  {
+    "name": "sinh",
+    "arities": [
+      1
+    ],
+    "description": "Hyperbolic sine, (e^x − e^−x) / 2.",
+    "volatile": false,
+    "signature": "sinh(value1)",
+    "template": "sinh(col_a)"
+  },
+  {
+    "name": "tanh",
+    "arities": [
+      1
+    ],
+    "description": "Hyperbolic tangent, the ratio of hyperbolic sine to hyperbolic cosine.",
+    "volatile": false,
+    "signature": "tanh(value1)",
+    "template": "tanh(col_a)"
+  }
+]

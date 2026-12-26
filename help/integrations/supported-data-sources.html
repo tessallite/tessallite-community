@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Supported Data Sources — Tessallite Help</title>
+  <link rel="stylesheet" href="../assets/help.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="logo">Tessallite Help</a>
+    <nav class="breadcrumb"><a href="../index.html">Home</a> / <span>Integrations</span> / <span>Supported Data Sources</span></nav>
+  </header>
+  <main class="article">
+    <div class="article-meta"><span class="audience-badge">modeller</span><span class="updated">Updated 2026-05-18</span></div>
+    <h1>Supported Data Sources</h1>
+
+<h2>What this covers</h2>
+<p>Tessallite connects to backend data sources to read raw data and write pre-aggregated summaries. This article lists every supported source, its driver, connection parameters, and permission requirements.</p>
+
+<h2>Summary</h2>
+<div class="table-wrapper"><table><thead><tr><th>Data source</th><th>Identifier quoting</th><th>Driver</th><th>Auth method</th></tr></thead><tbody>
+<tr><td>PostgreSQL</td><td><code>"double-quote"</code></td><td>asyncpg (bundled)</td><td>Username / password</td></tr>
+<tr><td>Amazon Redshift</td><td><code>"double-quote"</code></td><td>asyncpg (bundled)</td><td>Username / password</td></tr>
+<tr><td>BigQuery</td><td><code>`backtick`</code></td><td>google-cloud-bigquery (bundled)</td><td>Service account JSON key</td></tr>
+<tr><td>Snowflake</td><td><code>"double-quote"</code></td><td>snowflake-connector-python (optional)</td><td>Username / password</td></tr>
+<tr><td>Hadoop / Spark</td><td><code>`backtick`</code></td><td>pyhive (bundled)</td><td>None or LDAP</td></tr>
+<tr><td>Databricks SQL Warehouse</td><td><code>`backtick`</code></td><td>databricks-sql-connector (bundled)</td><td>Access token</td></tr>
+<tr><td>SQL Server</td><td><code>[bracket]</code></td><td>aioodbc / pyodbc (optional)</td><td>Username / password</td></tr>
+</tbody></table></div>
+
+<h2>PostgreSQL</h2>
+<p>Driver bundled. No additional installation required.</p>
+<div class="table-wrapper"><table><thead><tr><th>Parameter</th><th>Value</th></tr></thead><tbody>
+<tr><td>Host</td><td>Hostname or IP of the PostgreSQL server</td></tr>
+<tr><td>Port</td><td><code>5432</code> (default)</td></tr>
+<tr><td>Database</td><td>PostgreSQL database name</td></tr>
+<tr><td>User</td><td>PostgreSQL user with read access to source schemas</td></tr>
+<tr><td>Password</td><td>PostgreSQL user password</td></tr>
+</tbody></table></div>
+<p><strong>Compatible managed services</strong>: AWS RDS for PostgreSQL, Azure Database for PostgreSQL, Google Cloud SQL for PostgreSQL, Supabase, Neon.</p>
+<p><strong>Permissions required</strong>: <code>USAGE</code> on source schemas, <code>SELECT</code> on source tables. For aggregate writes: <code>CREATE TABLE</code>, <code>INSERT</code>, <code>DROP TABLE</code> on the target schema.</p>
+<p><strong>Default schema</strong>: <code>public</code>.</p>
+
+<h2>Amazon Redshift</h2>
+<p>Uses the same asyncpg driver as PostgreSQL (Redshift is wire-compatible). No additional driver installation required.</p>
+<div class="table-wrapper"><table><thead><tr><th>Parameter</th><th>Value</th></tr></thead><tbody>
+<tr><td>Host</td><td>Redshift cluster endpoint</td></tr>
+<tr><td>Port</td><td><code>5439</code> (default)</td></tr>
+<tr><td>Database</td><td>Redshift database name</td></tr>
+<tr><td>User</td><td>Redshift user</td></tr>
+<tr><td>Password</td><td>Redshift user password</td></tr>
+</tbody></table></div>
+<p><strong>Permissions required</strong>: <code>SELECT</code> on source tables. For aggregate writes: <code>CREATE TABLE</code>, <code>INSERT</code>, <code>DROP TABLE</code> on the target schema.</p>
+<p><strong>Default schema</strong>: <code>public</code>.</p>
+<p><strong>Filtered MODE and PERCENTILE_DISC</strong>: with a <code>FILTER</code> clause, the ordered value and every grouping key must be a known number, date, timestamp or text without a custom collation (grouping also accepts booleans). Grouping expressions must give the same result each time they are evaluated. Tessallite refuses uncertain grouping, including random buckets. Text groups and values that differ only by trailing blanks stay separate, as in PostgreSQL. A text <code>PERCENTILE_DISC</code> must order by <code>value COLLATE pg_catalog.ucs_basic</code>, because the value it picks depends on the sort order; other text ordering is refused.</p>
+
+<h2>BigQuery</h2>
+<p>Tessallite connects to BigQuery via the google-cloud-bigquery Python client library. No JDBC JAR is needed for the Tessallite backend; the Simba JDBC driver is only needed if BI tools connect to Tessallite's JDBC gateway.</p>
+<div class="table-wrapper"><table><thead><tr><th>Parameter</th><th>Value</th></tr></thead><tbody>
+<tr><td>GCP project ID</td><td>Your Google Cloud project ID</td></tr>
+<tr><td>Dataset name</td><td>BigQuery dataset containing source tables</td></tr>
+<tr><td>Service account key</td><td>JSON key content pasted into the credentials field</td></tr>
+</tbody></table></div>
+<p><strong>Permissions required</strong>: Service account must have <code>bigquery.jobs.create</code> and <code>bigquery.tables.getData</code> IAM roles. For aggregate writes, add <code>bigquery.tables.create</code>, <code>bigquery.tables.updateData</code>, and <code>bigquery.tables.delete</code>.</p>
+<p><strong>Query dialect</strong>: Standard SQL.</p>
+<p><strong>Aggregate and pocket targets</strong>: A target always uses the project configured on its BigQuery connection. Enter a bare dataset name such as <code>analytics</code>; do not enter <code>project.dataset</code> or a different target project. To use data in a different project, ask a BigQuery administrator to create a view in this connection's project that reads the external table with its fully-qualified name, then target that local view/project.</p>
+<p>For a filtered STRING_AGG with DISTINCT and ORDER BY, sort by the value being collected. The value and filter must give the same result on repeated evaluation.</p>
+<p><strong>SPLIT_PART</strong>: the delimiter must be a literal. The text and the position must not use <code>random()</code>, a custom function or a subquery, because BigQuery reads them more than once and each reading could differ; such a call is refused.</p>
+
+<h2>Snowflake</h2>
+<p>Requires <code>snowflake-connector-python</code>. Install the optional dependency: <code>pip install tessallite-shared[snowflake]</code>.</p>
+<div class="table-wrapper"><table><thead><tr><th>Parameter</th><th>Value</th></tr></thead><tbody>
+<tr><td>Account</td><td>Snowflake account identifier (e.g. <code>xy12345.us-east-1.aws</code>)</td></tr>
+<tr><td>Username</td><td>Snowflake user</td></tr>
+<tr><td>Password</td><td>Snowflake user password</td></tr>
+<tr><td>Database</td><td>Snowflake database name</td></tr>
+<tr><td>Schema</td><td>Default schema (default: <code>PUBLIC</code>)</td></tr>
+<tr><td>Warehouse</td><td>Compute warehouse for query execution</td></tr>
+<tr><td>Role</td><td>Session role (optional)</td></tr>
+</tbody></table></div>
+<p><strong>Permissions required</strong>: <code>USAGE</code> on the warehouse and database, <code>SELECT</code> on source tables. For aggregate writes: <code>CREATE TABLE</code>, <code>INSERT</code>, <code>DROP TABLE</code> on the target schema.</p>
+<p><strong>Default schema</strong>: <code>PUBLIC</code>.</p>
+
+<h2>Databricks SQL Warehouse</h2>
+<p>Uses the Databricks SQL connector (<code>databricks-sql-connector</code>), installed with the query router, model service, optimizer and scheduler. Tessallite sends Spark SQL to the warehouse.</p>
+<div class="table-wrapper"><table><thead><tr><th>Parameter</th><th>Value</th></tr></thead><tbody>
+<tr><td>Server Hostname</td><td>Workspace host from the warehouse's connection details (e.g. <code>adb-1234567890123456.7.azuredatabricks.net</code>)</td></tr>
+<tr><td>HTTP Path</td><td>Warehouse HTTP path from the same page (e.g. <code>/sql/1.0/warehouses/abcdef1234567890</code>)</td></tr>
+<tr><td>Access Token</td><td>Personal access token or service principal token</td></tr>
+<tr><td>Catalog</td><td>Unity Catalog catalog (optional; default: the warehouse default)</td></tr>
+<tr><td>Default Schema</td><td>Default schema (default: <code>default</code>)</td></tr>
+<tr><td>Write access</td><td>Tick to build aggregates and calendars in Databricks</td></tr>
+</tbody></table></div>
+<p><strong>Permissions required</strong>: <code>CAN USE</code> on the warehouse, <code>USE CATALOG</code> and <code>USE SCHEMA</code>, <code>SELECT</code> on source tables. For aggregate and pocket writes: <code>CREATE TABLE</code> and <code>MODIFY</code> on the target schema.</p>
+<p><strong>Schema discovery</strong> reads tables, views and columns through the connector's metadata calls, for Unity Catalog and the Hive metastore. Primary keys are not read; declare keys in the model.</p>
+<p><strong>Refresh</strong>: aggregates support incremental (delete and insert) refresh on Delta tables.</p>
+<p><strong>Default schema</strong>: <code>default</code>.</p>
+
+<h2>Hadoop / Spark Thrift Server</h2>
+<p>Hive Thrift driver (pyhive) is bundled with Tessallite.</p>
+<div class="table-wrapper"><table><thead><tr><th>Parameter</th><th>Value</th></tr></thead><tbody>
+<tr><td>Host</td><td>Hostname or IP of the Spark Thrift Server</td></tr>
+<tr><td>Port</td><td><code>10000</code> (default)</td></tr>
+<tr><td>Database</td><td>Hive/Spark database name</td></tr>
+<tr><td>Authentication</td><td><code>NOSASL</code> (default) or <code>LDAP</code></td></tr>
+</tbody></table></div>
+<p><strong>Tested with</strong>: Apache Spark 3.x Thrift Server, Apache Hive 3.x.</p>
+<p><strong>LDAP authentication</strong>: Provide username and password when auth method is set to LDAP.</p>
+<p><strong>Default database</strong>: <code>default</code>.</p>
+
+<h2 id="sql-server">SQL Server</h2>
+<p>Tessallite Core and its source-facing service images include Microsoft <code>ODBC Driver 18 for SQL Server</code> on amd64 and arm64. Leave <strong>ODBC Driver</strong> blank to use it. If the connection specifies Driver 17, edit the connection and clear the field or enter <code>ODBC Driver 18 for SQL Server</code>.</p>
+<p>For a source checkout running outside those images, install <code>tessallite-shared[sqlserver]</code> for the Python connector and follow <a href="https://learn.microsoft.com/en-us/sql/connect/odbc/linux/installing-the-microsoft-odbc-driver-for-sql-server-on-linux">Microsoft's instructions</a> to install Driver 18 for your distribution.</p>
+
+<h3>Connection parameters</h3>
+<div class="table-wrapper"><table><thead><tr><th>Parameter</th><th>Value</th></tr></thead><tbody>
+<tr><td>Host</td><td>Hostname or IP of the SQL Server instance</td></tr>
+<tr><td>Port</td><td><code>1433</code> (default)</td></tr>
+<tr><td>Database</td><td>SQL Server database name</td></tr>
+<tr><td>Username</td><td>SQL Server login</td></tr>
+<tr><td>Password</td><td>SQL Server login password</td></tr>
+<tr><td>Schema</td><td>Default schema (default: <code>dbo</code>)</td></tr>
+<tr><td>ODBC Driver</td><td>Optional name of an installed driver. Leave blank to use the bundled driver.</td></tr>
+<tr><td>Encrypt Connection</td><td>Use driver default leaves the TLS setting unset. The bundled driver requests TLS and validates the server certificate by default. Enabled requests TLS. Disabled makes no TLS request. The server can still require encryption.</td></tr>
+<tr><td>Trust Server Certificate</td><td>Accept self-signed certificates (optional, non-production)</td></tr>
+</tbody></table></div>
+<p><strong>Compatible managed services</strong>: Azure SQL Database, Azure SQL Managed Instance, AWS RDS for SQL Server, Google Cloud SQL for SQL Server.</p>
+<p><strong>Permissions required</strong>: <code>SELECT</code> on source tables in the connected database. For aggregate writes: <code>CREATE TABLE</code>, <code>INSERT</code>, <code>DROP TABLE</code>, and <code>ALTER</code> on the target schema.</p>
+<p><strong>Identifier quoting</strong>: SQL Server uses bracket quoting (<code>[schema].[table]</code>). Tessallite handles this automatically through the connector quoting layer.</p>
+<p><strong>Default schema</strong>: <code>dbo</code>.</p>
+<p><strong>SQL Server versions</strong>: grouping dates by week, month or quarter requires SQL Server 2022 or later, Azure SQL Database or Azure SQL Managed Instance. Earlier SQL Server versions lack the DATETRUNC function.</p>
+
+<h2>Choosing a source type</h2>
+<ul>
+<li><strong>PostgreSQL and Redshift</strong> use the same asyncpg driver. Redshift is identified separately so Tessallite can apply Redshift-specific SQL dialect rules.</li>
+<li><strong>BigQuery</strong> requires a GCP service account. Tessallite communicates via the BigQuery client library, not JDBC.</li>
+<li><strong>Snowflake</strong> and <strong>SQL Server</strong> are optional dependencies. Install them only if you connect to those sources.</li>
+<li><strong>Databricks</strong> uses its own source type, signed in with an access token.</li>
+<li><strong>Hadoop/Spark</strong> is for environments running a Hive Thrift Server.</li>
+</ul>
+
+<h2>When a Spark query is stopped</h2>
+<p>A query stops when it reaches its time limit or when you cancel it. Tessallite then tells Spark to cancel it, and Spark starts no new work for it.</p>
+<p>Spark splits a query into many small tasks. A task that is already running can go on for a while, usually for a few seconds. A very long task, for example one that joins two large tables without a matching column, can go on for longer than a minute.</p>
+<p>This is how Spark works. Its administrator can shorten the wait with two settings on the Spark Thrift Server:</p>
+<div class="table-wrapper"><table><thead><tr><th>Setting</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>spark.sql.thriftServer.interruptOnCancel</code></td><td>Asks running tasks to stop when their query is cancelled. It is on by default in Spark 3.5 and off in Spark 3.2 to 3.4.</td></tr>
+<tr><td><code>spark.sql.thriftServer.queryTimeout</code></td><td>Sets a time limit that Spark itself applies to every query. It is off by default.</td></tr>
+</tbody></table></div>
+
+<h2>How Databricks delivers times</h2>
+<p>Databricks delivers every date with time (<code>TIMESTAMP</code>) to other programs without its time zone, unless an optional download format is installed with its driver. This comes from the Databricks driver, not from Tessallite. It has two effects:</p>
+<ul>
+<li>A time shows the clock of the Databricks session, without a zone. A Databricks SQL warehouse uses UTC by default. For example, a sale at 14:30 in Paris in July shows as 12:30. When the clocks go back in autumn, two moments one hour apart can show the same time, unless the session uses UTC.</li>
+<li>A refresh cannot prove the moment its data reflects. An <code>AS_OF</code> question on Databricks data is therefore refused; see <a href="../querying/freshness.html">Freshness</a>.</li>
+</ul>
+<p>Filters and totals are calculated inside Databricks with the full time, so they are not affected.</p>
+
+<h2>Related</h2>
+<ul>
+<li><a href="jdbc-connection-guide.html">JDBC Connection Guide</a></li>
+<li><a href="bi-compatibility.html">BI Tool Compatibility Matrix</a></li>
+<li><a href="api-authentication.html">API Authentication</a></li>
+<li><a href="../troubleshooting/aggregates-not-building.html">Aggregates Not Building</a></li>
+<li><a href="../troubleshooting/common-errors.html">Common Errors</a></li>
+</ul>
+
+<nav class="page-nav"><a href="bi-compatibility.html" class="page-nav-btn prev">&larr; BI Compatibility</a><a href="../index.html" class="page-nav-btn home">Home</a><a href="api-authentication.html" class="page-nav-btn next">API Authentication &rarr;</a></nav>
+  </main>
+  <footer class="site-footer"><p>Tessallite Help — <a href="../index.html">Back to contents</a></p></footer>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "description": "Functions a query may call while query.standard_sql_functions_only is on, beyond the ones the SQL parser recognises and the mathematical vocabulary in mathematical_functions.json. Each entry is side-effect free and computes from its arguments only.",
+  "approved_unrecognised": [
+    "age",
+    "make_date",
+    "make_time",
+    "make_timestamp",
+    "make_interval",
+    "all",
+    "cardinality",
+    "some"
+  ]
+}

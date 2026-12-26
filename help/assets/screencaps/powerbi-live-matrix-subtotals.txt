@@ -1,0 +1,1 @@
+Two Power BI matrix visuals: account type by authentication method with column totals, and country code expanded to channel with a subtotal per country and a grand total.

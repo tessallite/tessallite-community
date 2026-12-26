@@ -1,0 +1,1 @@
+A Power BI column chart of transaction count by device type and a card of net amount, both restricted by a page filter (customer type) and a report filter (event type).

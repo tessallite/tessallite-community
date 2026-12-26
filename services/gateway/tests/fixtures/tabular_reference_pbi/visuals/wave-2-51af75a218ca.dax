@@ -1,0 +1,5 @@
+EVALUATE
+	ROW(
+		"Minbusiness_date_year", CALCULATE(MIN('modely'[business_date_year])),
+		"Maxbusiness_date_year", CALCULATE(MAX('modely'[business_date_year]))
+	)
